@@ -51,6 +51,7 @@ import { BioinformatikaSection } from "@/components/BioinformatikaSection";
 import { AiTeacherSection } from "@/components/AiTeacherSection";
 import { BizHaqimizdaSection } from "@/components/BizHaqimizdaSection";
 import { SorovnomaSection } from "@/components/SorovnomaSection";
+import { AdminMurojaatSection } from "@/components/AdminMurojaatSection";
 import { KutubxonaSection } from "@/components/KutubxonaSection";
 import {
   PWAInstallBanner,
@@ -415,6 +416,7 @@ function Index() {
 
           {[
             { icon: ClipboardList, label: "So‘rovnoma", tabIndex: 9 },
+            { icon: MessageSquare, label: "Admin ga murojaat", tabIndex: 10 },
             { icon: Info, label: "Biz haqimizda", tabIndex: 8 },
           ].map((n) => {
             const isItemActive = active === n.tabIndex;
@@ -705,6 +707,13 @@ function Index() {
           />
         ) : active === 9 ? (
           <SorovnomaSection
+            onBack={() => {
+              setActive(0);
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            }}
+          />
+        ) : active === 10 ? (
+          <AdminMurojaatSection
             onBack={() => {
               setActive(0);
               window.scrollTo({ top: 0, behavior: "smooth" });
@@ -1102,6 +1111,9 @@ function Index() {
                   onClick={() => {
                     if (b.t === "Biz haqimizda") {
                       setActive(8);
+                      window.scrollTo({ top: 0, behavior: "smooth" });
+                    } else if (b.t === "Admin ga murojaat") {
+                      setActive(10);
                       window.scrollTo({ top: 0, behavior: "smooth" });
                     }
                   }}

@@ -1,35 +1,28 @@
 /**
- * EduUni — Talabalar so‘rovnomasi uchun Google Apps Script (Код.gs)
+ * EduUni — 1-jadval: Talabalar so‘rovnomasi uchun Google Apps Script (SorovnomaKod.gs)
  *
  * O‘rnatish tartibi:
- * 1. Google Sheets'da yangi jadval oching.
- * 2. Menyudan: Расширения (Extensions) -> Apps Script bo‘limini oching.
- * 3. Ushbu kodni Код.gs fayliga to‘liq joylashtiring va saqlang (Ctrl+S).
- * 4. Начать развертывание (Deploy) -> Новое развертывание (New deployment) -> Веб-приложение (Web app):
- *    - Запуск от имени (Execute as): Я (Me)
- *    - У кого есть доступ (Who has access): Все (Anyone)
- * 5. Ruxsat so‘raganda Google hisobingizdan tasdiqlang va olingan Web App URL ni
- *    Vercel loyihangizda VITE_SOROVNOMA_SCRIPT_URL muhit o‘zgaruvchisiga qo‘ying.
+ * 1. Google Sheets'da "Talabalar so‘rovnomasi" nomli 1-alohida jadval oching.
+ * 2. Menyudan: Extensions (Расширения) -> Apps Script bo‘limini oching.
+ * 3. Ushbu kodni to‘liq joylashtiring va saqlang (Ctrl+S).
+ * 4. Deploy (Начать развертывание) -> New deployment (Новое развертывание) -> Web app:
+ *    - Execute as: Me (Я)
+ *    - Who has access: Anyone (Все)
+ * 5. Olingan Web App URL ni Vercel muhit o‘zgaruvchilariga
+ *    VITE_SOROVNOMA_SCRIPT_URL nomi bilan qo‘shing.
  */
 
-const RECIPIENT_EMAIL = "nazokatxalimova238@gmail.com";
+const RECIPIENT_EMAIL = "murojatadmin@gmail.com";
 const HEADERS = ["Sana", "Ism-familiya", "Universitet", "Fakultet", "Yo‘nalish", "Kurs"];
 const TIMEZONE = "Asia/Tashkent";
 
-/**
- * Web App ishlayotganini brauzerda tekshirish uchun GET javobi.
- */
 function doGet() {
   return createJsonResponse({
     ok: true,
-    message: "EduUni So‘rovnoma API faol holatda.",
+    message: "EduUni Talabalar so‘rovnomasi API faol holatda.",
   });
 }
 
-/**
- * Saytdan yuborilgan so‘rovnoma ma’lumotlarini qabul qiladi,
- * viloyat nomi bo‘yicha alohida varaqqa yozadi va Gmail'ga xabar yuboradi.
- */
 function doPost(e) {
   const lock = LockService.getScriptLock();
 
@@ -54,7 +47,7 @@ function doPost(e) {
 
     const formattedDate = Utilities.formatDate(new Date(), TIMEZONE, "dd.MM.yyyy HH:mm:ss");
 
-    // 1. Google Sheets'ga viloyat nomi bilan varaq ochish / topish va yozish
+    // 1. 1-jadval ichida tanlangan viloyat nomi bilan alohida varaq ochish / topish va yozish
     const ss = SpreadsheetApp.getActiveSpreadsheet();
     const sheetName = sanitizeSheetName(region);
     let sheet = ss.getSheetByName(sheetName);
@@ -65,8 +58,8 @@ function doPost(e) {
 
     if (sheet.getLastRow() === 0) {
       sheet.appendRow(HEADERS);
-      const headerRange = sheet.getRange(1, 1, 1, HEADERS.length);
-      headerRange
+      sheet
+        .getRange(1, 1, 1, HEADERS.length)
         .setFontWeight("bold")
         .setBackground("#1E3A8A")
         .setFontColor("#FFFFFF")
@@ -76,7 +69,7 @@ function doPost(e) {
 
     sheet.appendRow([formattedDate, fullName, university, faculty, direction, course]);
 
-    // 2. Gmail pochtasiga darhol chiroyli xat yuborish
+    // 2. Faqat murojatadmin@gmail.com pochtasiga darhol chiroyli xat yuborish
     const subject = "Yangi so‘rovnoma — " + region + " (" + fullName + ")";
 
     const plainBody = [
@@ -142,15 +135,12 @@ function doPost(e) {
   }
 }
 
-/**
- * text/plain (JSON) yoki form-urlencoded so‘rovlarini xatosiz o‘qish.
- */
 function parseRequestData(e) {
   if (e && e.postData && e.postData.contents) {
     try {
       return JSON.parse(e.postData.contents);
     } catch (_) {
-      // JSON bo‘lmasa parameterlarga tushadi
+      // fallback to e.parameter
     }
   }
   return (e && e.parameter) || {};
@@ -176,7 +166,7 @@ function escapeHtml(text) {
 
 function buildEmailRow(label, value) {
   return (
-    '<tr>' +
+    "<tr>" +
     '<td style="padding: 10px 12px; border-bottom: 1px solid #E2E8F0; color: #475569; width: 38%; font-weight: 600;">' +
     escapeHtml(label) +
     "</td>" +

@@ -7,6 +7,13 @@ import {
   type SorovnomaFormData,
 } from "@/utils/sorovnomaService";
 
+import {
+  APPEAL_TYPES,
+  submitAdminMurojaat,
+  validateAdminMurojaatForm,
+  type AdminMurojaatFormData,
+} from "@/utils/adminMurojaatService";
+
 const VALID_DATA: SorovnomaFormData = {
   fullName: "Karimov Sardor Alisherovich",
   region: "Navoiy viloyati",
@@ -14,6 +21,17 @@ const VALID_DATA: SorovnomaFormData = {
   faculty: "Tabiiy fanlar va tibbiyot",
   direction: "Biologiya",
   course: "3-kurs",
+};
+
+const VALID_APPEAL: AdminMurojaatFormData = {
+  fullName: "Karimov Sardor Alisherovich",
+  contact: "+998 90 123 45 67",
+  region: "Navoiy viloyati",
+  university: "Navoiy davlat universiteti",
+  faculty: "Tabiiy fanlar va tibbiyot",
+  course: "3-kurs",
+  appealType: "Taklif",
+  message: "Bioinformatika bo‘limiga qo‘shimcha testlar qo‘shilsa yaxshi bo‘lar edi.",
 };
 
 describe("sorovnomaService", () => {
@@ -84,5 +102,76 @@ describe("sorovnomaService", () => {
     const result = await submitSorovnoma(VALID_DATA, "");
     expect(result.ok).toBe(false);
     expect(result.message).toContain("VITE_SOROVNOMA_SCRIPT_URL");
+  });
+});
+
+describe("adminMurojaatService", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("exposes Savol, Taklif, and Muammo appeal types and validates form fields", () => {
+    expect(APPEAL_TYPES).toEqual(["Savol", "Taklif", "Muammo"]);
+    expect(validateAdminMurojaatForm(VALID_APPEAL)).toEqual({});
+
+    const errors = validateAdminMurojaatForm({
+      fullName: "",
+      contact: "12",
+      region: "",
+      university: "",
+      faculty: "",
+      course: "",
+      appealType: "Boshqa",
+      message: "qisq",
+    });
+
+    expect(errors.fullName).toBeDefined();
+    expect(errors.contact).toBeDefined();
+    expect(errors.region).toBeDefined();
+    expect(errors.university).toBeDefined();
+    expect(errors.faculty).toBeDefined();
+    expect(errors.course).toBeDefined();
+    expect(errors.appealType).toBeDefined();
+    expect(errors.message).toBeDefined();
+  });
+
+  it("sends a CORS-simple text/plain POST request for Admin ga murojaat", async () => {
+    const fetchMock = vi.spyOn(globalThis, "fetch").mockResolvedValue(
+      new Response(JSON.stringify({ ok: true, sheet: "Murojaatlar" }), {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      }),
+    );
+
+    const result = await submitAdminMurojaat(
+      VALID_APPEAL,
+      "https://script.google.com/macros/s/TEST_MUROJAAT_DEPLOY_ID/exec",
+    );
+
+    expect(result.ok).toBe(true);
+    expect(result.sheet).toBe("Murojaatlar");
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(url).toBe("https://script.google.com/macros/s/TEST_MUROJAAT_DEPLOY_ID/exec");
+    expect(init?.method).toBe("POST");
+    expect(init?.headers).toEqual({ "Content-Type": "text/plain;charset=utf-8" });
+    expect(JSON.parse(String(init?.body))).toMatchObject({
+      name: VALID_APPEAL.fullName,
+      fullName: VALID_APPEAL.fullName,
+      contact: VALID_APPEAL.contact,
+      region: VALID_APPEAL.region,
+      university: VALID_APPEAL.university,
+      faculty: VALID_APPEAL.faculty,
+      course: VALID_APPEAL.course,
+      appealType: VALID_APPEAL.appealType,
+      message: VALID_APPEAL.message,
+    });
+  });
+
+  it("returns clear error when murojaat script URL is missing", async () => {
+    const result = await submitAdminMurojaat(VALID_APPEAL, "");
+    expect(result.ok).toBe(false);
+    expect(result.message).toContain("VITE_MUROJAAT_SCRIPT_URL");
   });
 });

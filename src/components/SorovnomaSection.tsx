@@ -17,6 +17,7 @@ import {
   type SorovnomaFieldErrors,
   type SorovnomaFormData,
 } from "@/utils/sorovnomaService";
+import { RegionSelect } from "./RegionSelect";
 
 interface SorovnomaSectionProps {
   onBack: () => void;
@@ -264,27 +265,13 @@ export function SorovnomaSection({ onBack }: SorovnomaSectionProps) {
                   >
                     Viloyat (hudud) <span className="text-destructive">*</span>
                   </label>
-                  <select
+                  <RegionSelect
                     id="sorovnoma-region"
-                    name="region"
-                    required
                     value={formData.region}
-                    onChange={(e) => handleFieldChange("region", e.target.value)}
-                    aria-invalid={Boolean(errors.region)}
-                    aria-describedby={errors.region ? "err-region" : undefined}
-                    className={`min-h-[44px] w-full rounded-xl border bg-background px-4 py-2.5 text-sm text-foreground outline-none transition-colors focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20 ${
-                      errors.region ? "border-destructive" : "border-border"
-                    }`}
-                  >
-                    <option value="" disabled>
-                      Viloyat yoki shaharni tanlang...
-                    </option>
-                    {UZBEKISTAN_REGIONS.map((region) => (
-                      <option key={region} value={region}>
-                        {region}
-                      </option>
-                    ))}
-                  </select>
+                    onChange={(region) => handleFieldChange("region", region)}
+                    hasError={Boolean(errors.region)}
+                    describedBy={errors.region ? "err-region" : undefined}
+                  />
                   {errors.region && (
                     <p id="err-region" className="text-xs font-medium text-destructive">
                       {errors.region}
