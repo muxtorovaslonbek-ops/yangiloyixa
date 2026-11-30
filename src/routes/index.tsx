@@ -5,6 +5,7 @@ import {
   Home,
   BookOpen,
   FileText,
+  FlaskConical,
   ClipboardCheck,
   ClipboardList,
   Library,
@@ -52,6 +53,7 @@ import { AiTeacherSection } from "@/components/AiTeacherSection";
 import { BizHaqimizdaSection } from "@/components/BizHaqimizdaSection";
 import { SorovnomaSection } from "@/components/SorovnomaSection";
 import { AdminMurojaatSection } from "@/components/AdminMurojaatSection";
+import { InteraktivLaboratoriyaSection } from "@/components/InteraktivLaboratoriyaSection";
 import { KutubxonaSection } from "@/components/KutubxonaSection";
 import {
   PWAInstallBanner,
@@ -142,6 +144,7 @@ const nav = [
   { icon: Languages, label: "Ingliz tili", img: icEn },
   { icon: Leaf, label: "Biologiya (Milliy sertifikat)", img: icBio },
   { icon: Sparkles, label: "AI Teacher (Ustoz)", badge: "AI" },
+  { icon: FlaskConical, label: "Interaktiv laboratoriya", tabIndex: 11 },
 ];
 const features = [
   { icon: BookOpen, t: "Darsliklar", d: "Universitet fanlari bo‘yicha darsliklar", c: "icon-blue" },
@@ -380,37 +383,40 @@ function Index() {
 
         {/* Scrollable Navigation Items */}
         <nav className="menu-scrollbar relative flex-1 min-h-0 space-y-1 overflow-y-auto overflow-x-hidden px-3 pb-8 pt-3 overscroll-contain">
-          {nav.map((n, i) => (
-            <button
-              key={n.label}
-              type="button"
-              onClick={() => {
-                setActive(i);
-                setOpen(false);
-                window.scrollTo({ top: 0, behavior: "smooth" });
-              }}
-              style={{ animationDelay: `${i * 60}ms` }}
-              className={`fade-up group flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left text-[14px] font-semibold transition-all duration-300 ${active === i ? "nav-active bg-primary-grad shadow-glow" : "hover:translate-x-1 hover:bg-navy-foreground/10"}`}
-            >
-              {"img" in n && n.img ? (
-                <img
-                  src={n.img}
-                  alt=""
-                  width={20}
-                  height={20}
-                  className="h-5 w-5 object-contain transition-transform group-hover:scale-125"
-                />
-              ) : (
-                <n.icon className="h-5 w-5 shrink-0 transition-transform group-hover:scale-125" />
-              )}
-              <span className="truncate">{n.label}</span>
-              {"badge" in n && n.badge && (
-                <span className="ml-auto shrink-0 rounded-full bg-cyan/20 px-2 py-0.5 text-[10px] font-extrabold text-cyan">
-                  {n.badge}
-                </span>
-              )}
-            </button>
-          ))}
+          {nav.map((n, i) => {
+            const tabIdx = "tabIndex" in n && typeof n.tabIndex === "number" ? n.tabIndex : i;
+            return (
+              <button
+                key={n.label}
+                type="button"
+                onClick={() => {
+                  setActive(tabIdx);
+                  setOpen(false);
+                  window.scrollTo({ top: 0, behavior: "smooth" });
+                }}
+                style={{ animationDelay: `${i * 60}ms` }}
+                className={`fade-up group flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left text-[14px] font-semibold transition-all duration-300 ${active === tabIdx ? "nav-active bg-primary-grad shadow-glow" : "hover:translate-x-1 hover:bg-navy-foreground/10"}`}
+              >
+                {"img" in n && n.img ? (
+                  <img
+                    src={n.img}
+                    alt=""
+                    width={20}
+                    height={20}
+                    className="h-5 w-5 object-contain transition-transform group-hover:scale-125"
+                  />
+                ) : (
+                  <n.icon className="h-5 w-5 shrink-0 transition-transform group-hover:scale-125" />
+                )}
+                <span className="truncate">{n.label}</span>
+                {"badge" in n && n.badge && (
+                  <span className="ml-auto shrink-0 rounded-full bg-cyan/20 px-2 py-0.5 text-[10px] font-extrabold text-cyan">
+                    {n.badge}
+                  </span>
+                )}
+              </button>
+            );
+          })}
 
           <div className="my-4 border-t border-navy-foreground/20" />
 
@@ -714,6 +720,13 @@ function Index() {
           />
         ) : active === 10 ? (
           <AdminMurojaatSection
+            onBack={() => {
+              setActive(0);
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            }}
+          />
+        ) : active === 11 ? (
+          <InteraktivLaboratoriyaSection
             onBack={() => {
               setActive(0);
               window.scrollTo({ top: 0, behavior: "smooth" });
