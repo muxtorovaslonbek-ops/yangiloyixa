@@ -12,8 +12,6 @@ import {
   MessageSquare,
   Info,
   Search,
-  Bell,
-  ChevronDown,
   ArrowRight,
   GraduationCap,
   Play,
@@ -35,7 +33,6 @@ import mikro from "@/assets/mikro.jpg";
 import biokimyo from "@/assets/biokimyo.jpg";
 import support from "@/assets/support.png";
 import university from "@/assets/university.png";
-import avatar from "@/assets/avatar.jpg";
 import icEn from "@/assets/icon-english.png";
 import icBio from "@/assets/icon-biology.png";
 import { EnglishSection } from "@/components/EnglishSection";
@@ -68,6 +65,7 @@ import {
   readStudyProgressFromStorage,
   type StudyProgressSummary,
 } from "@/utils/studyProgress";
+import { DAILY_MOTIVATION_QUOTES, getDailyMotivationQuote } from "@/utils/dailyMotivation";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -215,6 +213,25 @@ function Index() {
   const searchContainerRef = useRef<HTMLDivElement>(null);
   const [studyProgress, setStudyProgress] = useState<StudyProgressSummary>(getDefaultStudyProgress);
   const pct = useCount(studyProgress.overallPercent);
+  const [dailyMotivation, setDailyMotivation] = useState(() => ({
+    index: 0,
+    number: 1,
+    total: DAILY_MOTIVATION_QUOTES.length,
+    text: DAILY_MOTIVATION_QUOTES[0] ?? "",
+  }));
+
+  useEffect(() => {
+    const syncMotivation = () => {
+      setDailyMotivation(getDailyMotivationQuote());
+    };
+    syncMotivation();
+    const timer = window.setInterval(syncMotivation, 60_000);
+    window.addEventListener("focus", syncMotivation);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener("focus", syncMotivation);
+    };
+  }, []);
 
   useEffect(() => {
     const syncProgress = () => {
@@ -442,7 +459,7 @@ function Index() {
       )}
 
       <main className="min-w-0 pb-24 lg:pb-0 lg:pl-64">
-        <header className="sticky top-0 z-20 flex items-center gap-2.5 bg-background/85 px-3 py-3 backdrop-blur-xl sm:gap-4 sm:px-4 sm:py-4 md:px-8">
+        <header className="sticky top-0 z-20 flex flex-wrap items-center gap-2.5 bg-background/85 px-3 py-3 backdrop-blur-xl sm:gap-4 sm:px-4 sm:py-4 md:flex-nowrap md:px-8">
           <button
             type="button"
             className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-border bg-card text-foreground shadow-xs transition-colors hover:bg-muted lg:hidden"
@@ -452,7 +469,7 @@ function Index() {
           >
             <Menu className="h-5 w-5" />
           </button>
-          <div ref={searchContainerRef} className="relative min-w-0 flex-1 max-w-xl">
+          <div ref={searchContainerRef} className="relative min-w-0 flex-1 md:max-w-md lg:max-w-lg">
             <div className="flex items-center gap-2.5 rounded-full bg-muted px-3.5 py-2 transition-all focus-within:shadow-glow focus-within:ring-2 focus-within:ring-primary sm:gap-3 sm:px-4 sm:py-2.5">
               <Search className="h-4 w-4 shrink-0 text-muted-foreground sm:h-5 sm:w-5" />
               <input
@@ -595,29 +612,25 @@ function Index() {
               </div>
             )}
           </div>
-          <div className="ml-auto flex shrink-0 items-center gap-2.5 sm:gap-5">
-            <button
-              type="button"
-              className="relative grid h-9 w-9 place-items-center rounded-xl transition-transform hover:rotate-12 sm:h-auto sm:w-auto"
-              aria-label="Bildirishnomalar"
-            >
-              <Bell className="h-5 w-5 sm:h-6 sm:w-6" />
-              <span className="absolute right-1 top-1 h-2 w-2 animate-ping rounded-full bg-destructive sm:-right-0.5 sm:-top-0.5 sm:h-2.5 sm:w-2.5" />
-              <span className="absolute right-1 top-1 h-2 w-2 rounded-full bg-destructive sm:-right-0.5 sm:-top-0.5 sm:h-2.5 sm:w-2.5" />
-            </button>
-            <div className="flex items-center gap-2.5 border-l border-border pl-2.5 sm:gap-3 sm:pl-5">
-              <img
-                src={avatar}
-                alt="Aslonbek"
-                width={44}
-                height={44}
-                className="h-9 w-9 rounded-full object-cover ring-2 ring-primary ring-offset-2 ring-offset-background transition-transform hover:scale-110 sm:h-11 sm:w-11"
-              />
-              <div className="hidden sm:block">
-                <p className="font-bold leading-tight">Aslonbek</p>
-                <p className="text-xs text-muted-foreground">Talaba</p>
+          <div
+            key={dailyMotivation.index}
+            aria-label="Kun motivatsiyasi"
+            className="motivation-reveal group relative flex w-full items-center py-0.5 pl-3.5 md:ml-auto md:w-auto md:max-w-md lg:max-w-lg"
+          >
+            <span
+              aria-hidden="true"
+              className="motivation-accent-bar absolute bottom-1 left-0 top-1 w-[3px] rounded-full"
+            />
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center gap-1.5">
+                <Sparkles className="motivation-sparkle h-3.5 w-3.5 shrink-0 text-primary" />
+                <span className="motivation-label-shine text-[10px] font-extrabold uppercase tracking-[0.14em]">
+                  Kun motivatsiyasi
+                </span>
               </div>
-              <ChevronDown className="hidden h-4 w-4 sm:block" />
+              <p className="mt-0.5 text-xs font-semibold italic leading-snug tracking-[-0.01em] text-foreground/90 transition-colors duration-300 group-hover:text-foreground sm:text-[13px]">
+                “{dailyMotivation.text}”
+              </p>
             </div>
           </div>
         </header>

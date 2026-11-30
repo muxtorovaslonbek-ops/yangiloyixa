@@ -402,13 +402,73 @@
     box-shadow: 0 0 12px var(--cyan);
   }
 }
+@keyframes motivationReveal {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+    filter: blur(2px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+@keyframes motivationBarFlow {
+  0%,
+  100% {
+    background-position: 50% 0%;
+    box-shadow: 0 0 10px -1px oklch(0.6 0.22 258 / 0.45);
+  }
+  50% {
+    background-position: 50% 100%;
+    box-shadow: 0 0 14px 0 oklch(0.75 0.16 215 / 0.7);
+  }
+}
+@keyframes motivationSparkle {
+  0%,
+  100% {
+    transform: translateY(0) scale(1) rotate(0deg);
+    opacity: 0.85;
+  }
+  50% {
+    transform: translateY(-2px) scale(1.15) rotate(12deg);
+    opacity: 1;
+  }
+}
+@utility motivation-reveal {
+  animation: motivationReveal 0.75s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@utility motivation-accent-bar {
+  background: linear-gradient(180deg, var(--primary), var(--cyan), var(--primary));
+  background-size: 100% 220%;
+  animation: motivationBarFlow 4.5s ease-in-out infinite;
+}
+@utility motivation-sparkle {
+  animation: motivationSparkle 3.6s ease-in-out infinite;
+}
+@utility motivation-label-shine {
+  background: linear-gradient(
+    90deg,
+    var(--primary),
+    oklch(0.56 0.17 220),
+    var(--navy-2),
+    var(--primary)
+  );
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shine 5s linear infinite;
+}
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
     animation: none !important;
   }
-  .fade-up {
+  .fade-up,
+  .motivation-reveal {
     opacity: 1;
   }
 }
