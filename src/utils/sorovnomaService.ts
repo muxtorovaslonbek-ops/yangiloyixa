@@ -140,7 +140,7 @@ export async function submitSorovnoma(
     };
   }
 
-  const payload = {
+  const formBody = new URLSearchParams({
     fullName: data.fullName.trim(),
     region: data.region.trim(),
     university: data.university.trim(),
@@ -148,64 +148,57 @@ export async function submitSorovnoma(
     direction: data.direction.trim(),
     course: data.course.trim(),
     submittedAt: new Date().toISOString(),
-  };
+  });
 
   try {
-    // Google Apps Script Web Apps redirect POST responses via script.googleusercontent.com,
-    // which causes browsers to throw a CORS TypeError under mode: "cors" even when doPost succeeds.
-    // Sending a no-cors simple POST with text/plain delivers the JSON payload cleanly without CORS errors.
+    // URLSearchParams sends application/x-www-form-urlencoded (a CORS simple request with
+    // zero preflight) and populates e.parameter directly in Google Apps Script doPost(e).
+    // Using mode: "cors" verifies the real JSON { ok: true } confirmation so misconfigured
+    // deployments or missing Sheet/Gmail permissions are surfaced instead of hidden.
     const response = await fetch(scriptUrl, {
       method: "POST",
-      mode: "no-cors",
+      mode: "cors",
       credentials: "omit",
       redirect: "follow",
-      headers: {
-        "Content-Type": "text/plain;charset=utf-8",
-      },
-      body: JSON.stringify(payload),
+      body: formBody,
     });
-
-    if (response.type === "opaque") {
-      return {
-        ok: true,
-        message: "Ma’lumotlaringiz muvaffaqiyatli yuborildi!",
-        sheet: payload.region,
-      };
-    }
 
     if (!response.ok) {
       return {
         ok: false,
-        message: `Server bilan aloqa xatosi (HTTP ${response.status}). Qayta urinib ko‘ring.`,
+        message: `Apps Script xatosi (HTTP ${response.status}). Deploy -> New deployment (Who has access: Anyone) holatini tekshiring.`,
       };
     }
 
     const rawText = await response.text();
+    let json: { ok?: boolean; message?: string; sheet?: string };
     try {
-      const json = JSON.parse(rawText) as { ok?: boolean; message?: string; sheet?: string };
-      if (json.ok === false) {
-        return {
-          ok: false,
-          message: json.message || "Ma’lumotni saqlashda xatolik yuz berdi.",
-        };
-      }
-      return {
-        ok: true,
-        message: json.message || "Ma’lumotlaringiz muvaffaqiyatli yuborildi!",
-        sheet: json.sheet || payload.region,
-      };
+      json = JSON.parse(rawText) as { ok?: boolean; message?: string; sheet?: string };
     } catch {
       return {
-        ok: true,
-        message: "Ma’lumotlaringiz muvaffaqiyatli yuborildi!",
-        sheet: payload.region,
+        ok: false,
+        message:
+          "Apps Script kutilgan JSON javobini qaytarmadi (Google login yoki xato sahifasi qaytdi). Apps Script'da 'ruxsatBerishVaSinash' ni ishga tushirib, Who has access: Anyone qilib yangi deploy oling.",
       };
     }
+
+    if (json.ok !== true) {
+      return {
+        ok: false,
+        message: json.message || "Ma’lumotni saqlashda Apps Script xatosi yuz berdi.",
+      };
+    }
+
+    return {
+      ok: true,
+      message: json.message || "Ma’lumotlaringiz muvaffaqiyatli saqlandi!",
+      sheet: json.sheet || data.region.trim(),
+    };
   } catch {
     return {
       ok: false,
       message:
-        "Tarmoq xatosi yuz berdi. Internet aloqasini va Vercel'dagi VITE_SOROVNOMA_SCRIPT_URL havolasini tekshiring.",
+        "Apps Script so‘rovni qabul qilmadi. Tekshiring: 1) Apps Script'da 'ruxsatBerishVaSinash' ni Run qilib Sheet + Gmail ruxsatini bering; 2) Deploy -> New deployment -> Web app (Execute as: Me, Who has access: Anyone); 3) Yangi /exec havolasini Vercel'da VITE_SOROVNOMA_SCRIPT_URL ga qo‘yib Redeploy qiling.",
     };
   }
 }

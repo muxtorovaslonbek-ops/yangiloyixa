@@ -67,10 +67,13 @@ describe("sorovnomaService", () => {
     expect(errors.course).toBeDefined();
   });
 
-  it("sends a no-cors text/plain POST request to Google Apps Script and handles opaque responses", async () => {
-    const fetchMock = vi
-      .spyOn(globalThis, "fetch")
-      .mockResolvedValue({ type: "opaque", ok: false, status: 0 } as unknown as Response);
+  it("sends a CORS-simple URLSearchParams POST request to Google Apps Script and verifies JSON ok:true", async () => {
+    const fetchMock = vi.spyOn(globalThis, "fetch").mockResolvedValue(
+      new Response(JSON.stringify({ ok: true, sheet: "Navoiy viloyati" }), {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      }),
+    );
 
     const result = await submitSorovnoma(
       VALID_DATA,
@@ -84,17 +87,33 @@ describe("sorovnomaService", () => {
     const [url, init] = fetchMock.mock.calls[0];
     expect(url).toBe("https://script.google.com/macros/s/TEST_DEPLOY_ID/exec");
     expect(init?.method).toBe("POST");
-    expect(init?.mode).toBe("no-cors");
+    expect(init?.mode).toBe("cors");
     expect(init?.credentials).toBe("omit");
-    expect(init?.headers).toEqual({ "Content-Type": "text/plain;charset=utf-8" });
-    expect(JSON.parse(String(init?.body))).toMatchObject({
-      fullName: VALID_DATA.fullName,
-      region: VALID_DATA.region,
-      university: VALID_DATA.university,
-      faculty: VALID_DATA.faculty,
-      direction: VALID_DATA.direction,
-      course: VALID_DATA.course,
-    });
+    expect(init?.body).toBeInstanceOf(URLSearchParams);
+    const params = init?.body as URLSearchParams;
+    expect(params.get("fullName")).toBe(VALID_DATA.fullName);
+    expect(params.get("region")).toBe(VALID_DATA.region);
+    expect(params.get("university")).toBe(VALID_DATA.university);
+    expect(params.get("faculty")).toBe(VALID_DATA.faculty);
+    expect(params.get("direction")).toBe(VALID_DATA.direction);
+    expect(params.get("course")).toBe(VALID_DATA.course);
+  });
+
+  it("treats HTML login/error responses from Google Apps Script as an error instead of false success", async () => {
+    vi.spyOn(globalThis, "fetch").mockResolvedValue(
+      new Response("<!DOCTYPE html><html><body>Sign in - Google Accounts</body></html>", {
+        status: 200,
+        headers: { "Content-Type": "text/html" },
+      }),
+    );
+
+    const result = await submitSorovnoma(
+      VALID_DATA,
+      "https://script.google.com/macros/s/TEST_DEPLOY_ID/exec",
+    );
+
+    expect(result.ok).toBe(false);
+    expect(result.message).toContain("ruxsatBerishVaSinash");
   });
 
   it("rejects Google Sheets URL or /dev URL with a clear message", async () => {
@@ -150,10 +169,13 @@ describe("adminMurojaatService", () => {
     expect(errors.message).toBeDefined();
   });
 
-  it("sends a no-cors text/plain POST request for Admin ga murojaat and handles opaque responses", async () => {
-    const fetchMock = vi
-      .spyOn(globalThis, "fetch")
-      .mockResolvedValue({ type: "opaque", ok: false, status: 0 } as unknown as Response);
+  it("sends a CORS-simple URLSearchParams POST request for Admin ga murojaat and verifies JSON ok:true", async () => {
+    const fetchMock = vi.spyOn(globalThis, "fetch").mockResolvedValue(
+      new Response(JSON.stringify({ ok: true, sheet: "Murojaatlar" }), {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      }),
+    );
 
     const result = await submitAdminMurojaat(
       VALID_APPEAL,
@@ -167,20 +189,19 @@ describe("adminMurojaatService", () => {
     const [url, init] = fetchMock.mock.calls[0];
     expect(url).toBe("https://script.google.com/macros/s/TEST_MUROJAAT_DEPLOY_ID/exec");
     expect(init?.method).toBe("POST");
-    expect(init?.mode).toBe("no-cors");
+    expect(init?.mode).toBe("cors");
     expect(init?.credentials).toBe("omit");
-    expect(init?.headers).toEqual({ "Content-Type": "text/plain;charset=utf-8" });
-    expect(JSON.parse(String(init?.body))).toMatchObject({
-      name: VALID_APPEAL.fullName,
-      fullName: VALID_APPEAL.fullName,
-      contact: VALID_APPEAL.contact,
-      region: VALID_APPEAL.region,
-      university: VALID_APPEAL.university,
-      faculty: VALID_APPEAL.faculty,
-      course: VALID_APPEAL.course,
-      appealType: VALID_APPEAL.appealType,
-      message: VALID_APPEAL.message,
-    });
+    expect(init?.body).toBeInstanceOf(URLSearchParams);
+    const params = init?.body as URLSearchParams;
+    expect(params.get("name")).toBe(VALID_APPEAL.fullName);
+    expect(params.get("fullName")).toBe(VALID_APPEAL.fullName);
+    expect(params.get("contact")).toBe(VALID_APPEAL.contact);
+    expect(params.get("region")).toBe(VALID_APPEAL.region);
+    expect(params.get("university")).toBe(VALID_APPEAL.university);
+    expect(params.get("faculty")).toBe(VALID_APPEAL.faculty);
+    expect(params.get("course")).toBe(VALID_APPEAL.course);
+    expect(params.get("appealType")).toBe(VALID_APPEAL.appealType);
+    expect(params.get("message")).toBe(VALID_APPEAL.message);
   });
 
   it("returns clear error when murojaat script URL is missing", async () => {

@@ -1,25 +1,65 @@
 /**
  * EduUni — 1-jadval: Talabalar so‘rovnomasi uchun Google Apps Script (SorovnomaKod.gs)
  *
- * O‘rnatish tartibi:
+ * O‘rnatish tartibi (MUHIM — har bir qadamni bajaring):
  * 1. Google Sheets'da "Talabalar so‘rovnomasi" nomli 1-alohida jadval oching.
  * 2. Menyudan: Extensions (Расширения) -> Apps Script bo‘limini oching.
  * 3. Ushbu kodni to‘liq joylashtiring va saqlang (Ctrl+S).
- * 4. Deploy (Начать развертывание) -> New deployment (Новое развертывание) -> Web app:
+ * 4. Yuqoridagi funksiyalar ro‘yxatidan `ruxsatBerishVaSinash` ni tanlab Run (Выполнить) bosing
+ *    va Google Sheets + Gmail ruxsatlarini tasdiqlang (Advanced -> Go to project -> Allow).
+ * 5. Deploy (Начать развертывание) -> New deployment (Новое развертывание) -> Web app:
  *    - Execute as: Me (Я)
  *    - Who has access: Anyone (Все)
- * 5. Olingan Web App URL ni Vercel muhit o‘zgaruvchilariga
- *    VITE_SOROVNOMA_SCRIPT_URL nomi bilan qo‘shing.
+ * 6. Olingan /exec bilan tugaydigan Web App URL ni Vercel muhit o‘zgaruvchilariga
+ *    VITE_SOROVNOMA_SCRIPT_URL nomi bilan qo‘shing va Vercel'da Redeploy qiling.
  */
 
 const RECIPIENT_EMAIL = "murojatadmin@gmail.com";
+// Agar Apps Script'ni Google Sheets ichidan (Extensions -> Apps Script) ochgan bo‘lsangiz, bo‘sh qoldiring.
+// Agar alohida script.google.com dan ochgan bo‘lsangiz, jadval URL'idagi ID ni shu yerga qo‘ying:
+const SPREADSHEET_ID = "";
 const HEADERS = ["Sana", "Ism-familiya", "Universitet", "Fakultet", "Yo‘nalish", "Kurs"];
 const TIMEZONE = "Asia/Tashkent";
 
+/**
+ * 1-marta ishga tushirish uchun test va ruxsat berish funksiyasi.
+ * Apps Script muharririda shu funksiyani tanlab Run (Выполнить) bosing!
+ */
+function ruxsatBerishVaSinash() {
+  const ss = getTargetSpreadsheet();
+  if (!ss) {
+    throw new Error(
+      "Google Sheets jadvali topilmadi! Apps Script'ni jadval ichidan (Extensions -> Apps Script) oching yoki SPREADSHEET_ID ni kiriting.",
+    );
+  }
+
+  const testResult = processSorovnoma({
+    fullName: "Test Talaba",
+    region: "Toshkent shahri",
+    university: "Test Universiteti",
+    faculty: "Biologiya fakulteti",
+    direction: "Biologiya",
+    course: "1-kurs",
+  });
+
+  Logger.log(JSON.stringify(testResult));
+  return testResult;
+}
+
+/**
+ * Web App havolasini brauzerda ochib tekshirish uchun.
+ */
 function doGet() {
+  const ss = getTargetSpreadsheet();
   return createJsonResponse({
-    ok: true,
-    message: "EduUni Talabalar so‘rovnomasi API faol holatda.",
+    ok: Boolean(ss),
+    service: "sorovnoma",
+    recipientEmail: RECIPIENT_EMAIL,
+    hasSpreadsheet: Boolean(ss),
+    spreadsheetName: ss ? ss.getName() : null,
+    message: ss
+      ? "EduUni Talabalar so‘rovnomasi API faol holatda."
+      : "Google Sheets jadvali topilmadi. SPREADSHEET_ID ni kiriting yoki jadval ichidan Apps Script oching.",
   });
 }
 
@@ -28,30 +68,56 @@ function doPost(e) {
 
   try {
     lock.waitLock(15000);
-
     const data = parseRequestData(e);
+    const result = processSorovnoma(data);
+    return createJsonResponse(result);
+  } catch (err) {
+    return createJsonResponse({
+      ok: false,
+      message: "Server xatosi: " + (err && err.message ? err.message : String(err)),
+    });
+  } finally {
+    try {
+      lock.releaseLock();
+    } catch (_) {
+      // ignore
+    }
+  }
+}
 
-    const fullName = cleanText(data.fullName);
-    const region = cleanText(data.region);
-    const university = cleanText(data.university);
-    const faculty = cleanText(data.faculty);
-    const direction = cleanText(data.direction);
-    const course = cleanText(data.course);
+function processSorovnoma(data) {
+  const fullName = cleanText(data.fullName);
+  const region = cleanText(data.region);
+  const university = cleanText(data.university);
+  const faculty = cleanText(data.faculty);
+  const direction = cleanText(data.direction);
+  const course = cleanText(data.course);
 
-    if (!fullName || !region || !university || !faculty || !direction || !course) {
-      return createJsonResponse({
-        ok: false,
-        message: "Barcha maydonlar to‘ldirilishi shart.",
-      });
+  if (!fullName || !region || !university || !faculty || !direction || !course) {
+    return {
+      ok: false,
+      message: "Barcha maydonlar to‘ldirilishi shart.",
+    };
+  }
+
+  const formattedDate = Utilities.formatDate(new Date(), TIMEZONE, "dd.MM.yyyy HH:mm:ss");
+  const sheetName = sanitizeSheetName(region);
+
+  let sheetSaved = false;
+  let sheetError = "";
+  let emailSent = false;
+  let emailError = "";
+
+  // 1. 1-jadval ichida tanlangan viloyat nomi bilan alohida varaqqa yozish
+  try {
+    const ss = getTargetSpreadsheet();
+    if (!ss) {
+      throw new Error(
+        "Google Sheets jadvali topilmadi (Apps Script jadvalga bog‘lanmagan). Jadval ichidan Extensions -> Apps Script orqali oching yoki SPREADSHEET_ID kiriting.",
+      );
     }
 
-    const formattedDate = Utilities.formatDate(new Date(), TIMEZONE, "dd.MM.yyyy HH:mm:ss");
-
-    // 1. 1-jadval ichida tanlangan viloyat nomi bilan alohida varaq ochish / topish va yozish
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
-    const sheetName = sanitizeSheetName(region);
     let sheet = ss.getSheetByName(sheetName);
-
     if (!sheet) {
       sheet = ss.insertSheet(sheetName);
     }
@@ -68,8 +134,14 @@ function doPost(e) {
     }
 
     sheet.appendRow([formattedDate, fullName, university, faculty, direction, course]);
+    SpreadsheetApp.flush();
+    sheetSaved = true;
+  } catch (err) {
+    sheetError = err && err.message ? err.message : String(err);
+  }
 
-    // 2. Faqat murojatadmin@gmail.com pochtasiga darhol chiroyli xat yuborish
+  // 2. Faqat murojatadmin@gmail.com pochtasiga xat yuborish
+  try {
     const subject = "Yangi so‘rovnoma — " + region + " (" + fullName + ")";
 
     const plainBody = [
@@ -115,35 +187,59 @@ function doPost(e) {
       body: plainBody,
       htmlBody: htmlBody,
     });
-
-    return createJsonResponse({
-      ok: true,
-      sheet: sheetName,
-      message: "Ma’lumotlaringiz muvaffaqiyatli saqlandi!",
-    });
+    emailSent = true;
   } catch (err) {
-    return createJsonResponse({
+    emailError = err && err.message ? err.message : String(err);
+  }
+
+  if (!sheetSaved || !emailSent) {
+    const errors = [];
+    if (!sheetSaved) errors.push("Jadval xatosi: " + sheetError);
+    if (!emailSent) errors.push("Gmail xatosi: " + emailError);
+    return {
       ok: false,
-      message: "Server xatosi: " + (err && err.message ? err.message : String(err)),
-    });
-  } finally {
-    try {
-      lock.releaseLock();
-    } catch (_) {
-      // ignore
+      sheet: sheetName,
+      sheetSaved: sheetSaved,
+      emailSent: emailSent,
+      message: errors.join(" | "),
+    };
+  }
+
+  return {
+    ok: true,
+    sheet: sheetName,
+    sheetSaved: true,
+    emailSent: true,
+    message: "Ma’lumotlaringiz muvaffaqiyatli saqlandi!",
+  };
+}
+
+function getTargetSpreadsheet() {
+  try {
+    if (SPREADSHEET_ID) {
+      return SpreadsheetApp.openById(SPREADSHEET_ID);
     }
+    return SpreadsheetApp.getActiveSpreadsheet();
+  } catch (_) {
+    return null;
   }
 }
 
 function parseRequestData(e) {
+  if (e && e.parameter && Object.keys(e.parameter).length > 0) {
+    return e.parameter;
+  }
   if (e && e.postData && e.postData.contents) {
-    try {
-      return JSON.parse(e.postData.contents);
-    } catch (_) {
-      // fallback to e.parameter
+    const raw = String(e.postData.contents).trim();
+    if (raw.charAt(0) === "{") {
+      try {
+        return JSON.parse(raw);
+      } catch (_) {
+        // ignore JSON parse error
+      }
     }
   }
-  return (e && e.parameter) || {};
+  return {};
 }
 
 function cleanText(value) {
