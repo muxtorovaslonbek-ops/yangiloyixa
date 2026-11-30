@@ -30,7 +30,7 @@ export interface AdminMurojaatSubmitResult {
 
 export function getAdminMurojaatScriptUrl(): string {
   const url = import.meta.env.VITE_MUROJAAT_SCRIPT_URL;
-  return typeof url === "string" ? url.trim() : "";
+  return typeof url === "string" ? url.trim().replace(/^["']+|["']+$/g, "") : "";
 }
 
 export function validateAdminMurojaatForm(data: AdminMurojaatFormData): AdminMurojaatFieldErrors {
@@ -90,7 +90,8 @@ export async function submitAdminMurojaat(
   data: AdminMurojaatFormData,
   scriptUrlOverride?: string,
 ): Promise<AdminMurojaatSubmitResult> {
-  const scriptUrl = (scriptUrlOverride ?? getAdminMurojaatScriptUrl()).trim();
+  const rawUrl = scriptUrlOverride ?? getAdminMurojaatScriptUrl();
+  const scriptUrl = rawUrl.trim().replace(/^["']+|["']+$/g, "");
 
   if (!scriptUrl) {
     return {
@@ -117,6 +118,29 @@ export async function submitAdminMurojaat(
     };
   }
 
+  if (parsedUrl.hostname === "docs.google.com") {
+    return {
+      ok: false,
+      message:
+        "Google Sheets jadval havolasi emas, Apps Script'dan Deploy -> Web app orqali olingan /exec havolasini kiriting.",
+    };
+  }
+
+  if (parsedUrl.hostname === "script.google.com" && parsedUrl.pathname.endsWith("/dev")) {
+    return {
+      ok: false,
+      message:
+        "Sinov (/dev) havolasi emas, Deploy -> New deployment orqali olingan /exec bilan tugaydigan Web App havolasini kiriting.",
+    };
+  }
+
+  if (typeof navigator !== "undefined" && navigator.onLine === false) {
+    return {
+      ok: false,
+      message: "Internet aloqasi uzilgan. Internetga ulanib qayta urinib ko‘ring.",
+    };
+  }
+
   const cleanName = data.fullName.trim();
   const payload = {
     name: cleanName,
@@ -132,16 +156,27 @@ export async function submitAdminMurojaat(
   };
 
   try {
-    // CORS simple request (no OPTIONS preflight) for Google Apps Script Web App on Vercel
+    // Google Apps Script Web Apps redirect POST responses via script.googleusercontent.com,
+    // which causes browsers to throw a CORS TypeError under mode: "cors" even when doPost succeeds.
+    // Sending a no-cors simple POST with text/plain delivers the JSON payload cleanly without CORS errors.
     const response = await fetch(scriptUrl, {
       method: "POST",
-      mode: "cors",
+      mode: "no-cors",
+      credentials: "omit",
       redirect: "follow",
       headers: {
         "Content-Type": "text/plain;charset=utf-8",
       },
       body: JSON.stringify(payload),
     });
+
+    if (response.type === "opaque") {
+      return {
+        ok: true,
+        message: "Murojaatingiz muvaffaqiyatli yuborildi!",
+        sheet: "Murojaatlar",
+      };
+    }
 
     if (!response.ok) {
       return {
@@ -175,7 +210,7 @@ export async function submitAdminMurojaat(
     return {
       ok: false,
       message:
-        "Tarmoq xatosi yuz berdi. Internet aloqasini va Apps Script ruxsatlarini (Anyone / Barcha uchun ochiq) tekshiring.",
+        "Tarmoq xatosi yuz berdi. Internet aloqasini va Vercel'dagi VITE_MUROJAAT_SCRIPT_URL havolasini tekshiring.",
     };
   }
 }

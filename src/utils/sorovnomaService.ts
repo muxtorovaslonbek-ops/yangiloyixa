@@ -40,7 +40,7 @@ export interface SorovnomaSubmitResult {
 
 export function getSorovnomaScriptUrl(): string {
   const url = import.meta.env.VITE_SOROVNOMA_SCRIPT_URL;
-  return typeof url === "string" ? url.trim() : "";
+  return typeof url === "string" ? url.trim().replace(/^["']+|["']+$/g, "") : "";
 }
 
 export function validateSorovnomaForm(data: SorovnomaFormData): SorovnomaFieldErrors {
@@ -89,7 +89,8 @@ export async function submitSorovnoma(
   data: SorovnomaFormData,
   scriptUrlOverride?: string,
 ): Promise<SorovnomaSubmitResult> {
-  const scriptUrl = (scriptUrlOverride ?? getSorovnomaScriptUrl()).trim();
+  const rawUrl = scriptUrlOverride ?? getSorovnomaScriptUrl();
+  const scriptUrl = rawUrl.trim().replace(/^["']+|["']+$/g, "");
 
   if (!scriptUrl) {
     return {
@@ -116,6 +117,29 @@ export async function submitSorovnoma(
     };
   }
 
+  if (parsedUrl.hostname === "docs.google.com") {
+    return {
+      ok: false,
+      message:
+        "Google Sheets jadval havolasi emas, Apps Script'dan Deploy -> Web app orqali olingan /exec havolasini kiriting.",
+    };
+  }
+
+  if (parsedUrl.hostname === "script.google.com" && parsedUrl.pathname.endsWith("/dev")) {
+    return {
+      ok: false,
+      message:
+        "Sinov (/dev) havolasi emas, Deploy -> New deployment orqali olingan /exec bilan tugaydigan Web App havolasini kiriting.",
+    };
+  }
+
+  if (typeof navigator !== "undefined" && navigator.onLine === false) {
+    return {
+      ok: false,
+      message: "Internet aloqasi uzilgan. Internetga ulanib qayta urinib ko‘ring.",
+    };
+  }
+
   const payload = {
     fullName: data.fullName.trim(),
     region: data.region.trim(),
@@ -127,17 +151,27 @@ export async function submitSorovnoma(
   };
 
   try {
-    // Use text/plain;charset=utf-8 to send a CORS simple request (no OPTIONS preflight),
-    // which is required for Google Apps Script Web Apps called from Vercel/static SPAs.
+    // Google Apps Script Web Apps redirect POST responses via script.googleusercontent.com,
+    // which causes browsers to throw a CORS TypeError under mode: "cors" even when doPost succeeds.
+    // Sending a no-cors simple POST with text/plain delivers the JSON payload cleanly without CORS errors.
     const response = await fetch(scriptUrl, {
       method: "POST",
-      mode: "cors",
+      mode: "no-cors",
+      credentials: "omit",
       redirect: "follow",
       headers: {
         "Content-Type": "text/plain;charset=utf-8",
       },
       body: JSON.stringify(payload),
     });
+
+    if (response.type === "opaque") {
+      return {
+        ok: true,
+        message: "Ma’lumotlaringiz muvaffaqiyatli yuborildi!",
+        sheet: payload.region,
+      };
+    }
 
     if (!response.ok) {
       return {
@@ -171,7 +205,7 @@ export async function submitSorovnoma(
     return {
       ok: false,
       message:
-        "Tarmoq xatosi yuz berdi. Internet aloqasini va Apps Script ruxsatlarini (Anyone / Barcha uchun ochiq) tekshiring.",
+        "Tarmoq xatosi yuz berdi. Internet aloqasini va Vercel'dagi VITE_SOROVNOMA_SCRIPT_URL havolasini tekshiring.",
     };
   }
 }

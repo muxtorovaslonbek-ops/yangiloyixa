@@ -67,17 +67,14 @@ describe("sorovnomaService", () => {
     expect(errors.course).toBeDefined();
   });
 
-  it("sends a CORS-simple text/plain POST request to Google Apps Script", async () => {
-    const fetchMock = vi.spyOn(globalThis, "fetch").mockResolvedValue(
-      new Response(JSON.stringify({ ok: true, sheet: "Navoiy viloyati" }), {
-        status: 200,
-        headers: { "Content-Type": "application/json" },
-      }),
-    );
+  it("sends a no-cors text/plain POST request to Google Apps Script and handles opaque responses", async () => {
+    const fetchMock = vi
+      .spyOn(globalThis, "fetch")
+      .mockResolvedValue({ type: "opaque", ok: false, status: 0 } as unknown as Response);
 
     const result = await submitSorovnoma(
       VALID_DATA,
-      "https://script.google.com/macros/s/TEST_DEPLOY_ID/exec",
+      '"https://script.google.com/macros/s/TEST_DEPLOY_ID/exec"',
     );
 
     expect(result.ok).toBe(true);
@@ -87,6 +84,8 @@ describe("sorovnomaService", () => {
     const [url, init] = fetchMock.mock.calls[0];
     expect(url).toBe("https://script.google.com/macros/s/TEST_DEPLOY_ID/exec");
     expect(init?.method).toBe("POST");
+    expect(init?.mode).toBe("no-cors");
+    expect(init?.credentials).toBe("omit");
     expect(init?.headers).toEqual({ "Content-Type": "text/plain;charset=utf-8" });
     expect(JSON.parse(String(init?.body))).toMatchObject({
       fullName: VALID_DATA.fullName,
@@ -96,6 +95,22 @@ describe("sorovnomaService", () => {
       direction: VALID_DATA.direction,
       course: VALID_DATA.course,
     });
+  });
+
+  it("rejects Google Sheets URL or /dev URL with a clear message", async () => {
+    const devResult = await submitSorovnoma(
+      VALID_DATA,
+      "https://script.google.com/macros/s/TEST_DEPLOY_ID/dev",
+    );
+    expect(devResult.ok).toBe(false);
+    expect(devResult.message).toContain("/exec");
+
+    const sheetResult = await submitSorovnoma(
+      VALID_DATA,
+      "https://docs.google.com/spreadsheets/d/12345/edit",
+    );
+    expect(sheetResult.ok).toBe(false);
+    expect(sheetResult.message).toContain("/exec");
   });
 
   it("returns clear error when script URL is missing", async () => {
@@ -135,13 +150,10 @@ describe("adminMurojaatService", () => {
     expect(errors.message).toBeDefined();
   });
 
-  it("sends a CORS-simple text/plain POST request for Admin ga murojaat", async () => {
-    const fetchMock = vi.spyOn(globalThis, "fetch").mockResolvedValue(
-      new Response(JSON.stringify({ ok: true, sheet: "Murojaatlar" }), {
-        status: 200,
-        headers: { "Content-Type": "application/json" },
-      }),
-    );
+  it("sends a no-cors text/plain POST request for Admin ga murojaat and handles opaque responses", async () => {
+    const fetchMock = vi
+      .spyOn(globalThis, "fetch")
+      .mockResolvedValue({ type: "opaque", ok: false, status: 0 } as unknown as Response);
 
     const result = await submitAdminMurojaat(
       VALID_APPEAL,
@@ -155,6 +167,8 @@ describe("adminMurojaatService", () => {
     const [url, init] = fetchMock.mock.calls[0];
     expect(url).toBe("https://script.google.com/macros/s/TEST_MUROJAAT_DEPLOY_ID/exec");
     expect(init?.method).toBe("POST");
+    expect(init?.mode).toBe("no-cors");
+    expect(init?.credentials).toBe("omit");
     expect(init?.headers).toEqual({ "Content-Type": "text/plain;charset=utf-8" });
     expect(JSON.parse(String(init?.body))).toMatchObject({
       name: VALID_APPEAL.fullName,
