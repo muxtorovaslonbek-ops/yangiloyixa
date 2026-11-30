@@ -24,6 +24,7 @@ import {
 import bioinformatikaImg from "@/assets/images/bioinformatika_card_1795550419194.jpg";
 import {
   BIOINFORMATIKA_LAB_TOPICS,
+  BIOINFORMATIKA_LECTURE_TOPICS,
   BIOINFORMATIKA_PRACTICAL_TOPICS,
   BIOINFORMATIKA_TOPICS,
   type BioinformatikaCategory,
@@ -53,7 +54,7 @@ interface BioinformatikaSectionProps {
 }
 
 export function BioinformatikaSection({ onBack, onAskAi }: BioinformatikaSectionProps) {
-  const [sectionTab, setSectionTab] = useState<BioinformatikaCategory>("amaliy");
+  const [sectionTab, setSectionTab] = useState<BioinformatikaCategory>("maruza");
   const [moduleFilter, setModuleFilter] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedTopicId, setSelectedTopicId] = useState<string | null>(null);
@@ -126,6 +127,7 @@ export function BioinformatikaSection({ onBack, onAskAi }: BioinformatikaSection
   };
 
   const currentSectionTopics = useMemo(() => {
+    if (sectionTab === "maruza") return BIOINFORMATIKA_LECTURE_TOPICS;
     if (sectionTab === "amaliy") return BIOINFORMATIKA_PRACTICAL_TOPICS;
     if (sectionTab === "laboratoriya") return BIOINFORMATIKA_LAB_TOPICS;
     return [];
@@ -160,9 +162,9 @@ export function BioinformatikaSection({ onBack, onAskAi }: BioinformatikaSection
 
   const activeCategoryTopics = useMemo(() => {
     if (!activeTopic) return [];
-    return activeTopic.category === "laboratoriya"
-      ? BIOINFORMATIKA_LAB_TOPICS
-      : BIOINFORMATIKA_PRACTICAL_TOPICS;
+    if (activeTopic.category === "maruza") return BIOINFORMATIKA_LECTURE_TOPICS;
+    if (activeTopic.category === "laboratoriya") return BIOINFORMATIKA_LAB_TOPICS;
+    return BIOINFORMATIKA_PRACTICAL_TOPICS;
   }, [activeTopic]);
 
   const activeTopicIndex = activeTopic
@@ -208,6 +210,7 @@ export function BioinformatikaSection({ onBack, onAskAi }: BioinformatikaSection
                   Bioinformatika fani
                 </h1>
                 <p className="truncate text-[11px] text-muted-foreground">
+                  {BIOINFORMATIKA_LECTURE_TOPICS.length} ta ma’ruza ·{" "}
                   {BIOINFORMATIKA_PRACTICAL_TOPICS.length} ta amaliy ·{" "}
                   {BIOINFORMATIKA_LAB_TOPICS.length} ta laboratoriya ({BIOINFORMATIKA_TOPICS.length}{" "}
                   ta PDF)
@@ -245,19 +248,22 @@ export function BioinformatikaSection({ onBack, onAskAi }: BioinformatikaSection
               <div className="max-w-2xl space-y-2">
                 <div className="flex items-center gap-2 text-xs font-semibold text-cyan">
                   <Binary className="h-4 w-4 shrink-0" />
-                  <span>Bioinformatika darsligi · Amaliy va laboratoriya mashg‘ulotlari</span>
+                  <span>
+                    Bioinformatika darsligi · Ma’ruza, amaliy va laboratoriya mashg‘ulotlari
+                  </span>
                 </div>
                 <h2 className="text-xl font-extrabold tracking-tight sm:text-2xl md:text-3xl">
-                  Bioinformatika: Axborot nazariyasi, BLAST, ORF, 3D vizuallashtirish, doking va
-                  CRISPR
+                  Bioinformatika: Ma’ruzalar, BLAST, ORF, 3D vizuallashtirish, doking va CRISPR
                 </h2>
                 <p className="text-xs leading-relaxed text-navy-foreground/85 md:text-sm">
-                  Bioinformatika fanining barcha {BIOINFORMATIKA_PRACTICAL_TOPICS.length} ta amaliy
-                  mashg‘uloti (1–{BIOINFORMATIKA_PRACTICAL_TOPICS.length}-amaliy) va{" "}
+                  Bioinformatika fanining {BIOINFORMATIKA_LECTURE_TOPICS.length} ta ma’ruza matni
+                  (1–{BIOINFORMATIKA_LECTURE_TOPICS.length}-mavzu),{" "}
+                  {BIOINFORMATIKA_PRACTICAL_TOPICS.length} ta amaliy mashg‘uloti (1–
+                  {BIOINFORMATIKA_PRACTICAL_TOPICS.length}-amaliy) va{" "}
                   {BIOINFORMATIKA_LAB_TOPICS.length} ta laboratoriya ishi (1–
                   {BIOINFORMATIKA_LAB_TOPICS.length}-laboratoriya) ketma-ket kartochkalarda
-                  jamlangan. Har bir mashg‘ulot to‘liq oynada rasmiy PDF qo‘llanma,
-                  maqsad-vazifalar, qiyosiy jadval, glossariy va nazorat savollari bilan ochiladi.
+                  jamlangan. Har bir bo‘lim to‘liq oynada rasmiy PDF qo‘llanma, maqsad-vazifalar,
+                  qiyosiy jadval, glossariy va nazorat savollari bilan ochiladi.
                 </p>
               </div>
             </div>
@@ -274,16 +280,21 @@ export function BioinformatikaSection({ onBack, onAskAi }: BioinformatikaSection
                 />
               </div>
               <p className="text-[11px] text-navy-foreground/75">
-                {totalCompletedCount} ta mashg‘ulot bajarildi (
+                {totalCompletedCount} ta mavzu o‘zlashtirildi (
                 {BIOINFORMATIKA_TOPICS.length - totalCompletedCount} ta qoldi)
               </p>
             </div>
           </div>
         </section>
 
-        {/* Textbook Part Switcher (Amaliy / Laboratoriya / Ma'ruza) */}
+        {/* Textbook Part Switcher (Ma'ruza / Amaliy / Laboratoriya) */}
         <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-border bg-card p-2.5 shadow-sm">
           {[
+            {
+              id: "maruza" as BioinformatikaCategory,
+              label: `Ma’ruzalar (${BIOINFORMATIKA_LECTURE_TOPICS.length})`,
+              icon: BookOpen,
+            },
             {
               id: "amaliy" as BioinformatikaCategory,
               label: `Amaliy qism (${BIOINFORMATIKA_PRACTICAL_TOPICS.length})`,
@@ -293,11 +304,6 @@ export function BioinformatikaSection({ onBack, onAskAi }: BioinformatikaSection
               id: "laboratoriya" as BioinformatikaCategory,
               label: `Laboratoriya (${BIOINFORMATIKA_LAB_TOPICS.length})`,
               icon: FlaskConical,
-            },
-            {
-              id: "maruza" as BioinformatikaCategory,
-              label: "Ma’ruzalar (tez kunda)",
-              icon: BookOpen,
             },
           ].map((tab) => {
             const TabIcon = tab.icon;
@@ -327,37 +333,53 @@ export function BioinformatikaSection({ onBack, onAskAi }: BioinformatikaSection
         {currentSectionTopics.length > 0 && (
           <div className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-3.5 shadow-sm sm:gap-4 sm:p-4 lg:flex-row lg:items-center lg:justify-between">
             <div className="flex items-center gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0">
-              {(sectionTab === "laboratoriya"
+              {(sectionTab === "maruza"
                 ? [
                     {
                       id: "all",
-                      label: `Barcha laboratoriya ishlari (${BIOINFORMATIKA_LAB_TOPICS.length})`,
+                      label: `Barcha ma’ruzalar (${BIOINFORMATIKA_LECTURE_TOPICS.length})`,
                     },
                     {
-                      id: "I qism: Ma’lumotlar bazalari, BLAST, ORF va filogenetika",
-                      label: "Bazalar, BLAST va ORF (1–5)",
+                      id: "I modul: Bioinformatika asoslari, bazalar, BLAST va transkripsiya",
+                      label: "Asoslar, bazalar va BLAST (1–5)",
                     },
                     {
-                      id: "II qism: 3D vizuallashtirish, modellashtirish va molekulyar doking",
-                      label: "3D, modellashtirish va doking (6–10)",
+                      id: "II modul: Genom tahrirlash, filogenetika, epigenomika va oqsil strukturasi",
+                      label: "CRISPR, filogeniya va 3D (6–10)",
                     },
                     { id: "done", label: `O‘zlashtirilganlar (${currentSectionCompletedCount})` },
                   ]
-                : [
-                    {
-                      id: "all",
-                      label: `Barcha amaliy mashg‘ulotlar (${BIOINFORMATIKA_PRACTICAL_TOPICS.length})`,
-                    },
-                    {
-                      id: "I qism: Axborot nazariyasi, bazalar va ketma-ketliklarni tekislash",
-                      label: "Bazalar va tekislash (1–5)",
-                    },
-                    {
-                      id: "II qism: Filogenetika, genom tahrirlash va oqsil strukturalari",
-                      label: "Filogeniya, CRISPR va PDB (6–10)",
-                    },
-                    { id: "done", label: `O‘zlashtirilganlar (${currentSectionCompletedCount})` },
-                  ]
+                : sectionTab === "laboratoriya"
+                  ? [
+                      {
+                        id: "all",
+                        label: `Barcha laboratoriya ishlari (${BIOINFORMATIKA_LAB_TOPICS.length})`,
+                      },
+                      {
+                        id: "I qism: Ma’lumotlar bazalari, BLAST, ORF va filogenetika",
+                        label: "Bazalar, BLAST va ORF (1–5)",
+                      },
+                      {
+                        id: "II qism: 3D vizuallashtirish, modellashtirish va molekulyar doking",
+                        label: "3D, modellashtirish va doking (6–10)",
+                      },
+                      { id: "done", label: `O‘zlashtirilganlar (${currentSectionCompletedCount})` },
+                    ]
+                  : [
+                      {
+                        id: "all",
+                        label: `Barcha amaliy mashg‘ulotlar (${BIOINFORMATIKA_PRACTICAL_TOPICS.length})`,
+                      },
+                      {
+                        id: "I qism: Axborot nazariyasi, bazalar va ketma-ketliklarni tekislash",
+                        label: "Bazalar va tekislash (1–5)",
+                      },
+                      {
+                        id: "II qism: Filogenetika, genom tahrirlash va oqsil strukturalari",
+                        label: "Filogeniya, CRISPR va PDB (6–10)",
+                      },
+                      { id: "done", label: `O‘zlashtirilganlar (${currentSectionCompletedCount})` },
+                    ]
               ).map((tab) => (
                 <button
                   key={tab.id}
@@ -381,9 +403,11 @@ export function BioinformatikaSection({ onBack, onAskAi }: BioinformatikaSection
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder={
-                  sectionTab === "laboratoriya"
-                    ? "Laboratoriya raqami (1–10) yoki atama..."
-                    : "Amaliyot raqami (1–10) yoki atama..."
+                  sectionTab === "maruza"
+                    ? `Ma’ruza raqami (1–${BIOINFORMATIKA_LECTURE_TOPICS.length}) yoki atama...`
+                    : sectionTab === "laboratoriya"
+                      ? "Laboratoriya raqami (1–10) yoki atama..."
+                      : "Amaliyot raqami (1–10) yoki atama..."
                 }
                 className="w-full rounded-xl border border-border bg-muted/40 py-2.5 pl-9 pr-8 text-sm outline-none transition-all focus:border-primary focus:ring-2 focus:ring-primary/20 sm:py-2 sm:text-xs"
               />
@@ -512,7 +536,9 @@ export function BioinformatikaSection({ onBack, onAskAi }: BioinformatikaSection
 
                     <span className="flex items-center gap-1.5 rounded-xl bg-primary/10 px-3 py-1.5 font-bold text-primary transition-transform group-hover:translate-x-0.5 sm:bg-transparent sm:p-0">
                       <BookOpen className="h-3.5 w-3.5" />
-                      <span>Mashg‘ulotni ochish</span>
+                      <span>
+                        {topic.category === "maruza" ? "Ma’ruzani ochish" : "Mashg‘ulotni ochish"}
+                      </span>
                       <Maximize2 className="h-3 w-3" />
                     </span>
                   </div>
@@ -524,9 +550,11 @@ export function BioinformatikaSection({ onBack, onAskAi }: BioinformatikaSection
           <div className="rounded-3xl border border-dashed border-border bg-card p-12 text-center">
             <BookOpen className="mx-auto h-10 w-10 text-muted-foreground/50" />
             <p className="mt-3 text-sm font-bold text-foreground">
-              {sectionTab === "laboratoriya"
-                ? "Qidiruv bo‘yicha laboratoriya ishi topilmadi"
-                : "Qidiruv bo‘yicha amaliy mashg‘ulot topilmadi"}
+              {sectionTab === "maruza"
+                ? "Qidiruv bo‘yicha ma’ruza topilmadi"
+                : sectionTab === "laboratoriya"
+                  ? "Qidiruv bo‘yicha laboratoriya ishi topilmadi"
+                  : "Qidiruv bo‘yicha amaliy mashg‘ulot topilmadi"}
             </p>
             <button
               type="button"
@@ -536,9 +564,11 @@ export function BioinformatikaSection({ onBack, onAskAi }: BioinformatikaSection
               }}
               className="mt-3 rounded-xl bg-primary px-4 py-2 text-xs font-bold text-primary-foreground"
             >
-              {sectionTab === "laboratoriya"
-                ? "Barcha laboratoriya ishlarini ko‘rsatish"
-                : "Barcha amaliy mashg‘ulotlarni ko‘rsatish"}
+              {sectionTab === "maruza"
+                ? "Barcha ma’ruzalarni ko‘rsatish"
+                : sectionTab === "laboratoriya"
+                  ? "Barcha laboratoriya ishlarini ko‘rsatish"
+                  : "Barcha amaliy mashg‘ulotlarni ko‘rsatish"}
             </button>
           </div>
         )}
@@ -567,7 +597,11 @@ export function BioinformatikaSection({ onBack, onAskAi }: BioinformatikaSection
                     {activeTopic.topicLabel}
                   </span>
                   <span className="font-semibold text-muted-foreground">
-                    {activeTopic.category === "laboratoriya" ? "Laboratoriya qismi" : "Amaliy qism"}
+                    {activeTopic.category === "maruza"
+                      ? "Ma’ruza qismi"
+                      : activeTopic.category === "laboratoriya"
+                        ? "Laboratoriya qismi"
+                        : "Amaliy qism"}
                   </span>
                   <span aria-hidden="true" className="text-muted-foreground">
                     ·
@@ -635,9 +669,11 @@ export function BioinformatikaSection({ onBack, onAskAi }: BioinformatikaSection
                       {
                         id: "pdf",
                         label:
-                          activeTopic.category === "laboratoriya"
-                            ? "PDF laboratoriya ishi"
-                            : "PDF amaliy mashg‘ulot",
+                          activeTopic.category === "maruza"
+                            ? "PDF ma’ruza matni"
+                            : activeTopic.category === "laboratoriya"
+                              ? "PDF laboratoriya ishi"
+                              : "PDF amaliy mashg‘ulot",
                       },
                       { id: "lecture", label: "Nazariy qo‘llanma" },
                     ].map((tab) => (
@@ -694,9 +730,11 @@ export function BioinformatikaSection({ onBack, onAskAi }: BioinformatikaSection
                     <h3 className="flex items-center gap-2 text-base font-extrabold text-primary">
                       <ListChecks className="h-5 w-5" />
                       <span>
-                        {activeTopic.category === "laboratoriya"
-                          ? "Laboratoriya ishi maqsadi va asosiy vazifalari"
-                          : "Amaliy mashg‘ulot maqsadi va asosiy vazifalari"}
+                        {activeTopic.category === "maruza"
+                          ? "Ma’ruza rejasi va asosiy vazifalari"
+                          : activeTopic.category === "laboratoriya"
+                            ? "Laboratoriya ishi maqsadi va asosiy vazifalari"
+                            : "Amaliy mashg‘ulot maqsadi va asosiy vazifalari"}
                       </span>
                     </h3>
                     <div className="mt-4 grid gap-3">
@@ -893,9 +931,11 @@ export function BioinformatikaSection({ onBack, onAskAi }: BioinformatikaSection
                 >
                   <ChevronLeft className="h-4 w-4" />
                   <span>
-                    {activeTopic.category === "laboratoriya"
-                      ? "Oldingi laboratoriya ishi"
-                      : "Oldingi mashg‘ulot"}
+                    {activeTopic.category === "maruza"
+                      ? "Oldingi ma’ruza"
+                      : activeTopic.category === "laboratoriya"
+                        ? "Oldingi laboratoriya ishi"
+                        : "Oldingi mashg‘ulot"}
                   </span>
                 </button>
 
@@ -915,9 +955,11 @@ export function BioinformatikaSection({ onBack, onAskAi }: BioinformatikaSection
                   className="flex items-center gap-1.5 rounded-xl border border-border bg-card px-3.5 py-2 text-xs font-bold text-foreground transition-colors hover:bg-muted disabled:opacity-40"
                 >
                   <span>
-                    {activeTopic.category === "laboratoriya"
-                      ? "Keyingi laboratoriya ishi"
-                      : "Keyingi mashg‘ulot"}
+                    {activeTopic.category === "maruza"
+                      ? "Keyingi ma’ruza"
+                      : activeTopic.category === "laboratoriya"
+                        ? "Keyingi laboratoriya ishi"
+                        : "Keyingi mashg‘ulot"}
                   </span>
                   <ChevronRight className="h-4 w-4" />
                 </button>

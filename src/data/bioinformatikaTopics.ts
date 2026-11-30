@@ -1,4 +1,5 @@
 import { BIOINFORMATIKA_LAB_TOPICS } from "./bioinformatikaLabTopics";
+import { BIOINFORMATIKA_LECTURE_TOPICS } from "./bioinformatikaLectureTopics";
 
 export interface BioinformatikaTopicSection {
   heading: string;
@@ -40,7 +41,9 @@ export interface BioinformatikaTopic {
     | "I qism: Axborot nazariyasi, bazalar va ketma-ketliklarni tekislash"
     | "II qism: Filogenetika, genom tahrirlash va oqsil strukturalari"
     | "I qism: Ma’lumotlar bazalari, BLAST, ORF va filogenetika"
-    | "II qism: 3D vizuallashtirish, modellashtirish va molekulyar doking";
+    | "II qism: 3D vizuallashtirish, modellashtirish va molekulyar doking"
+    | "I modul: Bioinformatika asoslari, bazalar, BLAST va transkripsiya"
+    | "II modul: Genom tahrirlash, filogenetika, epigenomika va oqsil strukturasi";
   title: string;
   syllabusPoints: string[];
   studyNotes: string;
@@ -1517,9 +1520,10 @@ export const BIOINFORMATIKA_PRACTICAL_TOPICS: BioinformatikaTopic[] = [
   },
 ];
 
-export { BIOINFORMATIKA_LAB_TOPICS };
+export { BIOINFORMATIKA_LAB_TOPICS, BIOINFORMATIKA_LECTURE_TOPICS };
 
 export const BIOINFORMATIKA_TOPICS: BioinformatikaTopic[] = [
+  ...BIOINFORMATIKA_LECTURE_TOPICS,
   ...BIOINFORMATIKA_LAB_TOPICS,
   ...BIOINFORMATIKA_PRACTICAL_TOPICS,
 ];

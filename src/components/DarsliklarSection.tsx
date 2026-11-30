@@ -29,6 +29,7 @@ import { GIDROBIOLOGIYA_TOPICS } from "@/data/gidrobiologiyaTopics";
 import { BIOTEXNOLOGIYA_TOPICS } from "@/data/biotexnologiyaTopics";
 import {
   BIOINFORMATIKA_LAB_TOPICS,
+  BIOINFORMATIKA_LECTURE_TOPICS,
   BIOINFORMATIKA_PRACTICAL_TOPICS,
   BIOINFORMATIKA_TOPICS,
 } from "@/data/bioinformatikaTopics";
@@ -156,16 +157,16 @@ const SUBJECTS = [
     id: "bioinformatika" as SubjectKey,
     title: "Bioinformatika",
     subtitle: "Biologik ma’lumotlar tahlili, genomika va hisoblash biologiyasi",
-    description: `Bioinformatika fanining barcha ${BIOINFORMATIKA_PRACTICAL_TOPICS.length} ta amaliy mashg‘uloti (1–${BIOINFORMATIKA_PRACTICAL_TOPICS.length}-amaliy) hamda ${BIOINFORMATIKA_LAB_TOPICS.length} ta laboratoriya ishi (1–${BIOINFORMATIKA_LAB_TOPICS.length}-laboratoriya): ma’lumotlar bazalari, BLAST, ORFfinder, filogenetika, RasMol/PyMOL, gomologik modellashtirish, AutoDock Vina dokingi, CRISPR va TALEN PDF qo‘llanmalari.`,
+    description: `Bioinformatika fanining ${BIOINFORMATIKA_LECTURE_TOPICS.length} ta ma’ruza matni (1–${BIOINFORMATIKA_LECTURE_TOPICS.length}-mavzu), ${BIOINFORMATIKA_PRACTICAL_TOPICS.length} ta amaliy mashg‘uloti (1–${BIOINFORMATIKA_PRACTICAL_TOPICS.length}-amaliy) va ${BIOINFORMATIKA_LAB_TOPICS.length} ta laboratoriya ishi (1–${BIOINFORMATIKA_LAB_TOPICS.length}-laboratoriya): bazalar, BLAST, TALEN, CRISPR/ORF, filogenetika, epigenomika, Modeller va oqsil strukturasi PDF qo‘llanmalari.`,
     topicsCount: BIOINFORMATIKA_TOPICS.length,
-    status: "Laboratoriya va amaliy qism",
+    status: "To‘liq ishga tushirilgan",
     img: bioinformatikaImg,
     icon: Binary,
     ready: true,
     topicsPreview: [
+      `1–${BIOINFORMATIKA_LECTURE_TOPICS.length}-mavzular (Ma’ruza): Bazalar, BLAST/HMM, TALEN, CRISPR/ORF, filogenetika, GO/epigenomika, Modeller va in silico tahlil (PDF)`,
       `1–${BIOINFORMATIKA_PRACTICAL_TOPICS.length}-amaliy mashg‘ulotlar: Axborot entropiyasi, tekislash, BLAST, filogenetika, CRISPR, PDB va TALEN (PDF)`,
-      "1–5-laboratoriya ishlari: PubMed/Entrez, BLAST, ORF qidirish, ORFfinder va Clustal/MEGA (PDF)",
-      `6–${BIOINFORMATIKA_LAB_TOPICS.length}-laboratoriya ishlari: 3D vizuallashtirish, PDB/UniProt, SWISS-MODEL/AlphaFold, RasMol va AutoDock doking (PDF)`,
+      `1–${BIOINFORMATIKA_LAB_TOPICS.length}-laboratoriya ishlari: PubMed/Entrez, BLAST, ORFfinder, Clustal/MEGA, 3D vizuallashtirish va AutoDock doking (PDF)`,
     ],
   },
 ];

@@ -8,6 +8,7 @@ import { GIDROBIOLOGIYA_TOPICS } from "@/data/gidrobiologiyaTopics";
 import { BIOTEXNOLOGIYA_TOPICS } from "@/data/biotexnologiyaTopics";
 import {
   BIOINFORMATIKA_LAB_TOPICS,
+  BIOINFORMATIKA_LECTURE_TOPICS,
   BIOINFORMATIKA_PRACTICAL_TOPICS,
 } from "@/data/bioinformatikaTopics";
 
@@ -284,6 +285,44 @@ describe("searchAppContent", () => {
       expect(topic.pdfUrl).toMatch(/^\/assets\/aistudio\/\d{2}-\d+_laboratoriya_ishi_.*\.pdf$/);
       expect(topic.pdfDocuments).toHaveLength(1);
       expect(topic.pdfDocuments[0]?.kind).toBe("Laboratoriya");
+      expect(topic.pdfDocuments[0]?.url).toBe(topic.pdfUrl);
+    });
+  });
+
+  it("finds Bioinformatika sequential lecture topics (1 through 10) and verifies matched PDFs", () => {
+    const hogewegResults = searchAppContent("Hogeweg");
+    expect(
+      hogewegResults.some((r) => r.id === "bioinf-maruza-1" && r.category === "Darsliklar"),
+    ).toBe(true);
+
+    const metacycResults = searchAppContent("MetaCyc");
+    expect(
+      metacycResults.some((r) => r.id === "bioinf-maruza-4" && r.category === "Darsliklar"),
+    ).toBe(true);
+
+    const epigenResults = searchAppContent("epigenomika");
+    expect(
+      epigenResults.some((r) => r.id === "bioinf-maruza-8" && r.category === "Darsliklar"),
+    ).toBe(true);
+
+    const ramachandranResults = searchAppContent("Ramachandran");
+    expect(
+      ramachandranResults.some((r) => r.id === "bioinf-maruza-10" && r.category === "Darsliklar"),
+    ).toBe(true);
+
+    expect(BIOINFORMATIKA_LECTURE_TOPICS).toHaveLength(10);
+    BIOINFORMATIKA_LECTURE_TOPICS.forEach((topic, idx) => {
+      expect(topic.order).toBe(idx + 1);
+      expect(topic.category).toBe("maruza");
+      expect(topic.topicLabel).toBe(`${idx + 1}-mavzu`);
+      expect(topic.overview.length).toBeGreaterThan(100);
+      expect(topic.sections.length).toBeGreaterThanOrEqual(3);
+      expect(topic.comparisonTable.rows.length).toBeGreaterThanOrEqual(3);
+      expect(topic.keyConcepts.length).toBeGreaterThanOrEqual(4);
+      expect(topic.selfCheckQuestions.length).toBeGreaterThanOrEqual(3);
+      expect(topic.pdfUrl).toMatch(/^\/assets\/aistudio\/(?:0[1-9]|10)-mavzu_.*\.pdf$/);
+      expect(topic.pdfDocuments).toHaveLength(1);
+      expect(topic.pdfDocuments[0]?.kind).toBe("Ma’ruza matni");
       expect(topic.pdfDocuments[0]?.url).toBe(topic.pdfUrl);
     });
   });
