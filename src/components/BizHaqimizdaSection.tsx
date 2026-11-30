@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { ArrowLeft, Send } from "lucide-react";
+import { ArrowLeft, Phone, Send } from "lucide-react";
 
 interface BizHaqimizdaSectionProps {
   onBack: () => void;
@@ -137,6 +137,17 @@ export function BizHaqimizdaSection({ onBack }: BizHaqimizdaSectionProps) {
                   tabiiy fanlar va tibbiyot fakulteti Biologiya kafedrasi oʻqituvchisi
                 </p>
               </div>
+
+              <div className="border-t border-border/60 pt-4">
+                <a
+                  href="tel:+998973213600"
+                  aria-label="Halimova Nazokat To‘xtasinovna telefon raqami: +998 97 321 36 00"
+                  className="group inline-flex min-h-[42px] w-full items-center justify-center gap-2.5 rounded-xl border border-primary/20 bg-primary/5 px-4 py-2.5 text-sm font-bold text-foreground tabular-nums transition-all hover:border-primary/40 hover:bg-primary hover:text-primary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 whitespace-nowrap"
+                >
+                  <Phone className="h-4 w-4 shrink-0 text-primary transition-colors group-hover:text-primary-foreground" />
+                  <span>+998 97 321 36 00</span>
+                </a>
+              </div>
             </div>
           </article>
 
@@ -163,14 +174,22 @@ export function BizHaqimizdaSection({ onBack }: BizHaqimizdaSectionProps) {
                 </p>
               </div>
 
-              <div className="pt-1">
+              <div className="flex flex-col gap-2.5 border-t border-border/60 pt-4">
+                <a
+                  href="tel:+998886417555"
+                  aria-label="Muxtorov Aslonbek Maksudovich telefon raqami: +998 88 641 75 55"
+                  className="group inline-flex min-h-[42px] w-full items-center justify-center gap-2.5 rounded-xl border border-primary/20 bg-primary/5 px-4 py-2.5 text-sm font-bold text-foreground tabular-nums transition-all hover:border-primary/40 hover:bg-primary hover:text-primary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 whitespace-nowrap"
+                >
+                  <Phone className="h-4 w-4 shrink-0 text-primary transition-colors group-hover:text-primary-foreground" />
+                  <span>+998 88 641 75 55</span>
+                </a>
                 <a
                   href="https://t.me/ASLONBEK_MUXTOROV"
                   target="_blank"
                   rel="noreferrer noopener"
-                  className="inline-flex items-center gap-2.5 rounded-xl bg-primary px-5 py-2.5 text-xs font-bold text-primary-foreground shadow-sm transition-all hover:bg-primary/90"
+                  className="inline-flex min-h-[42px] w-full items-center justify-center gap-2.5 rounded-xl bg-primary px-5 py-2.5 text-xs font-bold text-primary-foreground shadow-sm transition-all hover:bg-primary/90 whitespace-nowrap"
                 >
-                  <Send className="h-4 w-4" />
+                  <Send className="h-4 w-4 shrink-0" />
                   <span>Telegram orqali bog‘lanish</span>
                 </a>
               </div>
