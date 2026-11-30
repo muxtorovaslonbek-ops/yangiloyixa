@@ -6,6 +6,7 @@ import {
   BookOpen,
   FileText,
   ClipboardCheck,
+  ClipboardList,
   Library,
   Languages,
   Leaf,
@@ -49,6 +50,7 @@ import { BiotexnologiyaSection } from "@/components/BiotexnologiyaSection";
 import { BioinformatikaSection } from "@/components/BioinformatikaSection";
 import { AiTeacherSection } from "@/components/AiTeacherSection";
 import { BizHaqimizdaSection } from "@/components/BizHaqimizdaSection";
+import { SorovnomaSection } from "@/components/SorovnomaSection";
 import { KutubxonaSection } from "@/components/KutubxonaSection";
 import {
   PWAInstallBanner,
@@ -412,29 +414,21 @@ function Index() {
           <div className="my-4 border-t border-navy-foreground/20" />
 
           {[
-            { icon: MessageSquare, label: "Admin ga murojaat" },
-            { icon: Info, label: "Biz haqimizda" },
+            { icon: ClipboardList, label: "So‘rovnoma", tabIndex: 9 },
+            { icon: Info, label: "Biz haqimizda", tabIndex: 8 },
           ].map((n) => {
-            const isBizHaqimizdaActive = n.label === "Biz haqimizda" && active === 8;
+            const isItemActive = active === n.tabIndex;
             return (
               <button
                 key={n.label}
                 type="button"
                 onClick={() => {
-                  if (n.label === "Biz haqimizda") {
-                    setActive(8);
-                    setOpen(false);
-                    window.scrollTo({ top: 0, behavior: "smooth" });
-                  } else {
-                    setActive(0);
-                    setOpen(false);
-                    setTimeout(() => {
-                      window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });
-                    }, 100);
-                  }
+                  setActive(n.tabIndex);
+                  setOpen(false);
+                  window.scrollTo({ top: 0, behavior: "smooth" });
                 }}
                 className={`group flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left text-sm font-semibold transition-all duration-300 ${
-                  isBizHaqimizdaActive
+                  isItemActive
                     ? "nav-active bg-primary-grad shadow-glow"
                     : "hover:translate-x-1 hover:bg-navy-foreground/10"
                 }`}
@@ -704,6 +698,13 @@ function Index() {
           />
         ) : active === 8 ? (
           <BizHaqimizdaSection
+            onBack={() => {
+              setActive(0);
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            }}
+          />
+        ) : active === 9 ? (
+          <SorovnomaSection
             onBack={() => {
               setActive(0);
               window.scrollTo({ top: 0, behavior: "smooth" });
