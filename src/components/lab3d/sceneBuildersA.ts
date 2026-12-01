@@ -2,6 +2,7 @@ import * as THREE from "three";
 
 export interface SimRuntimeState {
   stage: number;
+  stepNumber: number;
   mode: string;
   params: Record<string, number>;
   exploded: boolean;
@@ -317,7 +318,7 @@ export function buildInsdcDatabaseScene(): LabSceneInstance {
   syncWave.rotation.x = -Math.PI / 2;
   root.add(syncWave);
 
-  // 6 Database Orbital Stations
+  // 6 Database Orbital Stations (step-synchronized activation across 10 steps)
   const dbDefs = [
     {
       name: "GenBank",
@@ -326,7 +327,7 @@ export function buildInsdcDatabaseScene(): LabSceneInstance {
       color: 0x3b82f6,
       hex: "#3B82F6",
       angle: 0,
-      minStage: 0.26,
+      minStep: 2,
       detail:
         "AQSh NCBI tomonidan yuritiladigan birlamchi nukleotid ketma-ketliklar va RefSeq (NM_000207) bazasi.",
       shape: "dna",
@@ -338,7 +339,7 @@ export function buildInsdcDatabaseScene(): LabSceneInstance {
       color: 0x06b6d4,
       hex: "#06B6D4",
       angle: Math.PI / 3,
-      minStage: 0.44,
+      minStep: 3,
       detail:
         "Yevropa nukleotid arxivi — GenBank va DDBJ bilan har 24 soatda avtomatik sinxronlanadi.",
       shape: "ring",
@@ -350,7 +351,7 @@ export function buildInsdcDatabaseScene(): LabSceneInstance {
       color: 0x14b8a6,
       hex: "#14B8A6",
       angle: (2 * Math.PI) / 3,
-      minStage: 0.44,
+      minStep: 4,
       detail: "Yaponiya DNK ma’lumotlar banki — xalqaro INSDC konsorsiumining uchinchi ustuni.",
       shape: "capsule",
     },
@@ -361,7 +362,7 @@ export function buildInsdcDatabaseScene(): LabSceneInstance {
       color: 0xa855f7,
       hex: "#A855F7",
       angle: Math.PI,
-      minStage: 0.76,
+      minStep: 8,
       detail:
         "Ekspert tasdiqlagan oqsil ketma-ketliklari, signal peptidi, A/B zanjirlar va S–S bog‘lar annotatsiyasi.",
       shape: "coil",
@@ -373,7 +374,7 @@ export function buildInsdcDatabaseScene(): LabSceneInstance {
       color: 0xf59e0b,
       hex: "#F59E0B",
       angle: (4 * Math.PI) / 3,
-      minStage: 0.92,
+      minStep: 9,
       detail:
         "Rentgen kristallografiya, YaMR va Cryo-EM orqali aniqlangan 3D makromolekula koordinatalari.",
       shape: "crystal",
@@ -385,7 +386,7 @@ export function buildInsdcDatabaseScene(): LabSceneInstance {
       color: 0xec4899,
       hex: "#EC4899",
       angle: (5 * Math.PI) / 3,
-      minStage: 0.62,
+      minStep: 6,
       detail:
         "37 milliondan ortiq biotibbiyot maqolalari va MeSH atamalari bo‘yicha ilmiy qidiruv tizimi.",
       shape: "prism",
@@ -396,7 +397,7 @@ export function buildInsdcDatabaseScene(): LabSceneInstance {
     group: THREE.Group;
     label: THREE.Sprite;
     baseAngle: number;
-    minStage: number;
+    minStep: number;
     mat: THREE.MeshStandardMaterial;
     packet: THREE.Mesh;
     conduit: THREE.Mesh;
@@ -464,7 +465,7 @@ export function buildInsdcDatabaseScene(): LabSceneInstance {
       group: nodeGroup,
       label,
       baseAngle: def.angle,
-      minStage: def.minStage,
+      minStep: def.minStep,
       mat,
       packet,
       conduit,
@@ -490,6 +491,7 @@ export function buildInsdcDatabaseScene(): LabSceneInstance {
     cameraPosition: [0, 5.4, 10.6],
     cameraTarget: [0, 0.1, 0],
     update: (elapsed, dt, state) => {
+      const step = state.stepNumber || 1;
       smoothStage = THREE.MathUtils.damp(smoothStage, state.stage, 4, dt);
       smoothExplode = THREE.MathUtils.damp(smoothExplode, state.exploded ? 1 : 0, 5, dt);
 
@@ -497,20 +499,23 @@ export function buildInsdcDatabaseScene(): LabSceneInstance {
       const crossLinks = state.params.crossLinks ?? 6;
       const orbitSpeed = 0.1 + (syncRate / 100) * 0.24;
 
-      aura.rotation.y = elapsed * 0.16;
-      (aura.material as THREE.PointsMaterial).opacity = 0.15 + smoothStage * 0.45;
+      aura.rotation.y = elapsed * (step >= 10 ? 0.3 : 0.16);
+      (aura.material as THREE.PointsMaterial).opacity =
+        step >= 10 ? 0.64 : 0.12 + smoothStage * 0.36;
 
-      coreGroup.rotation.y = elapsed * 0.38;
-      coreRing1.rotation.z = elapsed * 0.65;
-      coreRing2.rotation.y = -elapsed * 0.48;
-      coreMat.emissiveIntensity = 0.35 + smoothStage * 0.65 + Math.sin(elapsed * 3) * 0.08;
+      coreGroup.rotation.y = elapsed * (step >= 10 ? 0.62 : 0.38);
+      coreRing1.rotation.z = elapsed * (step === 1 ? 1.05 : 0.68);
+      coreRing2.rotation.y = -elapsed * (step === 1 ? 0.85 : 0.5);
+      coreMat.emissiveIntensity =
+        (step >= 10 ? 0.98 : 0.38 + smoothStage * 0.5) + Math.sin(elapsed * 3.5) * 0.1;
 
-      // Sync pulse wave expands outward when INSDC sync or full integration active
-      const wavePhase = (elapsed * 0.65) % 1;
-      syncWave.visible = smoothStage >= 0.45;
-      syncWave.scale.setScalar(1 + wavePhase * 3.4);
-      syncWaveMat.opacity = (1 - wavePhase) * 0.42 * smoothStage;
+      // Step 5+: expanding INSDC sync pulse wave (double intensity at step 10)
+      const wavePhase = (elapsed * (step >= 10 ? 0.95 : 0.65)) % 1;
+      syncWave.visible = step >= 5;
+      syncWave.scale.setScalar(1 + wavePhase * (step >= 10 ? 3.8 : 3.2));
+      syncWaveMat.opacity = (1 - wavePhase) * (step >= 10 ? 0.58 : 0.42);
 
+      // Step 7+: Boolean filter halo scans vertically
       if (state.mode === "AND") {
         filterHaloMat.color.setHex(0x10b981);
         filterHaloMat.emissive.setHex(0x10b981);
@@ -521,44 +526,60 @@ export function buildInsdcDatabaseScene(): LabSceneInstance {
         filterHaloMat.color.setHex(0xf59e0b);
         filterHaloMat.emissive.setHex(0xf59e0b);
       }
-      filterHalo.visible = smoothStage >= 0.58;
-      filterHalo.position.y = Math.sin(elapsed * 1.6) * 0.65;
-      const haloScale = 0.88 + smoothStage * 0.22 + smoothExplode * 0.25;
+      filterHalo.visible = step >= 7;
+      filterHalo.position.y = Math.sin(elapsed * 1.9) * 0.72;
+      const haloScale = 0.9 + smoothStage * 0.2 + smoothExplode * 0.25;
       filterHalo.scale.set(haloScale, haloScale, 1);
 
       const radius = 3.85 + smoothExplode * 1.3;
 
       nodes.forEach((n, idx) => {
-        const angle = n.baseAngle + elapsed * orbitSpeed * 0.3;
-        const yOff = Math.sin(elapsed * 1.1 + idx * 1.1) * 0.24 + (idx < 3 ? 0.28 : -0.18);
+        const angle = n.baseAngle + elapsed * orbitSpeed * 0.28;
+        const yOff = Math.sin(elapsed * 1.15 + idx * 1.1) * 0.24 + (idx < 3 ? 0.28 : -0.18);
         const x = Math.cos(angle) * radius;
         const z = Math.sin(angle) * radius;
         n.group.position.set(x, yOff, z);
-        n.group.rotation.y = elapsed * 0.5 + idx;
+        n.group.rotation.y = elapsed * 0.52 + idx;
 
         n.label.position.set(x, yOff + 1.15, z);
 
-        const isExcluded = state.mode === "NOT" && idx === 5 && smoothStage >= 0.6;
-        const isStageActive = smoothStage >= n.minStage && idx < crossLinks;
-        const isActive =
-          !isExcluded && (isStageActive || (state.mode === "OR" && smoothStage >= 0.65));
+        const isExcluded = state.mode === "NOT" && idx === 5 && step >= 7;
+        const isStageActive = step >= n.minStep && idx < crossLinks;
+        const isActive = !isExcluded && (isStageActive || (state.mode === "OR" && step >= 7));
+        const isSpotlight = step === n.minStep;
 
-        n.mat.emissiveIntensity = isExcluded ? 0.02 : isActive ? 0.62 : 0.08;
-        const targetNodeScale = isExcluded ? 0.65 : isActive ? 1.08 : 0.86;
-        n.group.scale.setScalar(THREE.MathUtils.damp(n.group.scale.x, targetNodeScale, 5, dt));
+        n.mat.emissiveIntensity = isExcluded
+          ? 0.02
+          : step >= 10
+            ? 0.88
+            : isSpotlight
+              ? 0.95 + Math.sin(elapsed * 6) * 0.18
+              : isActive
+                ? 0.62
+                : 0.06;
+        const targetNodeScale = isExcluded
+          ? 0.58
+          : step >= 10
+            ? 1.15
+            : isSpotlight
+              ? 1.2
+              : isActive
+                ? 1.06
+                : 0.78;
+        n.group.scale.setScalar(THREE.MathUtils.damp(n.group.scale.x, targetNodeScale, 5.5, dt));
 
         _vA.set(0, 0, 0);
         _vB.set(x, yOff, z);
-        positionCylinderBetween(n.conduit, _vA, _vB, isActive ? 1.35 : 0.35);
-        n.conduit.visible = !isExcluded && smoothStage >= 0.24;
+        positionCylinderBetween(n.conduit, _vA, _vB, isActive ? 1.4 : 0.28);
+        n.conduit.visible = !isExcluded && step >= 2 && (isActive || step >= n.minStep);
 
-        const t = (elapsed * (0.45 + syncRate / 120) + idx * 0.17) % 1;
+        const t = (elapsed * (0.48 + syncRate / 115) + idx * 0.17) % 1;
         n.packet.visible = isActive;
         n.packet.position.lerpVectors(_vA, _vB, idx % 2 === 0 ? t : 1 - t);
       });
 
-      // INSDC triangle bridges between GenBank(0), ENA(1), DDBJ(2)
-      const insdcSynced = smoothStage >= 0.46;
+      // Step 4+: INSDC triangle bridges close between GenBank(0), ENA(1), DDBJ(2)
+      const insdcSynced = step >= 4;
       const triPairs: [number, number][] = [
         [0, 1],
         [1, 2],
@@ -568,7 +589,12 @@ export function buildInsdcDatabaseScene(): LabSceneInstance {
         link.visible = insdcSynced;
         if (insdcSynced) {
           const [a, b] = triPairs[idx];
-          positionCylinderBetween(link, nodes[a].group.position, nodes[b].group.position, 1);
+          positionCylinderBetween(
+            link,
+            nodes[a].group.position,
+            nodes[b].group.position,
+            step >= 5 ? 1.35 : 1.0,
+          );
         }
       });
 
@@ -707,67 +733,98 @@ export function buildBlastAlignmentScene(): LabSceneInstance {
     cameraPosition: [0, 2.4, 10.2],
     cameraTarget: [0, 0, 0],
     update: (elapsed, dt, state) => {
-      smoothStage = THREE.MathUtils.damp(smoothStage, state.stage, 4, dt);
+      const step = state.stepNumber || 1;
+      smoothStage = THREE.MathUtils.damp(smoothStage, state.stage, 4.5, dt);
       smoothExplode = THREE.MathUtils.damp(smoothExplode, state.exploded ? 1 : 0, 5, dt);
 
       const mutationRate = state.params.mutationRate ?? 12;
       const wordSize = state.params.wordSize ?? 7;
 
-      aura.rotation.y = -elapsed * 0.14;
-      (aura.material as THREE.PointsMaterial).opacity = smoothStage >= 0.8 ? 0.55 : 0.12;
+      aura.rotation.y = -elapsed * (step >= 10 ? 0.28 : 0.14);
+      (aura.material as THREE.PointsMaterial).opacity = step >= 10 ? 0.62 : step >= 8 ? 0.34 : 0.1;
 
-      const sep = 1.4 - smoothStage * 0.44 + smoothExplode * 0.95;
-      queryGroup.position.y = sep - 1.4;
-      subjectGroup.position.y = -(sep - 1.4);
+      // s1-s2: Subject waits lowered below; s3-s7: parallel alignment; s8-s10: tight close contrast
+      const targetQueryY = smoothExplode * 0.85 + (step >= 8 ? -0.32 : step >= 3 ? -0.12 : 0.22);
+      const targetSubjY = -smoothExplode * 0.85 + (step <= 2 ? -1.45 : step >= 8 ? 0.34 : 0.14);
+      queryGroup.position.y = THREE.MathUtils.damp(queryGroup.position.y, targetQueryY, 5, dt);
+      subjectGroup.position.y = THREE.MathUtils.damp(subjectGroup.position.y, targetSubjY, 5, dt);
+      const subjScale = step <= 2 ? 0.72 : 1.0;
+      subjectGroup.scale.setScalar(THREE.MathUtils.damp(subjectGroup.scale.x, subjScale, 5, dt));
 
-      scannerGroup.visible = smoothStage >= 0.24;
-      const targetSweepX =
-        smoothStage < 0.46
-          ? Math.sin(elapsed * (1.4 + wordSize * 0.07)) * 3.9
-          : smoothStage < 0.68
-            ? Math.sin(elapsed * 0.6) * 0.4
-            : Math.sin(elapsed * 0.8) * 3.4;
-      scannerGroup.position.x = THREE.MathUtils.damp(scannerGroup.position.x, targetSweepX, 5, dt);
-      scanFrame.rotation.x = elapsed * 0.9;
+      // Scanner choreography across steps 2..10
+      scannerGroup.visible = step >= 2;
+      const targetScanY = step === 2 ? 1.35 : 0;
+      scannerGroup.position.y = THREE.MathUtils.damp(scannerGroup.position.y, targetScanY, 5, dt);
+      let targetSweepX = 0;
+      if (step === 2) {
+        targetSweepX = Math.sin(elapsed * 1.9) * 4.1;
+      } else if (step === 3) {
+        targetSweepX = -3.4;
+      } else if (step === 4) {
+        targetSweepX = Math.sin(elapsed * (2.2 + wordSize * 0.08)) * 4.2;
+      } else if (step === 5) {
+        targetSweepX = Math.sin(elapsed * 0.8) * 0.22;
+      } else if (step === 6) {
+        targetSweepX = -2.6 + Math.sin(elapsed * 1.4) * 1.2;
+      } else if (step === 7) {
+        targetSweepX = 2.6 + Math.sin(elapsed * 1.4) * 1.2;
+      } else {
+        targetSweepX = Math.sin(elapsed * 0.9) * 3.5;
+      }
+      scannerGroup.position.x = THREE.MathUtils.damp(
+        scannerGroup.position.x,
+        targetSweepX,
+        5.5,
+        dt,
+      );
+      scanFrame.rotation.x = elapsed * (step === 4 ? 1.8 : 0.9);
 
       const beadScale = state.mode === "blastp" ? 1.24 : state.mode === "blastx" ? 1.12 : 0.98;
-      const hspSpan = clamp01((smoothStage - 0.44) / 0.34);
 
       bridges.forEach((b, i) => {
         const isMismatch = (i * 7 + 3) % 100 < mutationRate * 1.9;
-        const distFromCenter = Math.abs(i - (strandCount - 1) / 2) / (strandCount / 2);
-        const hspReached = smoothStage >= 0.48 && distFromCenter <= hspSpan * 1.15;
+        // Exact step-by-step HSP expansion:
+        // s5: center seed (7..10), s6: left extension (0..10), s7+: full HSP (0..17)
+        const hspReached = step === 5 ? i >= 7 && i <= 10 : step === 6 ? i <= 10 : step >= 7;
 
         qSpheres[i].scale.setScalar(beadScale);
         sSpheres[i].scale.setScalar(beadScale);
 
         _vA.copy(qPts[i]).add(queryGroup.position);
-        _vB.copy(sPts[i]).add(subjectGroup.position);
+        _vB.copy(sPts[i]).multiplyScalar(subjectGroup.scale.x).add(subjectGroup.position);
 
         b.mesh.visible = hspReached;
         if (hspReached) {
-          const pulse = smoothStage >= 0.92 ? 1 + Math.sin(elapsed * 5 + i * 0.4) * 0.16 : 1;
-          positionCylinderBetween(b.mesh, _vA, _vB, (isMismatch ? 0.6 : 1.22) * pulse);
+          const wavePulse =
+            step >= 10
+              ? 1 + Math.sin(elapsed * 6 - i * 0.45) * 0.24
+              : step === 8 && isMismatch
+                ? 1 + Math.sin(elapsed * 7) * 0.22
+                : 1;
+          positionCylinderBetween(b.mesh, _vA, _vB, (isMismatch ? 0.65 : 1.26) * wavePulse);
           if (isMismatch) {
             b.mat.color.setHex(0xf59e0b);
             b.mat.emissive.setHex(0xd97706);
-            b.mat.emissiveIntensity = 0.42;
+            b.mat.emissiveIntensity = step >= 8 ? 0.72 : 0.42;
             b.barMat.color.setHex(0xf59e0b);
           } else {
             b.mat.color.setHex(0x10b981);
             b.mat.emissive.setHex(0x059669);
-            b.mat.emissiveIntensity = 0.72;
+            b.mat.emissiveIntensity = step >= 10 ? 0.98 : 0.72;
             b.barMat.color.setHex(0x10b981);
           }
         }
 
-        const showBars = smoothStage >= 0.78 && hspReached;
-        const barH = showBars ? (isMismatch ? 0.38 : 1.55) : 0.12;
+        // Step 9+: 3D Bit-score columns rise smoothly behind strands
+        const showBars = step >= 9 && hspReached;
+        const barH = showBars ? (isMismatch ? 0.42 : 1.72) : 0.08;
         b.scoreBar.scale.y = THREE.MathUtils.damp(b.scoreBar.scale.y, barH, 6, dt);
         b.scoreBar.position.y = -2.55 + b.scoreBar.scale.y * 0.5;
       });
 
       setLabLabelsVisible(root, state.showLabels);
+      if (step < 9) hspLabel.visible = false;
+      if (step < 2) scanLabel.visible = false;
     },
   };
 }
@@ -923,18 +980,19 @@ export function buildOrfScannerScene(): LabSceneInstance {
     cameraPosition: [0, 2.6, 10.2],
     cameraTarget: [0, 0.2, 0],
     update: (elapsed, dt, state) => {
-      smoothStage = THREE.MathUtils.damp(smoothStage, state.stage, 4, dt);
+      const step = state.stepNumber || 1;
+      smoothStage = THREE.MathUtils.damp(smoothStage, state.stage, 4.5, dt);
       smoothExplode = THREE.MathUtils.damp(smoothExplode, state.exploded ? 1 : 0, 5, dt);
 
-      aura.rotation.y = elapsed * 0.12;
-      (aura.material as THREE.PointsMaterial).opacity = 0.12 + smoothStage * 0.4;
+      aura.rotation.y = elapsed * (step >= 10 ? 0.25 : 0.12);
+      (aura.material as THREE.PointsMaterial).opacity = step >= 10 ? 0.6 : 0.1 + smoothStage * 0.32;
 
       const frameShift =
         state.mode === "+1" ? 0 : state.mode === "+2" ? 0.48 : state.mode === "+3" ? 0.96 : Math.PI;
       helixGroup.rotation.x = THREE.MathUtils.damp(
         helixGroup.rotation.x,
-        elapsed * 0.22 + frameShift,
-        4,
+        elapsed * 0.22 + (step >= 2 ? frameShift : 0),
+        4.5,
         dt,
       );
 
@@ -944,37 +1002,58 @@ export function buildOrfScannerScene(): LabSceneInstance {
       stopLabel.position.x = stopGate.position.x;
 
       const startXPos = ptsA[5].x;
-      // 6-stage ribosome movement: 0.16 left edge -> 0.34 approaching -> 0.52 locked on ATG -> 0.70 elongating -> 0.86 near stop -> 1.0 stop release
+
+      // Exact 10-step ribosome & subunit choreography
+      ribosomeGroup.visible = step >= 3;
       let targetRiboX = ptsA[0].x;
-      if (smoothStage < 0.46) {
-        targetRiboX = THREE.MathUtils.lerp(
-          ptsA[0].x,
-          startXPos - 0.35,
-          clamp01((smoothStage - 0.14) / 0.32),
-        );
-      } else if (smoothStage < 0.6) {
+      if (step <= 3) {
+        targetRiboX = ptsA[1].x;
+      } else if (step === 4) {
+        targetRiboX = startXPos - 0.58;
+      } else if (step === 5 || step === 6) {
         targetRiboX = startXPos;
+      } else if (step === 7) {
+        targetRiboX = THREE.MathUtils.lerp(startXPos, stopGate.position.x, 0.45);
+      } else if (step === 8) {
+        targetRiboX = THREE.MathUtils.lerp(startXPos, stopGate.position.x, 0.8);
+      } else if (step === 9) {
+        targetRiboX = THREE.MathUtils.lerp(startXPos, stopGate.position.x, 0.93);
       } else {
-        targetRiboX = THREE.MathUtils.lerp(
-          startXPos,
-          stopGate.position.x,
-          clamp01((smoothStage - 0.58) / 0.4),
-        );
+        targetRiboX = stopGate.position.x;
       }
 
-      ribosomeGroup.position.x = THREE.MathUtils.damp(ribosomeGroup.position.x, targetRiboX, 5, dt);
-      largeSub.position.y = 1.5 + smoothExplode * 0.85;
-      smallSub.position.y = -1.34 - smoothExplode * 0.85;
+      ribosomeGroup.position.x = THREE.MathUtils.damp(
+        ribosomeGroup.position.x,
+        targetRiboX,
+        5.5,
+        dt,
+      );
 
+      // Step 3-5: only small 40S subunit docked, large 60S lifted/hidden above until Step 6 assembly
+      const largeAssembled = step >= 6;
+      const targetLargeY = (largeAssembled ? 1.5 : 3.2) + smoothExplode * 0.85;
+      const targetLargeScale = largeAssembled ? 1.0 : 0.2;
+      largeSub.position.y = THREE.MathUtils.damp(largeSub.position.y, targetLargeY, 5.5, dt);
+      largeSub.scale.set(
+        THREE.MathUtils.damp(largeSub.scale.x, 1.25 * targetLargeScale, 5.5, dt),
+        THREE.MathUtils.damp(largeSub.scale.y, 0.95 * targetLargeScale, 5.5, dt),
+        THREE.MathUtils.damp(largeSub.scale.z, 1.15 * targetLargeScale, 5.5, dt),
+      );
+      smallSub.position.y = -1.34 - smoothExplode * 0.85;
+      riboRing.visible = largeAssembled;
+
+      // Beacon pulse at Step 5 (ATG) and Step 10 (STOP)
+      startBeacon.scale.setScalar(step === 5 ? 1.14 + Math.sin(elapsed * 7) * 0.08 : 1.0);
+      stopGate.scale.setScalar(step === 10 ? 1.16 + Math.sin(elapsed * 7) * 0.08 : 1.0);
+
+      // Step-exact polypeptide pearl count: s6=1, s7=6, s8=12, s9=15, s10=16 (released upward)
       const activePearls =
-        smoothStage < 0.55
-          ? 0
-          : Math.min(peptidePearls.length, Math.floor(((smoothStage - 0.52) / 0.48) * 16));
+        step < 6 ? 0 : step === 6 ? 1 : step === 7 ? 6 : step === 8 ? 12 : step === 9 ? 15 : 16;
       peptidePearls.forEach((p, idx) => {
         p.visible = idx < activePearls;
         if (p.visible) {
-          const angle = idx * 0.62 + elapsed * 0.9;
-          const releaseLift = smoothStage >= 0.95 ? 0.55 : 0;
+          const angle = idx * 0.62 + elapsed * 0.95;
+          const releaseLift = step >= 10 ? 0.88 + Math.sin(elapsed * 2.5 + idx * 0.3) * 0.08 : 0;
           p.position.set(
             -idx * 0.14 - 0.12,
             2.15 + idx * 0.15 + smoothExplode * 0.85 + releaseLift,
@@ -987,15 +1066,20 @@ export function buildOrfScannerScene(): LabSceneInstance {
         const isInOrf =
           r.mesh.position.x >= startXPos - 0.2 && r.mesh.position.x <= stopGate.position.x + 0.2;
         if (r.index >= 4 && r.index <= 6) {
-          r.mat.emissiveIntensity = smoothStage >= 0.45 ? 0.95 + Math.sin(elapsed * 5) * 0.2 : 0.4;
-        } else if (isInOrf && smoothStage >= 0.52) {
-          r.mat.emissiveIntensity = 0.55;
+          r.mat.emissiveIntensity = step >= 5 ? 1.0 + Math.sin(elapsed * 6) * 0.22 : 0.4;
+        } else if (r.index >= 20 && r.index <= 22) {
+          r.mat.emissiveIntensity = step >= 10 ? 1.05 + Math.sin(elapsed * 6) * 0.2 : 0.45;
+        } else if (isInOrf && step >= 9) {
+          r.mat.emissiveIntensity = 0.82;
+        } else if (isInOrf && step >= 6) {
+          r.mat.emissiveIntensity = 0.46;
         } else {
           r.mat.emissiveIntensity = 0.08;
         }
       });
 
       setLabLabelsVisible(root, state.showLabels);
+      if (step < 3) riboLabel.visible = false;
     },
   };
 }
@@ -1031,6 +1115,7 @@ export function buildOrfFinderMapScene(): LabSceneInstance {
   interface OrfBarRef {
     mesh: THREE.Mesh;
     mat: THREE.MeshStandardMaterial;
+    frame: number;
     ntLength: number;
     isPrimary: boolean;
     baseRadius: number;
@@ -1076,6 +1161,7 @@ export function buildOrfFinderMapScene(): LabSceneInstance {
     orfBars.push({
       mesh: bar,
       mat,
+      frame: d.frame,
       ntLength: d.nt,
       isPrimary: d.primary,
       baseRadius: 1.6,
@@ -1133,47 +1219,74 @@ export function buildOrfFinderMapScene(): LabSceneInstance {
     cameraPosition: [0.6, 2.9, 10.4],
     cameraTarget: [0.8, 0, 0],
     update: (elapsed, dt, state) => {
-      smoothStage = THREE.MathUtils.damp(smoothStage, state.stage, 4, dt);
+      const step = state.stepNumber || 1;
+      smoothStage = THREE.MathUtils.damp(smoothStage, state.stage, 4.5, dt);
       smoothExplode = THREE.MathUtils.damp(smoothExplode, state.exploded ? 1 : 0, 5, dt);
 
       const minNt = state.params.minOrfNt ?? 150;
-      aura.rotation.y = elapsed * 0.15;
-      (aura.material as THREE.PointsMaterial).opacity = 0.12 + smoothStage * 0.42;
+      aura.rotation.y = elapsed * (step >= 10 ? 0.28 : 0.15);
+      (aura.material as THREE.PointsMaterial).opacity =
+        step >= 10 ? 0.62 : 0.1 + smoothStage * 0.34;
 
-      coreGroup.rotation.x = elapsed * 0.24;
+      coreGroup.rotation.x = elapsed * (step === 2 ? 0.45 : 0.24);
+      const axisMat = coreAxis.material as THREE.MeshStandardMaterial;
+      axisMat.emissive.setHex(0x0ea5e9);
+      axisMat.emissiveIntensity = step >= 2 ? 0.26 : 0.06;
 
-      const showGate = smoothStage >= 0.44;
+      // s5: filter ring enters left (-2.8); s6+: sweeps across cylinder filtering short ORFs
+      const showGate = step >= 5;
       gateRing.visible = showGate;
-      gateRing.position.x = -2.8 + clamp01((smoothStage - 0.4) / 0.5) * 5.2;
+      const targetGateX = step === 5 ? -2.8 : step === 6 ? 0.6 : 2.35;
+      gateRing.position.x = THREE.MathUtils.damp(gateRing.position.x, targetGateX, 5, dt);
       gateLabel.position.x = gateRing.position.x;
 
       orfBars.forEach((b) => {
-        const revealed = smoothStage >= 0.24 || b.isPrimary;
-        const passes = smoothStage < 0.48 || b.ntLength >= minNt || b.isPrimary;
-        const liftPrimary = b.isPrimary && smoothStage >= 0.65 ? 0.42 : 0;
+        // s1-s2: bars hidden; s3: forward frames (0,1,2) appear; s4+: reverse frames (3,4,5) appear
+        const revealed = step >= 4 ? true : step === 3 ? b.frame < 3 : false;
+        const passes = step < 6 || b.ntLength >= minNt || b.isPrimary;
+        const liftPrimary = b.isPrimary && step >= 7 ? 0.6 : 0;
         const r = b.baseRadius + smoothExplode * 0.78 + liftPrimary;
-        b.mesh.position.y = Math.cos(b.angle) * r;
-        b.mesh.position.z = Math.sin(b.angle) * r;
+        b.mesh.position.y = THREE.MathUtils.damp(b.mesh.position.y, Math.cos(b.angle) * r, 6, dt);
+        b.mesh.position.z = THREE.MathUtils.damp(b.mesh.position.z, Math.sin(b.angle) * r, 6, dt);
 
-        const targetScale = !revealed ? 0.05 : passes ? (b.isPrimary ? 1.32 : 1.0) : 0.22;
+        b.mesh.visible = revealed;
+        const targetScale = !revealed
+          ? 0.04
+          : passes
+            ? b.isPrimary && step >= 7
+              ? 1.44
+              : 1.0
+            : 0.18;
         b.mesh.scale.y = THREE.MathUtils.damp(b.mesh.scale.y, targetScale, 6, dt);
         b.mesh.scale.z = THREE.MathUtils.damp(b.mesh.scale.z, targetScale, 6, dt);
-        b.mat.emissiveIntensity = !passes ? 0.02 : b.isPrimary ? 0.82 : 0.25;
+        b.mat.emissiveIntensity = !passes
+          ? 0.02
+          : b.isPrimary && step >= 7
+            ? 1.05 + Math.sin(elapsed * 5) * 0.12
+            : 0.28;
       });
 
-      const showSmart = smoothStage >= 0.78;
+      // s8+: SmartBLAST reference 3D protein appears
+      const showSmart = step >= 8;
       smartGroup.visible = showSmart;
-      smartProtein.rotation.y = elapsed * 0.72;
+      smartProtein.rotation.y = elapsed * (step >= 10 ? 1.1 : 0.72);
       smartProtein.rotation.x = elapsed * 0.42;
-      smartHalo.rotation.z = -elapsed * 0.55;
-      const smartScale = THREE.MathUtils.damp(smartGroup.scale.x, showSmart ? 1 : 0.15, 5, dt);
+      smartHalo.rotation.z = -elapsed * (step >= 10 ? 1.2 : 0.55);
+      const smartScale = THREE.MathUtils.damp(
+        smartGroup.scale.x,
+        showSmart ? (step >= 10 ? 1.08 : 1.0) : 0.08,
+        5.5,
+        dt,
+      );
       smartGroup.scale.setScalar(smartScale);
 
-      beam.visible = smoothStage >= 0.92;
+      // s9+: SmartBLAST confirmation laser beam connects ORF1 to reference protein
+      beam.visible = step >= 9;
       if (beam.visible) {
         _vA.set(1.65, 0.3, 0);
         _vB.set(3.65, 0.3, 0);
-        positionCylinderBetween(beam, _vA, _vB, 1.1 + Math.sin(elapsed * 5) * 0.18);
+        const beamPulse = step >= 10 ? 1.45 + Math.sin(elapsed * 7) * 0.28 : 1.05;
+        positionCylinderBetween(beam, _vA, _vB, beamPulse);
       }
 
       setLabLabelsVisible(root, state.showLabels);
@@ -1341,15 +1454,21 @@ export function buildMsaPhylogenyScene(): LabSceneInstance {
     cameraPosition: [0.4, 2.3, 11.2],
     cameraTarget: [0.4, 0, 0],
     update: (elapsed, dt, state) => {
-      smoothStage = THREE.MathUtils.damp(smoothStage, state.stage, 4, dt);
+      const step = state.stepNumber || 1;
+      smoothStage = THREE.MathUtils.damp(smoothStage, state.stage, 4.5, dt);
       smoothExplode = THREE.MathUtils.damp(smoothExplode, state.exploded ? 1 : 0, 5, dt);
 
       const evoDiv = (state.params.evoDivergence ?? 35) / 35;
-      const alignProgress = clamp01((smoothStage - 0.22) / 0.3);
-      const conservedReveal = clamp01((smoothStage - 0.58) / 0.18);
 
-      aura.rotation.y = elapsed * 0.12;
-      (aura.material as THREE.PointsMaterial).opacity = 0.12 + smoothStage * 0.42;
+      // Exact 10-step MSA alignment progression:
+      // s1=0, s2=0.25, s3=0.32, s4=0.62, s5+=1.0
+      const alignProgress =
+        step <= 1 ? 0 : step === 2 ? 0.25 : step === 3 ? 0.32 : step === 4 ? 0.62 : 1.0;
+      const conservedReveal = step >= 6 ? 1.0 : 0;
+
+      aura.rotation.y = elapsed * (step >= 10 ? 0.25 : 0.12);
+      (aura.material as THREE.PointsMaterial).opacity =
+        step >= 10 ? 0.62 : 0.1 + smoothStage * 0.34;
 
       msaGroup.position.x = -2.8 - smoothExplode * 0.85;
       treeGroup.position.x = 2.35 + smoothExplode * 0.85;
@@ -1357,14 +1476,14 @@ export function buildMsaPhylogenyScene(): LabSceneInstance {
       msaBlocks.forEach((b) => {
         const targetX = (b.col - cols / 2) * 0.42 + b.initialJitterX * (1 - alignProgress);
         b.mesh.position.x = THREE.MathUtils.damp(b.mesh.position.x, targetX, 6, dt);
-        b.mesh.position.z =
+        const targetZ =
           b.conserved && conservedReveal > 0.2
-            ? (Math.sin(elapsed * 2.5 + b.col) * 0.14 + 0.26) * conservedReveal
+            ? (Math.sin(elapsed * 2.8 + b.col) * 0.14 + 0.38) * conservedReveal
             : 0;
-        b.mat.emissiveIntensity = b.conserved ? 0.15 + conservedReveal * 0.75 : 0.06;
+        b.mesh.position.z = THREE.MathUtils.damp(b.mesh.position.z, targetZ, 6, dt);
+        b.mat.emissiveIntensity = b.conserved ? 0.12 + conservedReveal * 0.85 : 0.06;
       });
 
-      const treeGrow = clamp01((smoothStage - 0.68) / 0.24);
       const modeStretch = state.mode === "UPGMA" ? 0.92 : state.mode === "ML" ? 1.15 : 1.0;
       const stretchX = 0.55 + evoDiv * 0.48 * modeStretch;
 
@@ -1386,19 +1505,38 @@ export function buildMsaPhylogenyScene(): LabSceneInstance {
           .clone(),
       ];
 
+      // Step-by-step tree node appearance: s3=Root(0), s7=cladeA(1)&cladeB(2), s8=subClade(3)
       internalMeshes.forEach((m, idx) => {
         m.position.copy(curPoints[idx]);
-        const s = idx === 0 ? (smoothStage >= 0.28 ? 1 : 0.15) : treeGrow;
-        m.scale.setScalar(Math.max(0.01, s));
+        const targetScale =
+          idx === 0
+            ? step >= 3
+              ? step === 3
+                ? 1.25
+                : 1.0
+              : 0.01
+            : idx <= 2
+              ? step >= 7
+                ? 1.0
+                : 0.01
+              : step >= 8
+                ? 1.0
+                : 0.01;
+        m.visible = targetScale > 0.05;
+        m.scale.setScalar(THREE.MathUtils.damp(m.scale.x, targetScale, 6, dt));
       });
 
-      const showBoot = smoothStage >= 0.92;
+      // Step 10: Bootstrap spinning emerald rings ignite around all 3 internal clade nodes
+      const showBoot = step >= 10;
       bootRings.forEach((ring, idx) => {
         ring.visible = showBoot;
         ring.position.copy(curPoints[idx + 1]);
-        ring.rotation.y = elapsed * 2.2 + idx;
+        ring.rotation.y = elapsed * 2.5 + idx;
+        ring.rotation.x = Math.sin(elapsed * 2 + idx) * 0.35;
       });
 
+      // Step 9+: All 5 leaf nodes & taxon labels appear
+      const showLeaves = step >= 9;
       const curLeaves = leavesBase.map((lp, idx) => {
         const p = lp.clone();
         p.x = lp.x * stretchX;
@@ -1408,7 +1546,10 @@ export function buildMsaPhylogenyScene(): LabSceneInstance {
           p.x += (idx % 2 === 0 ? 0.16 : -0.18) * evoDiv;
         }
         leafMeshes[idx].position.copy(p);
-        leafMeshes[idx].scale.setScalar(Math.max(0.01, treeGrow));
+        leafMeshes[idx].visible = showLeaves;
+        leafMeshes[idx].scale.setScalar(
+          THREE.MathUtils.damp(leafMeshes[idx].scale.x, showLeaves ? 1.0 : 0.01, 6, dt),
+        );
         leafSprites[idx].position.set(p.x + 1.05, p.y, p.z);
         return p;
       });
@@ -1424,15 +1565,22 @@ export function buildMsaPhylogenyScene(): LabSceneInstance {
         [curPoints[2], curLeaves[4]],
       ];
 
+      // Step 7: branches 0,1; Step 8: branch 2; Step 9+: leaf branches 3..7
       branchMeshes.forEach((bm, idx) => {
-        bm.visible = treeGrow > 0.05;
-        const [p0, p1] = dynPairs[idx];
-        _vB.lerpVectors(p0, p1, treeGrow);
-        positionCylinderBetween(bm, p0, _vB, 1);
+        const branchActive = idx <= 1 ? step >= 7 : idx === 2 ? step >= 8 : step >= 9;
+        bm.visible = branchActive;
+        if (branchActive) {
+          const [p0, p1] = dynPairs[idx];
+          positionCylinderBetween(bm, p0, p1, 1);
+        }
       });
 
       setLabLabelsVisible(root, state.showLabels);
-      if (treeGrow < 0.35) {
+      if (step < 3) {
+        rootLabel.visible = false;
+        treeLabel.visible = false;
+      }
+      if (!showLeaves) {
         leafSprites.forEach((sp) => {
           sp.visible = false;
         });

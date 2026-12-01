@@ -6,7 +6,7 @@ import {
   RESOLVED_BIOINFORMATIKA_LAB_SIMULATIONS,
 } from "@/data/bioinformatikaLabSimulations";
 
-describe("Interaktiv Laboratoriya — 10 ta Bioinformatika 3D Simulyatori (6 bosqichli)", () => {
+describe("Interaktiv Laboratoriya — 10 ta Bioinformatika 3D Simulyatori (10 bosqichli)", () => {
   it("barcha 10 ta Bioinformatika laboratoriyasi bilan 1-ga-1 bog‘langan va har birida PDF mavjud", () => {
     expect(BIOINFORMATIKA_LAB_SIMULATIONS).toHaveLength(10);
     expect(RESOLVED_BIOINFORMATIKA_LAB_SIMULATIONS).toHaveLength(10);
@@ -23,10 +23,13 @@ describe("Interaktiv Laboratoriya — 10 ta Bioinformatika 3D Simulyatori (6 bos
     });
   });
 
-  it("har bir laboratoriyada 6 ta chuqur reaksiya bosqichi, mexanizm, formula, 3D ko‘rsatma va legenda mavjud", () => {
+  it("har bir laboratoriyada 10 ta chuqur reaksiya bosqichi (jami 100 ta), mexanizm, formula, 3D ko‘rsatma va legenda mavjud", () => {
+    let totalSteps = 0;
     for (const config of BIOINFORMATIKA_LAB_SIMULATIONS) {
-      expect(config.steps).toHaveLength(6);
-      expect(config.steps[5].visualStage).toBe(1);
+      expect(config.steps).toHaveLength(10);
+      totalSteps += config.steps.length;
+      expect(config.steps[0].visualStage).toBeCloseTo(0.1, 2);
+      expect(config.steps[9].visualStage).toBe(1);
       expect(config.legend).toHaveLength(4);
       expect(config.conclusion.length).toBeGreaterThan(20);
       expect(config.modes.length).toBeGreaterThanOrEqual(3);
@@ -45,6 +48,7 @@ describe("Interaktiv Laboratoriya — 10 ta Bioinformatika 3D Simulyatori (6 bos
         expect(step.mechanism.length).toBeGreaterThan(20);
         expect(step.formulaOrRule.length).toBeGreaterThan(5);
         expect(step.visualCue.length).toBeGreaterThan(15);
+        expect(step.resultMessage.length).toBeGreaterThan(10);
 
         const metrics = config.computeMetrics(step.visualStage, defaults, config.defaultMode);
         expect(metrics).toHaveLength(4);
@@ -54,6 +58,7 @@ describe("Interaktiv Laboratoriya — 10 ta Bioinformatika 3D Simulyatori (6 bos
         }
       }
     }
+    expect(totalSteps).toBe(100);
   });
 
   it("8-laboratoriyada yuqori harorat (>75°C) issiqlik denaturatsiyasini keltirib chiqaradi", () => {

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowLeft,
   ArrowRight,
@@ -47,6 +47,8 @@ export function InteraktivLaboratoriyaSection({ onBack }: InteraktivLaboratoriya
   const [params, setParams] = useState<Record<string, number>>(() =>
     getDefaultParamsForLab(config),
   );
+  const timelineContainerRef = useRef<HTMLDivElement | null>(null);
+  const activeStepBtnRef = useRef<HTMLButtonElement | null>(null);
 
   useEffect(() => {
     setSelectedMode(config.defaultMode);
@@ -54,6 +56,14 @@ export function InteraktivLaboratoriyaSection({ onBack }: InteraktivLaboratoriya
     setStepIndex(0);
     setIsAutoPlaying(false);
   }, [config]);
+
+  useEffect(() => {
+    const container = timelineContainerRef.current;
+    const activeBtn = activeStepBtnRef.current;
+    if (!container || !activeBtn) return;
+    const targetTop = activeBtn.offsetTop - container.clientHeight / 2 + activeBtn.clientHeight / 2;
+    container.scrollTo({ top: Math.max(0, targetTop), behavior: "smooth" });
+  }, [stepIndex, activeLabIndex]);
 
   useEffect(() => {
     if (stepIndex === config.steps.length - 1) {
@@ -146,7 +156,7 @@ export function InteraktivLaboratoriyaSection({ onBack }: InteraktivLaboratoriya
                 Interaktiv laboratoriya — 3D Simulyator
               </h1>
               <p className="text-xs text-muted-foreground">
-                Bioinformatika • 10 ta 3D laboratoriya (har biri 6 bosqichli) •{" "}
+                Bioinformatika • 10 ta 3D laboratoriya (har biri {config.steps.length} bosqichli) •{" "}
                 <span className="font-mono font-semibold tabular-nums text-foreground">
                   {completedCount}/10
                 </span>{" "}
@@ -477,7 +487,8 @@ export function InteraktivLaboratoriyaSection({ onBack }: InteraktivLaboratoriya
                     <Award className="lab-check-pop mt-0.5 h-5 w-5 shrink-0 text-emerald-600 dark:text-emerald-400" />
                     <div className="space-y-0.5">
                       <p className="text-xs font-extrabold text-emerald-700 dark:text-emerald-300">
-                        {config.code} tajribasining barcha 6 bosqichi yakunlandi!
+                        {config.code} tajribasining barcha {config.steps.length} bosqichi
+                        yakunlandi!
                       </p>
                       <p className="text-xs leading-relaxed text-foreground">{config.conclusion}</p>
                     </div>
@@ -497,27 +508,27 @@ export function InteraktivLaboratoriyaSection({ onBack }: InteraktivLaboratoriya
             </div>
           </div>
 
-          {/* Right Column: 6-Step Visual Flow Rail + Reaction Pipeline + Mode & Parameter Controls */}
+          {/* Right Column: 10-Step Visual Flow Rail + Reaction Pipeline + Mode & Parameter Controls */}
           <div className="space-y-4 xl:col-span-5 2xl:col-span-4">
-            {/* 6-Step Interactive Reaction Deck */}
+            {/* 10-Step Interactive Reaction Deck */}
             <div className="space-y-4 rounded-2xl border border-border bg-card p-5 shadow-xs">
               <div className="space-y-2.5">
                 <div className="flex items-center justify-between gap-2">
                   <h3 className="text-sm font-extrabold text-foreground">
-                    6 bosqichli reaksiya boshqaruvi
+                    {config.steps.length} bosqichli reaksiya boshqaruvi
                   </h3>
                   <span className="font-mono text-xs font-bold tabular-nums text-primary">
                     {currentStep.index} / {config.steps.length} ({progressPercent}%)
                   </span>
                 </div>
 
-                {/* Interactive Visual 6-Node Flow Rail */}
-                <div className="relative flex items-center justify-between px-1 py-1">
-                  <div className="absolute right-4 left-4 top-1/2 h-0.5 -translate-y-1/2 bg-muted" />
+                {/* Interactive Visual 10-Node Flow Rail */}
+                <div className="relative flex items-center justify-between px-0.5 py-1">
+                  <div className="absolute right-3.5 left-3.5 top-1/2 h-0.5 -translate-y-1/2 bg-muted" />
                   <div
-                    className="absolute left-4 top-1/2 h-0.5 -translate-y-1/2 bg-emerald-500 transition-all duration-300"
+                    className="absolute left-3.5 top-1/2 h-0.5 -translate-y-1/2 bg-emerald-500 transition-all duration-300"
                     style={{
-                      width: `calc((100% - 2rem) * ${stepIndex / Math.max(1, config.steps.length - 1)})`,
+                      width: `calc((100% - 1.75rem) * ${stepIndex / Math.max(1, config.steps.length - 1)})`,
                     }}
                   />
                   {config.steps.map((s, idx) => {
@@ -533,7 +544,7 @@ export function InteraktivLaboratoriyaSection({ onBack }: InteraktivLaboratoriya
                         }}
                         title={`${s.index}-bosqich: ${s.title}`}
                         aria-label={`${s.index}-bosqichga o‘tish: ${s.title}`}
-                        className={`relative z-10 flex h-8 w-8 items-center justify-center rounded-full border-2 font-mono text-xs font-extrabold transition-all duration-200 ${
+                        className={`relative z-10 flex h-6 w-6 items-center justify-center rounded-full border-2 font-mono text-[10px] font-extrabold transition-all duration-200 sm:h-7 sm:w-7 sm:text-[11px] ${
                           isCurrent
                             ? "scale-110 border-primary bg-primary text-primary-foreground shadow-xs"
                             : isPast
@@ -549,7 +560,7 @@ export function InteraktivLaboratoriyaSection({ onBack }: InteraktivLaboratoriya
                           />
                         )}
                         {isPast ? (
-                          <CheckCircle2 className="lab-check-pop h-4 w-4" />
+                          <CheckCircle2 className="lab-check-pop h-3.5 w-3.5" />
                         ) : (
                           <span>{s.index}</span>
                         )}
@@ -615,14 +626,18 @@ export function InteraktivLaboratoriyaSection({ onBack }: InteraktivLaboratoriya
                 </button>
               </div>
 
-              {/* Interactive 6-Step Clickable Timeline */}
-              <div className="space-y-2">
+              {/* Interactive 10-Step Bounded Scrollable Timeline */}
+              <div
+                ref={timelineContainerRef}
+                className="relative max-h-[395px] space-y-2 overflow-y-auto pr-1"
+              >
                 {config.steps.map((s, idx) => {
                   const isCurrent = idx === stepIndex;
                   const isPast = idx < stepIndex;
                   return (
                     <button
                       key={s.id}
+                      ref={isCurrent ? activeStepBtnRef : null}
                       type="button"
                       onClick={() => {
                         setIsAutoPlaying(false);

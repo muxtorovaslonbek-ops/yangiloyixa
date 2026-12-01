@@ -26,10 +26,10 @@ export interface LabReactionStep {
   mechanism: string;
   /** Key formula, command, codon, or statistical criterion */
   formulaOrRule: string;
-  /** Direct pointer to what changes in the 3D viewport */
+  /** Direct pointer to what changes visually in the 3D viewport */
   visualCue: string;
   resultMessage: string;
-  /** Target normalized reaction progress (0..1) animated smoothly in the 3D scene */
+  /** Target normalized reaction progress (0.1..1.0) animated smoothly in the 3D scene */
   visualStage: number;
 }
 
@@ -94,7 +94,7 @@ function clamp(v: number, min: number, max: number): number {
 
 export const BIOINFORMATIKA_LAB_SIMULATIONS: BioLabSimulationConfig[] = [
   /* ==========================================================================
-   * LAB 1 — INSDC, NCBI Entrez, UniProt, PDB va PubMed
+   * LAB 1 — INSDC, NCBI Entrez, UniProt, PDB va PubMed (10 bosqich)
    * ========================================================================== */
   {
     labId: "bioinf-lab-1",
@@ -104,7 +104,7 @@ export const BIOINFORMATIKA_LAB_SIMULATIONS: BioLabSimulationConfig[] = [
     sceneType: "insdc-hub",
     reactionTitle: "Biologik ma’lumotlar bazalarida Entrez va INSDC integratsiyasi",
     reactionSummary:
-      "GenBank, ENA, DDBJ, UniProtKB, wwPDB va PubMed tugunlari o‘rtasidagi kunlik ma’lumot almashinuvini, Boolean (AND/OR/NOT) filtrlashni va gen→oqsil→3D struktura kross-bog‘lanishini 6 bosqichda o‘rganing.",
+      "Entrez so‘rov yadrosidan boshlab GenBank, ENA, DDBJ uch tomonlama INSDC sinxronizatsiyasi, PubMed MeSH, Boolean (AND/OR/NOT) filtr, UniProtKB va wwPDB 3D kross-bog‘lanishigacha 10 ta aniq bosqichda kuzating.",
     equipmentLabel: "NCBI Entrez • INSDC 3D Tarmoq Stendi",
     inspectHint: "Istalgan 3D baza tugunini (GenBank, ENA, DDBJ, UniProt, PDB, PubMed) bosing.",
     modesLabel: "Boolean qidiruv operatori",
@@ -142,10 +142,14 @@ export const BIOINFORMATIKA_LAB_SIMULATIONS: BioLabSimulationConfig[] = [
         label: "UniProtKB • PDB",
         meaning: "Ikkilamchi oqsil annotatsiyasi va 3D kristall",
       },
-      { color: "#10B981", label: "Boolean halqasi", meaning: "MeSH va mantiqiy filtr to‘lqini" },
+      {
+        color: "#10B981",
+        label: "Boolean halqasi",
+        meaning: "MeSH va mantiqiy filtr skaner to‘lqini",
+      },
     ],
     conclusion:
-      "Siz birlamchi nukleotid bazalari (INSDC: GenBank–ENA–DDBJ), ikkilamchi oqsil bazasi (UniProtKB), 3D struktura bazasi (wwPDB) va bibliografik PubMed o‘rtasidagi to‘liq bioinformatik zanjirni muvaffaqiyatli bajardingiz.",
+      "Barcha 10 bosqich muvaffaqiyatli bajarildi: siz INSDC (GenBank–ENA–DDBJ) sinxronizatsiyasi, Boolean/MeSH filtrlash va GenBank→UniProt→PDB→PubMed to‘liq bioinformatik kross-zanjirini 3D fazoda o‘zlashtirdingiz.",
     params: [
       {
         key: "syncRate",
@@ -182,101 +186,165 @@ export const BIOINFORMATIKA_LAB_SIMULATIONS: BioLabSimulationConfig[] = [
       {
         id: "l1-s1",
         index: 1,
-        title: "Entrez so‘rovini shakllantirish",
+        title: "Entrez so‘rov yadrosini ishga tushirish",
         actionLabel: "INS[Gene] so‘rovini kiritish",
-        reagentOrTool: "NCBI Entrez Query",
+        reagentOrTool: "NCBI Entrez Query Engine",
         description: "Inson insulin geni (INS) uchun birlamchi qidiruv sintaksisi tuziladi.",
         mechanism:
-          "Entrez tizimi maydon teglari ([Gene], [Organism], [Filter]) orqali matnli so‘rovni indekslangan biologik identifikatorlarga o‘giradi.",
+          "Entrez qidiruv dvigateli maydon teglari ([Gene], [Organism], [Filter]) orqali matnli so‘rovni indekslangan identifikatorlarga aylantiradi.",
         formulaOrRule: 'INS[Gene] AND "Homo sapiens"[Organism]',
         visualCue:
-          "Markaziy moviy Entrez yadrosi yorishadi va giroskopik halqalar aylanishni tezlashtiradi.",
+          "Markaziy moviy Entrez yadrosi yorishadi va ikkita giroskopik halqa aylana boshlaydi.",
         resultMessage:
-          "Entrez yadrosi faollashdi: inson INS geni uchun birlamchi qidiruv indeksi tayyor.",
-        visualStage: 0.16,
+          "Entrez yadrosi faollashdi: birlamchi nukleotid bazalariga ulanishga tayyor.",
+        visualStage: 0.1,
       },
       {
         id: "l1-s2",
         index: 2,
-        title: "GenBank birlamchi yozuvini olish",
-        actionLabel: "NM_000207 yozuvini ochish",
-        reagentOrTool: "GenBank / RefSeq",
-        description: "NCBI GenBank bazasidan tasdiqlangan mRNK aksessiya yozuvi chaqiriladi.",
+        title: "GenBank (AQSh) tuguniga ulanish",
+        actionLabel: "GenBank NM_000207 ni ochish",
+        reagentOrTool: "NCBI GenBank / RefSeq",
+        description: "AQSh NCBI GenBank arxividan tasdiqlangan RefSeq mRNK yozuvi chaqiriladi.",
         mechanism:
-          "Birlamchi yozuvda unikal Accession.Version (NM_000207.3), ekzon-intron chegaralari (CDS) va FASTA ketma-ketlik saqlanadi.",
-        formulaOrRule: "Accession: NM_000207.3 (RefSeq mRNA)",
+          "Har bir birlamchi yozuv unikal Accession.Version (NM_000207.3), CDS chegaralari va FASTA ketma-ketlikni saqlaydi.",
+        formulaOrRule: "Accession: NM_000207.3 (Homo sapiens INS)",
         visualCue:
-          "Entrez markazidan GenBank tuguniga birinchi yorug‘lik kanali va paket oqimi yoqiladi.",
-        resultMessage:
-          "GenBank tuguni ulandi: NM_000207.3 RefSeq yozuvi va kodlovchi CDS chegarasi olindi.",
-        visualStage: 0.34,
+          "Markazdan ko‘k GenBank tuguniga 1-yorug‘lik kanali ochilib, ma’lumot paketlari oqa boshlaydi.",
+        resultMessage: "GenBank ulandi: NM_000207.3 RefSeq yozuvi muvaffaqiyatli qabul qilindi.",
+        visualStage: 0.2,
       },
       {
         id: "l1-s3",
         index: 3,
-        title: "INSDC uch tomonlama sinxronizatsiya",
-        actionLabel: "GenBank ↔ ENA ↔ DDBJ sinxronlash",
-        reagentOrTool: "INSDC Konsorsiumi",
-        description:
-          "AQSh (GenBank), Yevropa (ENA) va Yaponiya (DDBJ) serverlari o‘rtasida kunlik almashinuv kechadi.",
+        title: "ENA (Yevropa) arxiviga ulanish",
+        actionLabel: "EMBL-EBI ENA ni ulash",
+        reagentOrTool: "European Nucleotide Archive",
+        description: "Yevropa bioinformatika instituti (EMBL-EBI) ENA tuguni tarmoqqa qo‘shiladi.",
         mechanism:
-          "INSDC (International Nucleotide Sequence Database Collaboration) har 24 soatda barcha yangi sekvenslarni uch qit’a bo‘ylab bir xil aksessiya bilan sinxronlaydi.",
-        formulaOrRule: "INSDC = GenBank (AQSh) ≡ ENA (Yevropa) ≡ DDBJ (Yaponiya)",
+          "ENA xom sekvenirlash (SRA/FASTQ), yig‘ilgan genomlar va annotatsiyalangan nukleotid yozuvlarini yagona standartda saqlaydi.",
+        formulaOrRule: "EMBL-EBI ENA ↔ GenBank (Yagona aksessiya)",
         visualCue:
-          "3 ta birlamchi nukleotid tuguni (GenBank, ENA, DDBJ) bir vaqtda porlab, o‘zaro paket almashadi.",
+          "Ikkinchi — firuzarang ENA halqa tuguni yonadi va markaz bilan ikki tomonlama kanal ulanadi.",
         resultMessage:
-          "INSDC sinxronizatsiyasi tugadi: barcha 3 nukleotid arxivi yagona standartda tasdiqlandi.",
-        visualStage: 0.52,
+          "ENA tuguni faollashdi: Yevropa arxivi ma’lumotlari GenBank bilan solishtirilmoqda.",
+        visualStage: 0.3,
       },
       {
         id: "l1-s4",
         index: 4,
-        title: "Boolean (AND/OR/NOT) va MeSH filtrlash",
-        actionLabel: "Boolean filtrni qo‘llash",
-        reagentOrTool: "PubMed MeSH Filter",
+        title: "DDBJ (Yaponiya) va INSDC uchburchagi",
+        actionLabel: "DDBJ ni ulab uchburchakni yopish",
+        reagentOrTool: "DDBJ • INSDC Konsorsiumi",
         description:
-          "Tanlangan mantiqiy operator yordamida shovqinli va nomos yozuvlar ajratib tashlanadi.",
+          "Yaponiya DNK ma’lumotlar banki (DDBJ) qo‘shilib INSDC uchburchagi to‘liq yopiladi.",
         mechanism:
-          "AND operatori kesishmani toraytirib aniqlikni oshiradi, OR qamrovni kengaytiradi, NOT esa keraksiz organizm yoki shovqinni chiqaradi.",
-        formulaOrRule: "Aniqlik (Precision) = TP / (TP + FP)",
+          "GenBank, ENA va DDBJ o‘zaro bog‘lanib xalqaro INSDC konsorsiumini tashkil etadi — bir joyga yuklangan gen barcha uch qit’ada ko‘rinadi.",
+        formulaOrRule: "INSDC = GenBank (AQSh) ≡ ENA (Yevropa) ≡ DDBJ (Yaponiya)",
         visualCue:
-          "Yashil/moviy/oltin Boolean halqasi yuqoriga-pastga skanerlab, keraksiz tugunlarni xiralashtiradi.",
+          "Zumrad DDBJ tuguni yonib, uchta nukleotid bazasi orasida firuzarang INSDC uchburchak bog‘lari yopiladi!",
         resultMessage:
-          "Boolean filtr bajarildi: faqat ishonchli va taqrizdan o‘tgan yozuvlar saralandi.",
-        visualStage: 0.68,
+          "INSDC uchburchagi shakllandi: 3 qit’a nukleotid bazalari yagona tarmoqqa birlashdi.",
+        visualStage: 0.4,
       },
       {
         id: "l1-s5",
         index: 5,
-        title: "UniProtKB oqsil annotatsiyasiga o‘tish",
-        actionLabel: "UniProt P01308 ga ulash",
-        reagentOrTool: "UniProtKB / Swiss-Prot",
+        title: "Kunlik INSDC sinxronizatsiya to‘lqini",
+        actionLabel: "24 soatlik sinxronlashni yoqish",
+        reagentOrTool: "INSDC Daily Mirror Sync",
         description:
-          "Nukleotid yozuvi avtomatik ravishda ekspert tasdiqlagan oqsil pasportiga bog‘lanadi.",
+          "Uchta birlamchi arxiv o‘rtasida avtomatik paket sinxronizatsiya to‘lqini ishga tushadi.",
         mechanism:
-          "Swiss-Prot bo‘limida insulinning signal peptidi, B-zanjiri, C-peptidi, A-zanjiri va disulfid (S–S) bog‘lari aniq koordinata bilan annotatsiya qilingan.",
-        formulaOrRule: "NM_000207 (DNK/mRNK) → UniProt P01308 (110 aa)",
+          "Har 24 soatda yangi kiritilgan barcha DNK/RNK ketma-ketliklar uchta markaz o‘rtasida avtomatik nusxalanib zaxiralanadi.",
+        formulaOrRule: "Sinxronizatsiya sikli: Δt = 24 soat (100% moslik)",
         visualCue:
-          "Binafsha UniProt tuguniga yuqori tezlikli paketlar oqib, spiral tugun yorqin yonadi.",
-        resultMessage:
-          "UniProtKB P01308 bog‘landi: funksional domenlar va post-translyatsion o‘zgarishlar aniqlandi.",
-        visualStage: 0.84,
+          "Entrez markazidan tashqariga kengayuvchi yorqin firuzarang sinxronizatsiya to‘lqini tarqaladi.",
+        resultMessage: "Kunlik INSDC sinxronizatsiyasi tasdiqlandi: barcha nusxalar 100% uyg‘un.",
+        visualStage: 0.5,
       },
       {
         id: "l1-s6",
         index: 6,
-        title: "wwPDB 3D struktura va PubMed tasdiqlash",
-        actionLabel: "PDB 4INS va PubMed ulash",
-        reagentOrTool: "RCSB PDB • PubMed",
+        title: "PubMed bibliografik bazasini ulash",
+        actionLabel: "PubMed va MeSH maqolalarini olish",
+        reagentOrTool: "PubMed / MEDLINE + MeSH",
         description:
-          "Oqsil yozuvi uning rentgen-kristall 3D modeli (PDB 4INS) va ilmiy maqolalari bilan yakunlanadi.",
+          "INS geni bo‘yicha taqrizdan o‘tgan ilmiy maqolalar va MeSH kalit so‘zlari chaqiriladi.",
         mechanism:
-          "Kross-havolalar (Cross-references) tadqiqotchiga bitta genga tegishli DNK, oqsil, 3D kristall va klinik adabiyotlarni yagona tizimda tahlil qilish imkonini beradi.",
-        formulaOrRule: "GenBank → UniProt (P01308) → PDB (4INS) → PubMed PMID",
+          "MeSH (Medical Subject Headings) iyerarxik lug‘ati sinonimlarni yagona standart atamaga birlashtirib adabiyot qidiruvini aniq qiladi.",
+        formulaOrRule: 'Insulin[MeSH Terms] AND "Review"[Publication Type]',
         visualCue:
-          "Barcha 6 ta tugun to‘liq faol tarmoqqa birlashib, markazdan sinxron energiya to‘lqini tarqaladi.",
+          "Pushti olti qirrali PubMed prizmasi yonadi va maqola paketlari Entrez yadrosiga oqadi.",
         resultMessage:
-          "To‘liq bioinformatik integratsiya yakunlandi: barcha 6 baza kross-havolalar bilan bog‘landi.",
+          "PubMed ulandi: tasdiqlangan ilmiy maqolalar va MeSH atamalari qidiruvga qo‘shildi.",
+        visualStage: 0.6,
+      },
+      {
+        id: "l1-s7",
+        index: 7,
+        title: "Boolean (AND / OR / NOT) filtrini ishga tushirish",
+        actionLabel: "Boolean filtr to‘lqinini yuritish",
+        reagentOrTool: "Boolean Logic Filter",
+        description:
+          "Tanlangan AND, OR yoki NOT operatori bilan ortiqcha shovqinli yozuvlar elakdan o‘tkaziladi.",
+        mechanism:
+          "AND ikkala shart kesishmasini oladi (yuqori aniqlik), OR birlashmani kengaytiradi, NOT esa keraksiz organizm yoki shovqinni istisno qiladi.",
+        formulaOrRule: "Precision = TP / (TP + FP)  |  Operator: AND / OR / NOT",
+        visualCue:
+          "Katta gorizontal Boolean filtr halqasi yuqoriga-pastga skanerlaydi; NOT rejimida 6-tugun xiralashadi.",
+        resultMessage: "Boolean filtr bajarildi: yuqori aniqlikli yozuvlar ajratib olindi.",
+        visualStage: 0.7,
+      },
+      {
+        id: "l1-s8",
+        index: 8,
+        title: "UniProtKB (Swiss-Prot) oqsil pasportiga o‘tish",
+        actionLabel: "UniProt P01308 ni ulash",
+        reagentOrTool: "UniProtKB / Swiss-Prot",
+        description:
+          "Nukleotid yozuvi avtomatik ravishda ekspert kuratsiyasidan o‘tgan oqsil yozuviga bog‘lanadi.",
+        mechanism:
+          "Swiss-Prot (reviewed) insulinning signal peptidi (1–24), B-zanjiri (25–54), C-peptidi va A-zanjiri (90–110) hamda disulfid bog‘larini saqlaydi.",
+        formulaOrRule: "NM_000207 (mRNK) → UniProt P01308 (Preproinsulin, 110 aa)",
+        visualCue:
+          "Binafsha UniProt spiral tuguni kattalashib porlaydi va markazdan kuchli paket oqimi yo‘naladi.",
+        resultMessage:
+          "UniProtKB P01308 bog‘landi: oqsil domenlari va funksional annotatsiyalar o‘qildi.",
+        visualStage: 0.8,
+      },
+      {
+        id: "l1-s9",
+        index: 9,
+        title: "wwPDB / RCSB PDB 3D strukturasini ulash",
+        actionLabel: "PDB 4INS kristallini bog‘lash",
+        reagentOrTool: "wwPDB / RCSB PDB (4INS)",
+        description:
+          "UniProt yozuvidagi kross-havola orqali oqsilning 3D rentgen-kristall modeli (4INS) ochiladi.",
+        mechanism:
+          "wwPDB (RCSB, PDBe, PDBj) barcha tajribaviy 3D atom koordinatalarini (X-ray, NMR, Cryo-EM) yagona global arxivda taqdim etadi.",
+        formulaOrRule: "UniProt P01308 → PDB 4INS (1.5 Å X-ray Diffraction)",
+        visualCue:
+          "Oltin kristall oktaedr (wwPDB) faollashib tezroq aylanadi va 3D struktura kanali ulanadi.",
+        resultMessage:
+          "PDB 4INS ulandi: endi nukleotid → oqsil → 3D struktura bog‘lanishi to‘liq tayyor.",
+        visualStage: 0.9,
+      },
+      {
+        id: "l1-s10",
+        index: 10,
+        title: "To‘liq 6-bazali kross-integratsiya yakuni",
+        actionLabel: "Global bioinformatik zanjirni tasdiqlash",
+        reagentOrTool: "Full Entrez Cross-Link Network",
+        description:
+          "Barcha 6 ta ma’lumotlar bazasi yagona sinxron bioinformatik ekotizim sifatida qulflanadi.",
+        mechanism:
+          "Yagona kross-havola zanjiri tadqiqotchiga bitta genning ketma-ketligi, oqsil funksiyasi, 3D kristalli va klinik maqolalarini bir joyda tekshirish imkonini beradi.",
+        formulaOrRule: "GenBank ↔ ENA ↔ DDBJ → UniProt (P01308) → PDB (4INS) ↔ PubMed",
+        visualCue:
+          "Barcha 6 tugun maksimal yorqinlikda sinxron aylanadi, zarrachalar buluti va ikki to‘lqin porlaydi.",
+        resultMessage:
+          "L01 to‘liq yakunlandi: barcha 6 ta biologik baza Entrez orqali muvaffaqiyatli integratsiya qilindi!",
         visualStage: 1.0,
       },
     ],
@@ -286,10 +354,10 @@ export const BIOINFORMATIKA_LAB_SIMULATIONS: BioLabSimulationConfig[] = [
       const crossLinks = params.crossLinks ?? 6;
       const modeFactor = mode === "AND" ? 0.3 : mode === "NOT" ? 0.52 : 1.38;
       const rawHits = Math.round(
-        1450 * modeFactor * (1.22 - filterDepth / 150) * (0.2 + stage * 0.8),
+        1450 * modeFactor * (1.22 - filterDepth / 150) * (0.15 + stage * 0.85),
       );
       const precision = clamp(
-        Math.round(50 + filterDepth * 0.44 + (mode === "AND" ? 6 : 0) + stage * 6),
+        Math.round(48 + filterDepth * 0.44 + (mode === "AND" ? 6 : 0) + stage * 8),
         40,
         99,
       );
@@ -324,7 +392,7 @@ export const BIOINFORMATIKA_LAB_SIMULATIONS: BioLabSimulationConfig[] = [
   },
 
   /* ==========================================================================
-   * LAB 2 — BLAST algoritmi, k-mer Seed, HSP va E-qiymat
+   * LAB 2 — BLAST algoritmi, k-mer Seed, HSP va E-qiymat (10 bosqich)
    * ========================================================================== */
   {
     labId: "bioinf-lab-2",
@@ -332,9 +400,9 @@ export const BIOINFORMATIKA_LAB_SIMULATIONS: BioLabSimulationConfig[] = [
     code: "L02",
     shortTitle: "BLAST solishtirish",
     sceneType: "blast-alignment",
-    reactionTitle: "BLAST evristik solishtirish, k-mer urug‘ va HSP kengayish mexanizmi",
+    reactionTitle: "BLAST evristik solishtirish, Two-Hit k-mer urug‘ va HSP kengayishi",
     reactionSummary:
-      "So‘rov (Query) va baza (Subject) zanjirlarini FASTA tayyorlashdan tortib, k-mer urug‘ topish, ikki tomonlama HSP kengayish, BLOSUM62 ballash va Karlin–Altschul E-qiymatigacha 6 bosqichda sinab ko‘ring.",
+      "FASTA yuklash, DUST/SEG niqoblash, k-mer lug‘at, Two-Hit urug‘ qulflash, chap va o‘ng HSP kengayish, BLOSUM62/mutatsiya kontrast, ball ustunlari va Karlin–Altschul E-qiymatigacha 10 bosqichda bajaring.",
     equipmentLabel: "NCBI BLAST+ • Evristik Skaner",
     inspectHint:
       "Query (yuqori) ipi, Subject (pastki) ipi, skaner halqasi yoki HSP ko‘priklarini bosing.",
@@ -380,7 +448,7 @@ export const BIOINFORMATIKA_LAB_SIMULATIONS: BioLabSimulationConfig[] = [
       },
     ],
     conclusion:
-      "BLAST evristik algoritmining barcha 6 bosqichi bajarildi: k-mer indekslash qidiruvni minglab marta tezlashtiradi, HSP kengayish esa eng yuqori balli gomologik uchastkani past E-qiymat bilan ajratib beradi.",
+      "BLAST ning barcha 10 bosqichi bajarildi: DUST/SEG tozalash → k-mer Two-Hit qidiruv → ikki tomonlama HSP kengayish → Gapped ballash → Karlin–Altschul E-qiymati orqali gomologiya to‘liq isbotlandi.",
     params: [
       {
         key: "wordSize",
@@ -419,101 +487,166 @@ export const BIOINFORMATIKA_LAB_SIMULATIONS: BioLabSimulationConfig[] = [
       {
         id: "l2-s1",
         index: 1,
-        title: "FASTA kirish va past murakkablik filtri",
-        actionLabel: "FASTA ni yuklash va niqoblash",
-        reagentOrTool: "DUST / SEG Low-Complexity Filter",
+        title: "So‘rov (Query) FASTA zanjirini yuklash",
+        actionLabel: "Query FASTA ni kiritish",
+        reagentOrTool: "FASTA Input Parser",
         description:
-          "So‘rov zanjiri yuklanadi va takroriy uchastkalar (masalan AAAAAA) niqoblanadi.",
+          "Foydalanuvchining noma’lum DNK yoki oqsil ketma-ketligi stendning yuqori qismiga o‘rnatiladi.",
         mechanism:
-          "Past murakkablikdagi takroriy ketma-ketliklar soxta ijobiy (false positive) moslik beradi; DUST (DNK) va SEG (oqsil) filtrlari ularni N/X belgisi bilan berkitadi.",
-        formulaOrRule: ">Query_seq | Filter: DUST (blastn) / SEG (blastp)",
-        visualCue: "Yuqori (Query) va pastki (Subject) 3D zanjirlar parallel stendga joylashadi.",
-        resultMessage: "FASTA muvaffaqiyatli yuklandi va takroriy shovqin uchastkalari niqoblandi.",
-        visualStage: 0.16,
+          "BLAST avval FASTA sarlavhasini (`>Seq1`) va ketma-ketlik alifbosini (ATGC yoki 20 ta aminokislota) tekshirib xotiraga yuklaydi.",
+        formulaOrRule: ">Query_seq | Uzunlik m = 18 blok (5′→3′)",
+        visualCue:
+          "Yuqoridagi moviy Query 3D zanjiri ko‘rinadi, pastki Subject hali pastda kutish holatida turadi.",
+        resultMessage: "Query FASTA yuklandi: past murakkablikdagi qismlarni tozalashga tayyor.",
+        visualStage: 0.1,
       },
       {
         id: "l2-s2",
         index: 2,
-        title: "k-mer so‘zlar (Word list) tuzish",
-        actionLabel: "k-mer lug‘atini yaratish",
-        reagentOrTool: "k-mer Indexer (k = word size)",
+        title: "DUST / SEG past murakkablik filtri",
+        actionLabel: "Takroriy shovqinlarni niqoblash",
+        reagentOrTool: "DUST (DNK) / SEG (Oqsil)",
         description:
-          "So‘rov ketma-ketligi k uzunlikdagi qisqa qoplamali so‘zlarga (k-mer) bo‘linadi.",
+          "Takroriy uchastkalar (masalan AAAAAA yoki GGGGGG) soxta moslik bermasligi uchun niqoblanadi.",
         mechanism:
-          "Dinamik dasturlash (Smith–Waterman) o‘rniga BLAST avval k uzunlikdagi aniq yoki T-chegaradan yuqori so‘zlarni tezkor xesh-jadvalga joylaydi.",
-        formulaOrRule: "Soni = L - k + 1  (blastp: k=3, blastn: k=11)",
+          "Past murakkablik hududlari statistik jihatdan noto‘g‘ri kichik E-qiymat hosil qiladi; filtr ularni N (DNK) yoki X (oqsil) bilan yopadi.",
+        formulaOrRule: "Filter: DUST (blastn) | SEG (blastp/blastx)",
         visualCue:
-          "Firuzarang 3D skaner halqasi zanjir bo‘ylab tez yugurib k-mer oynalarini qayd etadi.",
+          "Firuzarang skaner halqasi chapdan o‘ngga yurib Query zanjirini tozalab tekshiradi.",
         resultMessage:
-          "k-mer urug‘ lug‘ati shakllandi: qidiruv maydoni yuzlab baravar qisqartirildi.",
-        visualStage: 0.34,
+          "Shovqinli takrorlar niqoblandi: qidiruv faqat informativ hududlarda kechadi.",
+        visualStage: 0.2,
       },
       {
         id: "l2-s3",
         index: 3,
-        title: "Aniq urug‘ (Seed Hit) ni aniqlash",
-        actionLabel: "Seed mosligini topish",
-        reagentOrTool: "Two-Hit Seed Algorithm",
+        title: "Subject (Ma’lumotlar bazasi) zanjirini olib kirish",
+        actionLabel: "Baza nomzodini stendga chiqarish",
+        reagentOrTool: "NCBI nr / nt / RefSeq DB",
         description:
-          "Skaner bir diagonalda joylashgan ikki yaqin urug‘ (seed hit) nuqtasini ushlaydi.",
+          "Ma’lumotlar bazasidan qidirilayotgan nomzod (Subject) zanjiri Query ostiga keltiriladi.",
         mechanism:
-          "Zamonaviy BLAST (gapped BLAST) tasodifiy kengayishlarni kamaytirish uchun bir diagonalda kamida 2 ta yaqin urug‘ (Two-Hit) topilgachgina kengayishni boshlaydi.",
-        formulaOrRule: "Seed Hit: Diagonal(i - j) = const, masofa ≤ A",
+          "BLAST bazadagi milliardlab qoldiqlarni oldindan indekslangan bloklarda o‘qib, Query bilan juftlash uchun tayyorlaydi.",
+        formulaOrRule: "Subject DB: RefSeq / nr / nt (Uzunlik n)",
         visualCue:
-          "Skaner markaziy yuqori moslikli uchastkada to‘xtab, dastlabki yashil ko‘priklarni yoqadi.",
-        resultMessage:
-          "Two-Hit urug‘ nuqtasi topildi! Zanjirlar o‘zaro yaqinlashib lokal kengayish boshlanmoqda.",
-        visualStage: 0.52,
+          "Pastdagi binafsha Subject 3D zanjiri pastdan ko‘tarilib Query qarshisiga joylashadi.",
+        resultMessage: "Query va Subject zanjirlari parallel 3D stendda solishtirishga tayyor.",
+        visualStage: 0.3,
       },
       {
         id: "l2-s4",
         index: 4,
-        title: "HSP ikki tomonlama kengayish",
-        actionLabel: "HSP ni chap va o‘ngga kengaytirish",
-        reagentOrTool: "BLOSUM62 / Match (+2) Mismatch (-3)",
+        title: "k-mer so‘zlar (Word List) skanerlash",
+        actionLabel: "k-mer lug‘atini skanerlash",
+        reagentOrTool: "k-mer Hash Indexer",
         description:
-          "Urug‘ nuqtasidan chap va o‘ng tomonga yuqori balli segment juftligi (HSP) o‘stiriladi.",
+          "So‘rov zanjiri k uzunlikdagi qoplamali so‘zlarga bo‘linib baza bo‘ylab tezkor qidiriladi.",
         mechanism:
-          "Har bir moslik umumiy ballni (S) oshiradi, nomoslik esa kamaytiradi. Ball maksimal qiymatdan X-drop chegarasidan ko‘p tushganda kengayish to‘xtaydi.",
-        formulaOrRule: "X-drop qoidasi: S_current < S_max - X → Stop",
+          "Har bir k-mer uchun BLOSUM62 bo‘yicha T chegarasidan yuqori qo‘shni so‘zlar tuziladi — bu qidiruvni 1000× tezlashtiradi.",
+        formulaOrRule: "k-mer soni = L - k + 1  (blastp: k=3, blastn: k=11)",
         visualCue:
-          "Markazdan ikki chetga qarab yashil (Match) va sariq (Mismatch) 3D bog‘lar ketma-ket yonadi.",
+          "Skaner halqasi ikkala zanjirni qamrab olib, tezlik bilan chap–o‘ng bo‘ylab qidiruv o‘tkazadi.",
         resultMessage:
-          "HSP to‘liq kengaytirildi: mos va mutatsiyaga uchragan pozitsiyalar 3D bog‘larda ko‘rinmoqda.",
-        visualStage: 0.7,
+          "k-mer indekslash yakunlandi: yuqori balli urug‘ (seed) nomzodlari aniqlandi.",
+        visualStage: 0.4,
       },
       {
         id: "l2-s5",
         index: 5,
-        title: "Gapped Alignment (Indel tekislash)",
-        actionLabel: "Bo‘shliqlar bilan optimallashtirish",
-        reagentOrTool: "Affine Gap Penalty (Open + Extend)",
+        title: "Two-Hit Seed (Aniq urug‘) nuqtasini qulflash",
+        actionLabel: "Markaziy Seed ni qulflash",
+        reagentOrTool: "Two-Hit Seed Detector",
         description:
-          "Kiritilish/tushib qolish (indel) mutatsiyalari bo‘lsa, bo‘shliq jarimasi bilan tekislanadi.",
+          "Bir diagonalda joylashgan ikki yaqin aniq urug‘ topilib, kengayish boshlanish nuqtasi qulflanadi.",
         mechanism:
-          "Affin jarima modeli (Gap Open + Gap Extend) bitta uzun mutatsiyani bir nechta mayda uzilishlardan afzal ko‘rib, biologik jihatdan to‘g‘ri tekislash beradi.",
-        formulaOrRule: "Gap Penalty = G_open + (L - 1) × G_extend",
+          "Two-Hit qoidasi tasodifiy bitta k-mer mosligiga vaqt sarflamasdan, faqat bir diagonalda 2 ta yaqin moslik topilganda HSP kengayishini yoqadi.",
+        formulaOrRule: "Two-Hit: Diagonal(i - j) = const, Δ ≤ A",
         visualCue:
-          "Orqa fondagi 3D ball ustunlari (score bars) har bir pozitsiyaning hissasini ko‘rsatib ko‘tariladi.",
+          "Skaner halqasi aynan markazda to‘xtab qulflanadi va markaziy 3 ta yashil urug‘ ko‘prigi yonadi!",
         resultMessage:
-          "Bo‘shliqli tekislash yakunlandi: lokal optimal segment maksimal ballga yetdi.",
-        visualStage: 0.86,
+          "Markaziy Two-Hit urug‘ qulflandi! Endi ikki tomonlama HSP kengayishi boshlanadi.",
+        visualStage: 0.5,
       },
       {
         id: "l2-s6",
         index: 6,
-        title: "Karlin–Altschul E-qiymat va Bit-ball",
-        actionLabel: "Statistik ishonchlilikni hisoblash",
-        reagentOrTool: "Karlin–Altschul E-value",
+        title: "HSP chap tomonga kengayish (5′/N-uch)",
+        actionLabel: "Chapga kengaytirish",
+        reagentOrTool: "Ungapped HSP Left Extension",
         description:
-          "Normallashtirilgan Bit-ball va tasodifiy moslik ehtimoli (E-value) hisoblanadi.",
+          "Markaziy urug‘dan chap tomonga qarab har bir juftlik ballanib HSP segmenti cho‘ziladi.",
         mechanism:
-          "E-qiymat bazada tasodifan shunday yoki yuqoriroq ball chiqish sonini bildiradi. E < 1e-5 bo‘lsa, ikki ketma-ketlik umumiy evolyutsion ajdodga (gomologiyaga) ega deb qabul qilinadi.",
-        formulaOrRule: "E = K · m · n · e^(-λS)  |  S' = (λS - ln K) / ln 2",
+          "Mos pozitsiya umumiy ball S ni oshiradi (+2/+5), nomoslik esa kamaytiradi; ball X-drop chegarasidan tushmaguncha kengayish davom etadi.",
+        formulaOrRule: "Left Extension: S_left = Σ s(q_i, s_j) until S < S_max - X",
         visualCue:
-          "Barcha mos HSP ko‘priklari yorqin zumrad rangda barqarorlashib, energiya impulsi o‘tadi.",
+          "Markazdan chap chetgacha yashil (Match) va sariq (Mismatch) 3D bog‘lar ketma-ket yonib ulanadi.",
+        resultMessage: "Chap qanot HSP kengayishi yakunlandi — endi o‘ng qanot kengaytiriladi.",
+        visualStage: 0.6,
+      },
+      {
+        id: "l2-s7",
+        index: 7,
+        title: "HSP o‘ng tomonga kengayish (3′/C-uch)",
+        actionLabel: "O‘ngga to‘liq kengaytirish",
+        reagentOrTool: "Ungapped HSP Right Extension",
+        description:
+          "Markazdan o‘ng chetgacha barcha gomologik pozitsiyalar HSP ko‘priklari bilan birlashtiriladi.",
+        mechanism:
+          "Chap va o‘ng kengayish birlashib eng yuqori balli lokal segment juftligini (High-Scoring Segment Pair — HSP) hosil qiladi.",
+        formulaOrRule: "HSP_total = Seed + Left_Ext + Right_Ext",
+        visualCue:
+          "Endi o‘ng tomondagi barcha 3D bog‘lar ham yonib, ikki zanjir to‘liq ko‘priklar bilan birlashadi!",
+        resultMessage: "To‘liq HSP segmenti shakllandi: barcha mos va farqli nuqtalar ko‘rinmoqda.",
+        visualStage: 0.7,
+      },
+      {
+        id: "l2-s8",
+        index: 8,
+        title: "BLOSUM62 / Mutatsiya kontrast va zanjir zichlanishi",
+        actionLabel: "Mutatsiyalarni tahlil qilish",
+        reagentOrTool: "BLOSUM62 / Match-Mismatch Matrix",
+        description:
+          "Zanjirlar o‘zaro yaqinlashib, aniq mosliklar (yashil) va mutatsiyalar (sariq) ajratiladi.",
+        mechanism:
+          "BLOSUM62 matritsasi kimyoviy o‘xshash aminokislotalar almashinuviga (masalan Ile↔Val) musbat ball, keskin farqli mutatsiyaga manfiy ball beradi.",
+        formulaOrRule: "S_ij = (1/λ) · ln(q_ij / (p_i · p_j))  (BLOSUM62)",
+        visualCue:
+          "Query va Subject bir-biriga yaqinlashadi; mutatsiya slayderini surib sariq/yashil ko‘priklar o‘zgarishini ko‘ring!",
+        resultMessage: "O‘xshashlik (Identity %) va almashinuvlar kontrasti aniq baholandi.",
+        visualStage: 0.8,
+      },
+      {
+        id: "l2-s9",
+        index: 9,
+        title: "Gapped Alignment va 3D ball ustunlari",
+        actionLabel: "Bo‘shliqli tekislash va ballash",
+        reagentOrTool: "Affine Gap Penalty (Open + Extend)",
+        description:
+          "Indel (bo‘shliq) jarimasi bilan tekislash optimallashtiriladi va har pozitsiya balli ko‘rsatiladi.",
+        mechanism:
+          "Affin bo‘shliq jarimasi (Gap Open + Gap Extend) bitta uzun indelni ko‘p mayda uzilishlardan afzal ko‘rib biologik to‘g‘ri natija beradi.",
+        formulaOrRule: "Gap Penalty = G_open + (L - 1) × G_extend",
+        visualCue:
+          "Orqa fondagi 18 ta 3D ball ustuni (Score Bars) yuqoriga ko‘tarilib har bir pozitsiya hissasini ko‘rsatadi!",
         resultMessage:
-          "BLAST tahlili yakunlandi: E-qiymat, Bit-ball va Identity foizi gomologiyani tasdiqladi.",
+          "Gapped alignment yakunlandi: pozitsion ball profili 3D ustunlarda aks etdi.",
+        visualStage: 0.9,
+      },
+      {
+        id: "l2-s10",
+        index: 10,
+        title: "Karlin–Altschul E-qiymat va Bit-ball tasdiqlash",
+        actionLabel: "Statistik ishonchlilikni tasdiqlash",
+        reagentOrTool: "Karlin–Altschul Statistics",
+        description:
+          "Normallashtirilgan Bit-ball va tasodifiy moslik ehtimoli (E-value) hisoblanib gomologiya tasdiqlanadi.",
+        mechanism:
+          "E-qiymat qancha kichik bo‘lsa (masalan 1e-18), bunday moslikning tasodifan chiqish ehtimoli nolga yaqinlashadi va umumiy evolyutsion ajdod tasdiqlanadi.",
+        formulaOrRule: "E = K · m · n · e^(-λS)  |  Bit-Score S' = (λS - ln K)/ln 2",
+        visualCue:
+          "Barcha mos HSP ko‘priklari bo‘ylab yorqin zumrad tasdiqlash to‘lqini va zarrachalar nurlanadi!",
+        resultMessage:
+          "L02 BLAST tahlili yakunlandi: past E-qiymat va yuqori Bit-ball ishonchli gomologiyani isbotladi!",
         visualStage: 1.0,
       },
     ],
@@ -522,10 +655,10 @@ export const BIOINFORMATIKA_LAB_SIMULATIONS: BioLabSimulationConfig[] = [
       const eThreshold = params.eThreshold ?? 5;
       const mutationRate = params.mutationRate ?? 12;
       const modeBonus = mode === "blastp" ? 18 : mode === "blastx" ? 12 : 0;
-      const identity = clamp(Math.round((100 - mutationRate) * (0.4 + stage * 0.6)), 24, 100);
+      const identity = clamp(Math.round((100 - mutationRate) * (0.35 + stage * 0.65)), 24, 100);
       const bitScore = Math.max(
-        26,
-        Math.round((245 - mutationRate * 3.8 + modeBonus - wordSize * 2) * (0.18 + stage * 0.82)),
+        22,
+        Math.round((245 - mutationRate * 3.8 + modeBonus - wordSize * 2) * (0.14 + stage * 0.86)),
       );
       const eExp = clamp(
         Math.round(bitScore / 18 + eThreshold * 0.45 - mutationRate * 0.14),
@@ -533,7 +666,14 @@ export const BIOINFORMATIKA_LAB_SIMULATIONS: BioLabSimulationConfig[] = [
         48,
       );
       const eValueStr =
-        stage < 0.3 ? "—" : eExp >= 12 ? `1e-${eExp}` : `${(2.8).toFixed(1)}e-${eExp}`;
+        stage < 0.4 ? "—" : eExp >= 12 ? `1e-${eExp}` : `${(2.8).toFixed(1)}e-${eExp}`;
+      const activeHsp =
+        stage < 0.48
+          ? 0
+          : Math.max(
+              1,
+              Math.round(((100 - mutationRate) / 100) * 18 * clamp((stage - 0.38) / 0.52, 0.15, 1)),
+            );
       return [
         {
           label: "O‘xshashlik (Identity)",
@@ -555,7 +695,7 @@ export const BIOINFORMATIKA_LAB_SIMULATIONS: BioLabSimulationConfig[] = [
         },
         {
           label: "Faol HSP ko‘priklar",
-          value: `${Math.max(0, Math.round(((100 - mutationRate) / 100) * 18 * stage))}`,
+          value: `${activeHsp}`,
           unit: "ta",
           status: stage >= 0.7 ? "optimal" : "active",
         },
@@ -564,7 +704,7 @@ export const BIOINFORMATIKA_LAB_SIMULATIONS: BioLabSimulationConfig[] = [
   },
 
   /* ==========================================================================
-   * LAB 3 — Ochiq o‘qish ramkasini (ORF) qidirish
+   * LAB 3 — Ochiq o‘qish ramkasini (ORF) qidirish (10 bosqich)
    * ========================================================================== */
   {
     labId: "bioinf-lab-3",
@@ -574,7 +714,7 @@ export const BIOINFORMATIKA_LAB_SIMULATIONS: BioLabSimulationConfig[] = [
     sceneType: "orf-helix",
     reactionTitle: "DNK qo‘sh spiralida ochiq o‘qish ramkasi (ORF) va translyatsiya",
     reactionSummary:
-      "Ikki zanjirli DNK (5′→3′ va 3′→5′) bo‘ylab 6 ta o‘qish ramkasini skanerlang, Kozak/Shine–Dalgarno kontekstida ATG start kodonini toping va stop-kodongacha polipeptid sintezini 6 bosqichda bajaring.",
+      "DNK qo‘sh spiralini 6 ta o‘qish ramkasida tahlil qilish, 40S ribosoma qo‘nishi, 5′-UTR skanerlash, ATG start kodonini qulflash, 60S yopilishi, bosqichma-bosqich polipeptid o‘sishi va STOP terminatsiyasini 10 bosqichda kuzating.",
     equipmentLabel: "Ribosoma 3D O‘qish Skaneri • 5′→3′",
     inspectHint:
       "DNK qo‘sh spiralini, yashil ATG halqasini, qizil STOP darvozasini yoki ribosomani bosing.",
@@ -607,7 +747,7 @@ export const BIOINFORMATIKA_LAB_SIMULATIONS: BioLabSimulationConfig[] = [
       },
       {
         color: "#F59E0B",
-        label: "Ribosoma kompleksi",
+        label: "Ribosoma (40S+60S)",
         meaning: "Tripletlarni (3 nt → 1 aa) o‘quvchi mashina",
       },
       {
@@ -617,7 +757,7 @@ export const BIOINFORMATIKA_LAB_SIMULATIONS: BioLabSimulationConfig[] = [
       },
     ],
     conclusion:
-      "Siz DNK qo‘sh spiralida 6 ta o‘qish ramkasi qanday farqlanishini, ATG start kodonidan STOP kodonigacha uzluksiz ORF qanday ajratilishini va bitta nukleotid siljishi (frameshift) oqsilni qanday qisqartirishini ko‘rdingiz.",
+      "ORF qidirish va translyatsiyaning barcha 10 bosqichi yakunlandi: siz 6 ta ramka farqini, ribosomaning 40S+60S yig‘ilishini, ATG→STOP uzluksiz kodlovchi hududni va polipeptid ajralishini 3D da bajardingiz.",
     params: [
       {
         key: "gcContent",
@@ -654,101 +794,163 @@ export const BIOINFORMATIKA_LAB_SIMULATIONS: BioLabSimulationConfig[] = [
       {
         id: "l3-s1",
         index: 1,
-        title: "Komplementar zanjir va 6 ramkani tayyorlash",
-        actionLabel: "5′→3′ va 3′→5′ zanjirni ajratish",
-        reagentOrTool: "Reverse-Complement Analyzer",
+        title: "DNK qo‘sh spiralini (5′→3′ / 3′→5′) ochish",
+        actionLabel: "Qo‘sh spiralni tayyorlash",
+        reagentOrTool: "Reverse-Complement Strand",
         description:
-          "Har bir DNK fragmentida 3 ta to‘g‘ri (+1,+2,+3) va 3 ta teskari (-1,-2,-3) ramka mavjud.",
+          "Ikki zanjirli DNK (kodlovchi 5′→3′ va komplementar 3′→5′) tahlil stendiga joylanadi.",
         mechanism:
-          "Genetik kod 3 ta nukleotiddan (tripletdan) iborat bo‘lgani uchun o‘qishni 1-, 2- yoki 3-nukleotiddan boshlash butunlay boshqa aminokislota ketma-ketligini beradi.",
-        formulaOrRule: "5′-ATGCGT...-3′  ↔  3′-TACGCA...-5′ (6 ramka)",
+          "Genlar har ikkala zanjirda ham joylashishi mumkin; teskari zanjirni o‘qish uchun avval komplementar (A↔T, G↔C) va teskari (3′→5′ → 5′→3′) aylantiriladi.",
+        formulaOrRule: "5′-ATGCGT...-3′  ↔  3′-TACGCA...-5′",
         visualCue:
-          "DNK qo‘sh spirali tanlangan ramka burchagiga buriladi va asos juftlari ko‘rinadi.",
-        resultMessage:
-          "6 ta o‘qish ramkasi tayyor: faol ramka bo‘yicha triplet chegaralari belgilandi.",
-        visualStage: 0.16,
+          "Moviy va binafsha DNK qo‘sh spirali asos juftliklari bilan aniq aylanib ko‘rinadi.",
+        resultMessage: "DNK qo‘sh spirali yuklandi: 6 ta o‘qish ramkasini belgilashga tayyor.",
+        visualStage: 0.1,
       },
       {
         id: "l3-s2",
         index: 2,
-        title: "5′-UTR skanerlash va Kozak / SD belgisi",
-        actionLabel: "Ribosoma bog‘lanish nuqtasini topish",
-        reagentOrTool: "Kozak (Eukariot) / Shine–Dalgarno",
+        title: "6 ta o‘qish ramkasidan birini sozlash",
+        actionLabel: "Ramka burchagini qulflash",
+        reagentOrTool: "6-Frame Triplet Offset (+1..+3, -1..-3)",
         description:
-          "Ribosoma kichik subbirligi 5′ uchidan boshlab initsiatsiya kontekstini izlaydi.",
+          "Tanlangan ramka (+1, +2, +3 yoki -1) bo‘yicha 3 nukleotidli triplet chegaralari o‘rnatiladi.",
         mechanism:
-          "Prokariotlarda AGGAGG (Shine–Dalgarno), eukariotlarda esa GCCACCaugG (Kozak) ketma-ketligi ribosomani to‘g‘ri start-kodonga yo‘naltiradi.",
-        formulaOrRule: "Eukariot: 5′-GCC(A/G)CCATGG-3′",
-        visualCue: "Oltin ribosoma kompleksi DNK chap uchidan o‘ngga tomon harakatlana boshlaydi.",
+          "Genetik kod tripletli bo‘lgani uchun o‘qishni 1 nukleotidga siljitish (+2/+3) butunlay boshqa aminokislotalar va erta STOP kodon beradi.",
+        formulaOrRule: "Ramka = +1 (0 nt) | +2 (+1 nt) | +3 (+2 nt) | -1 (Teskari)",
+        visualCue:
+          "Spiral tanlangan ramka burchagiga buriladi; qizil STOP halqasi o‘z pozitsiyasiga siljiydi.",
         resultMessage:
-          "Initsiatsiya konteksti aniqlandi: ribosoma 5′-UTR dan start kodoniga yaqinlashdi.",
-        visualStage: 0.34,
+          "O‘qish ramkasi o‘rnatildi: +1 va +2/+3 ramkalarni almashtirib STOP siljishini ko‘rishingiz mumkin.",
+        visualStage: 0.2,
       },
       {
         id: "l3-s3",
         index: 3,
-        title: "ATG Start kodonini (Metionin) tanish",
-        actionLabel: "ATG initsiatsiyasini boshlash",
-        reagentOrTool: "tRNK-Met (Antikodon 3′-UAC-5′)",
-        description: "Birinchi ATG (mRNK da AUG) tripleti aniqlanadi va katta subbirlik birikadi.",
+        title: "Kichik ribosoma subbirligi (40S/30S) qo‘nishi",
+        actionLabel: "Kichik subbirlikni ulash",
+        reagentOrTool: "40S / 30S Initiation Subunit",
+        description:
+          "Kichik ribosoma subbirligi 5′-UTR chap uchiga kelib birikadi (katta subbirlik hali kutadi).",
         mechanism:
-          "Initsiator tRNK-Met start kodoniga komplementar bog‘langach, 60S/50S katta subbirlik yopiladi va ORF rasman ochiladi.",
-        formulaOrRule: "Start kodon: ATG (DNK) = AUG (mRNK) → Met (M)",
+          "Translyatsiya initsiatsiyasi har doim kichik subbirlikning 5′-qalpoqcha (eukariot) yoki Shine–Dalgarno (prokariot) ga qo‘nishidan boshlanadi.",
+        formulaOrRule: "mRNK 5′-Cap + eIF4F → 40S subbirlik birikishi",
         visualCue:
-          "Yashil ATG halqasi yorqin chaqnaydi va ribosoma aynan shu triplet ustida qulflanadi.",
-        resultMessage:
-          "ATG start kodoni tasdiqlandi! Birinchi Metionin qoldig‘i sintez uchun tayyor.",
-        visualStage: 0.52,
+          "Pastki kichik sariq ribosoma subbirligi DNK chap uchiga qo‘nadi (yuqorigi 60S hali ochiq turadi).",
+        resultMessage: "40S kichik subbirlik 5′-UTR uchiga birikdi va skanerlashga tayyor.",
+        visualStage: 0.3,
       },
       {
         id: "l3-s4",
         index: 4,
-        title: "Triplet elongatsiyasi (3 nt → 1 aa)",
-        actionLabel: "Kodlovchi zanjirni o‘qish",
-        reagentOrTool: "Peptidiltransferaza markazi",
+        title: "5′-UTR bo‘ylab Kozak / Shine–Dalgarno skanerlash",
+        actionLabel: "Start kodoni tomon skanerlash",
+        reagentOrTool: "Kozak / Shine–Dalgarno Scanner",
         description:
-          "Ribosoma har 3 nukleotidga siljib, aminokislotalarni peptid bog‘i bilan ulaydi.",
+          "Kichik subbirlik 5′→3′ yo‘nalishda siljib, birinchi optimal ATG start tripletini izlaydi.",
         mechanism:
-          "Kodonlar bir-birini qoplamaydi va bo‘shliqsiz o‘qiladi; har bir bosqichda GTP energiyasi sarflanib yangi aminokislota o‘sayotgan zanjirga qo‘shiladi.",
-        formulaOrRule: "Oqsil uzunligi (aa) = (N_nukleotid / 3) - 1",
-        visualCue:
-          "Ribosoma DNK bo‘ylab siljib, tepasidan rangli aminokislota munchoqlaridan iborat polipeptid o‘sib chiqadi.",
-        resultMessage:
-          "Elongatsiya davom etmoqda: uzluksiz kodlovchi uchastka polipeptidga aylanmoqda.",
-        visualStage: 0.7,
+          "Eukariotlarda GCC(A/G)CCaugG (Kozak) konteksti, prokariotlarda esa AGGAGG (Shine–Dalgarno) start kodonini aniq tanishga yordam beradi.",
+        formulaOrRule: "Kozak: 5′-GCC(A/G)CCATGG-3′ | SD: 5′-AGGAGG-3′",
+        visualCue: "Ribosoma kompleksi DNK chap chetidan yashil ATG halqasi tomon asta siljiydi.",
+        resultMessage: "5′-UTR skanerlandi: ribosoma initsiatsiya nuqtasiga yetib keldi.",
+        visualStage: 0.4,
       },
       {
         id: "l3-s5",
         index: 5,
-        title: "Ichki stop-kodonlarsiz uzluksizlik tekshiruvi",
-        actionLabel: "Frameshift ta’sirini tekshirish",
-        reagentOrTool: "ORF Continuity Check",
+        title: "Yashil ATG Start kodonini (Metionin) tanish",
+        actionLabel: "ATG (Met) ni qulflash",
+        reagentOrTool: "tRNK-Met (Antikodon 3′-UAC-5′)",
         description:
-          "Kodlovchi hudud ichida erta to‘xtatuvchi (nonsense) kodon yo‘qligi tekshiriladi.",
+          "Initsiator tRNK-Met ATG tripletiga komplementar bog‘lanadi va ORF rasman ochiladi.",
         mechanism:
-          "+2 yoki +3 siljigan ramkalarda o‘rtacha har 21 kodonda tasodifiy stop-kodon uchrab oqsil uzilib qoladi; haqiqiy +1 ramka esa uzun va uzluksiz bo‘ladi.",
-        formulaOrRule: "P(tasodifiy stop) = 3/64 ≈ 4.7% har bir kodonda",
+          "ATG (mRNK da AUG) deyarli barcha tirik organizmlarda Metionin (Met) ni kodlaydi va haqiqiy ORF boshlanish koordinatasini belgilaydi.",
+        formulaOrRule: "ATG (DNK) = AUG (mRNK) → Met (M, Start)",
         visualCue:
-          "ATG dan STOP gacha bo‘lgan barcha DNK juftlari yorqin nur sochib, ramka uzunligi ko‘rinadi.",
-        resultMessage:
-          "Uzluksizlik tasdiqlandi: +2/+3 ramkalarni tanlab frameshift qisqarishini solishtirishingiz mumkin.",
-        visualStage: 0.86,
+          "Yashil ATG halqasi kuchli chaqnaydi va ribosoma aynan ATG tripleti ustida to‘xtab qulflanadi!",
+        resultMessage: "ATG start kodoni tasdiqlandi! Birinchi Metionin qoldig‘i o‘rnatildi.",
+        visualStage: 0.5,
       },
       {
         id: "l3-s6",
         index: 6,
-        title: "STOP kodon (TAA/TAG/TGA) va terminatsiya",
+        title: "Katta ribosoma subbirligi (60S/50S) yopilishi",
+        actionLabel: "To‘liq 80S ribosomani yig‘ish",
+        reagentOrTool: "60S / 50S Large Subunit + GTP",
+        description:
+          "Katta subbirlik yuqoridan pastga tushib kichik subbirlik bilan 80S/70S kompleksni yopadi.",
+        mechanism:
+          "Katta subbirlikdagi peptidiltransferaza markazi aminokislotalar orasida kovalent peptid bog‘ini hosil qilish uchun mas’uldir.",
+        formulaOrRule: "40S + 60S + Met-tRNK → Faol 80S Ribosoma (A, P, E joylar)",
+        visualCue:
+          "Yuqoridagi yirik oltin 60S subbirlik pastga tushib DNK ustiga mahkam yopiladi va 1-munchoq chiqadi!",
+        resultMessage: "80S ribosoma to‘liq yig‘ildi — peptid bog‘lari sintezi boshlanmoqda.",
+        visualStage: 0.6,
+      },
+      {
+        id: "l3-s7",
+        index: 7,
+        title: "Erta elongatsiya (1-yarm kodonlarini o‘qish)",
+        actionLabel: "Kodlovchi zanjirni o‘qish (1-qism)",
+        reagentOrTool: "Peptidiltransferaza (3 nt → 1 aa)",
+        description:
+          "Ribosoma kodlovchi hududning birinchi yarmini o‘qib, 6 ta aminokislotani ulaydi.",
+        mechanism:
+          "Har bir qadamda ribosoma aniq 3 ta nukleotidga siljiydi; yangi aminoatsil-tRNK A-joyga kirib o‘sayotgan polipeptidga ulanadi.",
+        formulaOrRule: "Elongatsiya: +3 nukleotid → +1 aminokislota (Peptid bog‘)",
+        visualCue:
+          "Ribosoma o‘rtacha pozitsiyagacha yuradi va tepasidan rangli aminokislota munchoqlari o‘sib chiqa boshlaydi.",
+        resultMessage: "Erta elongatsiya faol: polipeptid zanjiri ketma-ket uzaymoqda.",
+        visualStage: 0.7,
+      },
+      {
+        id: "l3-s8",
+        index: 8,
+        title: "To‘liq elongatsiya (2-yarm kodonlarini o‘qish)",
+        actionLabel: "Kodlovchi zanjirni davom ettirish",
+        reagentOrTool: "Elongation Factors (EF-Tu / EF-G)",
+        description:
+          "Ribosoma ORF ning ikkinchi yarmini o‘tib, uzun polipeptid zanjirini sintezlaydi.",
+        mechanism:
+          "Kodlovchi hudud ichida stop-kodon uchramasa, oqsil o‘zining to‘liq funksional uzunligigacha uzluksiz sintezlanadi.",
+        formulaOrRule: "Oqsil uzunligi (aa) = (L_ORF / 3) - 1",
+        visualCue:
+          "Ribosoma STOP darvozasi yaqiniga yetadi, 12+ rangli munchoqli polipeptid spiral shaklida o‘sadi.",
+        resultMessage:
+          "To‘liq elongatsiya bosqichi bajarildi: deyarli barcha aminokislotalar ulandi.",
+        visualStage: 0.8,
+      },
+      {
+        id: "l3-s9",
+        index: 9,
+        title: "Uzluksizlik va frameshift tekshiruvi",
+        actionLabel: "ORF chegarasini tekshirish",
+        reagentOrTool: "ORF Continuity Validator",
+        description:
+          "ATG dan STOP gacha barcha tripletlar ichki uzilishsiz ekanligi va GC-tarkib tekshiriladi.",
+        mechanism:
+          "Tasodifiy ramkada har ~21 kodonda stop-kodon uchraydi (3/64 ≈ 4.7%); 100+ aminokislotali uzluksiz ORF haqiqiy gen belgisidir.",
+        formulaOrRule: "P(stop) = 3/64 ≈ 4.7%  |  Yuqori GC% → Uzunroq ORF",
+        visualCue:
+          "ATG dan STOP gacha bo‘lgan barcha DNK juftlari bir tekis yorqin nur sochib ORF uzunligini ajratib ko‘rsatadi!",
+        resultMessage: "Uzluksiz kodlovchi hudud tasdiqlandi: endi STOP terminatsiyasi kutilmoqda.",
+        visualStage: 0.9,
+      },
+      {
+        id: "l3-s10",
+        index: 10,
+        title: "Qizil STOP kodon (TAA/TAG/TGA) va polipeptid ajralishi",
         actionLabel: "Terminatsiyani yakunlash",
         reagentOrTool: "Release Factor (eRF1 / RF1–RF2)",
         description:
-          "Stop-kodonga yetganda chiqarish omili birikadi va tayyor polipeptid ajraladi.",
+          "Ribosoma STOP kodoniga yetib to‘xtaydi, tayyor polipeptid zanjiri yuqoriga ozod bo‘ladi.",
         mechanism:
-          "TAA (Ochre), TAG (Amber) yoki TGA (Opal) kodonlariga mos tRNK mavjud emas; Release Factor peptid zanjirini gidroliz qilib ajratadi va ORF chegarasini yopadi.",
-        formulaOrRule: "STOP kodonlar: TAA • TAG • TGA (Kodlovchi emas)",
+          "TAA (Ochre), TAG (Amber) yoki TGA (Opal) ga mos tRNK yo‘q; chiqarish omili (RF) peptid bog‘ini gidroliz qilib tayyor oqsilni ajratadi.",
+        formulaOrRule: "STOP: TAA • TAG • TGA → Polipeptid ajralishi (Mw kDa)",
         visualCue:
-          "Ribosoma qizil STOP halqasida to‘xtaydi, to‘liq polipeptid zanjiri yorishib ajraladi.",
+          "Qizil STOP halqasi porlaydi, ribosoma to‘xtaydi va tayyor 16-munchoqli polipeptid yuqoriga ko‘tarilib ajraladi!",
         resultMessage:
-          "ORF qidirish yakunlandi: to‘liq start–stop chegarasi va oqsil massasi (kDa) aniqlandi.",
+          "L03 ORF qidirish va translyatsiya yakunlandi: to‘liq ORF chegarasi va oqsil massasi aniqlandi!",
         visualStage: 1.0,
       },
     ],
@@ -759,7 +961,10 @@ export const BIOINFORMATIKA_LAB_SIMULATIONS: BioLabSimulationConfig[] = [
       const effectiveNt = isOptimalFrame
         ? orfLength
         : Math.round(orfLength * (mode === "-1" ? 0.62 : 0.34));
-      const aaCount = Math.max(4, Math.floor((effectiveNt / 3) * Math.max(0.12, stage)));
+      const aaCount =
+        stage < 0.55
+          ? 0
+          : Math.max(2, Math.floor((effectiveNt / 3) * clamp((stage - 0.5) / 0.5, 0.08, 1)));
       const mwKda = (aaCount * 0.11).toFixed(1);
       const stopType = mode === "+1" ? "TAA" : mode === "+2" ? "TAG" : "TGA";
       return [
@@ -792,7 +997,7 @@ export const BIOINFORMATIKA_LAB_SIMULATIONS: BioLabSimulationConfig[] = [
   },
 
   /* ==========================================================================
-   * LAB 4 — NCBI ORF Finder dasturi bilan ishlash
+   * LAB 4 — NCBI ORF Finder dasturi bilan ishlash (10 bosqich)
    * ========================================================================== */
   {
     labId: "bioinf-lab-4",
@@ -802,7 +1007,7 @@ export const BIOINFORMATIKA_LAB_SIMULATIONS: BioLabSimulationConfig[] = [
     sceneType: "orf-finder-map",
     reactionTitle: "NCBI ORFfinder: 6 ramkali genom xaritasi va SmartBLAST validatsiyasi",
     reactionSummary:
-      "Genom bo‘lagidagi barcha 6 o‘qish ramkasida nomzod ORF larni xaritaga tushiring, genetik kod jadvali va minimal uzunlik darvozasini sozlang hamda SmartBLAST orqali haqiqiy genni tasdiqlang.",
+      "Genom silindrini ishga tushirish, kodon jadvalini tanlash, to‘g‘ri (+1..+3) va teskari (-1..-3) treklarni xaritalash, minimal uzunlik elagi, ORF1 ajratish, translyatsiya va SmartBLAST tasdiqlashigacha 10 bosqichda o‘rganing.",
     equipmentLabel: "NCBI ORFfinder • 6-Ramkali Annotatsiya Moduli",
     inspectHint:
       "3D silindrdagi ORF bloklarini, firuzarang filtr halqasini yoki SmartBLAST oqsilini bosing.",
@@ -844,7 +1049,7 @@ export const BIOINFORMATIKA_LAB_SIMULATIONS: BioLabSimulationConfig[] = [
       },
     ],
     conclusion:
-      "NCBI ORFfinder yordamida 6 ta ramkadagi o‘nlab tasodifiy nomzodlar ichidan minimal uzunlik filtri, genetik kod jadvali va SmartBLAST orqali haqiqiy funksional genni ajratish texnologiyasi o‘zlashtirildi.",
+      "NCBI ORFfinder ning barcha 10 bosqichi yakunlandi: siz 6 ramkadagi nomzodlarni minimal uzunlik filtri, genetik kod jadvali va SmartBLAST orqali haqiqiy genga aniqlik bilan ajratdingiz.",
     params: [
       {
         key: "minOrfNt",
@@ -881,99 +1086,163 @@ export const BIOINFORMATIKA_LAB_SIMULATIONS: BioLabSimulationConfig[] = [
       {
         id: "l4-s1",
         index: 1,
-        title: "Genom FASTA va genetik kod jadvalini tanlash",
-        actionLabel: "Kod jadvalini sozlash",
-        reagentOrTool: "NCBI Genetic Code Table",
+        title: "Genom bo‘lagini ORFfinder silindriga yuklash",
+        actionLabel: "FASTA genomni yuklash",
+        reagentOrTool: "NCBI ORFfinder Input",
         description:
-          "Organizm turiga mos kodon jadvali (1-Standart, 11-Bakterial yoki 2-Mitoxondrial) belgilanadi.",
+          "Noma’lum DNK kontigi koordinata o‘qi bo‘ylab markaziy 3D silindrga o‘rnatiladi.",
         mechanism:
-          "Noto‘g‘ri kod jadvali tanlansa (masalan mitoxondriyada UGA stop deb o‘qilsa), haqiqiy gen sun’iy ravishda ikkiga bo‘linib ketadi.",
-        formulaOrRule: "Table 1 (Standard) | Table 11 (Bact) | Table 2 (Vert Mito)",
-        visualCue:
-          "Markaziy 3D genom silindri ishga tushib, 6 ta radial trek bo‘ylab koordinata o‘qlari yonadi.",
-        resultMessage: "Genetik kod jadvali o‘rnatildi: 6 ta o‘qish treki skanerlashga tayyor.",
-        visualStage: 0.16,
+          "ORFfinder uzunligi 50 kb gacha bo‘lgan nukleotid ketma-ketliklarini yoki NCBI aksessiya raqamlarini to‘g‘ridan-to‘g‘ri qabul qiladi.",
+        formulaOrRule: "Kirish: FASTA yoki Accession (masalan NM_000207)",
+        visualCue: "Markaziy to‘q ko‘k 3D genom silindri stendda paydo bo‘lib aylana boshlaydi.",
+        resultMessage: "Genom fragmenti yuklandi: genetik kod jadvalini sozlashga tayyor.",
+        visualStage: 0.1,
       },
       {
         id: "l4-s2",
         index: 2,
-        title: "Barcha 6 ramkadagi nomzod ORF larni xaritalash",
-        actionLabel: "6 ramkani to‘liq skanerlash",
-        reagentOrTool: "6-Frame ORF Scanner",
+        title: "Genetik kod jadvali va start kodonni tanlash",
+        actionLabel: "Kod jadvalini o‘rnatish",
+        reagentOrTool: "Genetic Code Table (1 / 11 / 2)",
         description:
-          "To‘g‘ri (+1,+2,+3) va teskari (-1,-2,-3) treklardagi barcha ATG…STOP bloklari chiziladi.",
+          "Organizmga mos kodon jadvali va start kodonlar (ATG yoki ATG+GTG+TTG) belgilanadi.",
         mechanism:
-          "Har bir topilgan nomzodning boshlanish (Start), tugash (Stop), yo‘nalish (Strand) va uzunlik (nt / aa) koordinatalari jadvalga yoziladi.",
-        formulaOrRule: "6 trek: +1, +2, +3 (Forward) va -1, -2, -3 (Reverse)",
+          "Bakteriyalarda (Jadval 11) GTG va TTG ham start kodon bo‘la oladi; mitoxondriyada (Jadval 2) esa UGA stop emas, Triptofan (Trp) dir.",
+        formulaOrRule: "Table 1 (Eukariot) | Table 11 (Bakteriya) | Table 2 (Mito)",
         visualCue:
-          "Silindr atrofida rangli 3D ORF bloklari paydo bo‘lib, o‘z ramkalarida aylanadi.",
-        resultMessage:
-          "Barcha 6 ramkada dastlabki nomzod ORF lar aniqlandi va 3D xaritaga tushirildi.",
-        visualStage: 0.34,
+          "Silindr atrofidagi 6 trek yengil yorishib, kodon jadvali parametrlari faollashadi.",
+        resultMessage: "Genetik kod jadvali belgilandi: endi 6 ta ramka alohida skanerlanadi.",
+        visualStage: 0.2,
       },
       {
         id: "l4-s3",
         index: 3,
-        title: "Minimal uzunlik (nt) filtrini qo‘llash",
-        actionLabel: "Qisqa shovqin ORF larni filtrlash",
-        reagentOrTool: "Minimum ORF Length Cutoff",
+        title: "To‘g‘ri (+1, +2, +3) zanjir ORF larini topish",
+        actionLabel: "Forward (+1..+3) skanerlash",
+        reagentOrTool: "Forward Strand Scanner",
         description:
-          "Belgilangan uzunlikdan (masalan 150 nt) qisqa tasodifiy nomzodlar chiqarib tashlanadi.",
+          "5′→3′ yo‘nalishdagi uchta to‘g‘ri ramkada joylashgan barcha nomzod ORF lar aniqlanadi.",
         mechanism:
-          "Tasodifiy DNK ketma-ketliklarida qisqa (<100 nt) ORF lar juda ko‘p uchraydi; 150–300 nt chegara haqiqiy oqsil-kodlovchi genlarni shovqindan tozalaydi.",
-        formulaOrRule: "Filtr sharti: L_ORF ≥ Minimal_nt (standart: 150 nt = 50 aa)",
+          "Har bir to‘g‘ri trekda start kodondan keyingi birinchi stop kodongacha bo‘lgan koordinata juftliklari qayd etiladi.",
+        formulaOrRule: "Forward: +1, +2, +3 (Zumrad, Moviy, Binafsha bloklar)",
         visualCue:
-          "Firuzarang filtr halqasi silindr bo‘ylab yurib, chegaradan qisqa bloklarni kichraytirib o‘chiradi.",
-        resultMessage: "Shovqinli qisqa ORF lar elakdan o‘tkazildi — faqat uzun nomzodlar qoldi.",
-        visualStage: 0.52,
+          "Silindrning yuqori/old tomonida +1, +2, +3 ramkalardagi 3D ORF bloklari paydo bo‘ladi!",
+        resultMessage: "To‘g‘ri zanjirdagi dastlabki ORF nomzodlari xaritaga tushirildi.",
+        visualStage: 0.3,
       },
       {
         id: "l4-s4",
         index: 4,
-        title: "Ichki (Nested) ORF larni ajratish va ORF1 tanlash",
-        actionLabel: "Eng uzun ORF1 ni ajratish",
-        reagentOrTool: "Nested ORF Resolver",
+        title: "Teskari (-1, -2, -3) zanjir ORF larini topish",
+        actionLabel: "Reverse (-1..-3) skanerlash",
+        reagentOrTool: "Reverse-Complement Scanner",
         description:
-          "Bir ramka ichidagi ichma-ich start kodonlardan eng to‘liq asosiy ORF1 tanlab olinadi.",
+          "Komplementar 3′→5′ zanjirdagi qolgan 3 ta teskari ramka ham to‘liq xaritalanadi.",
         mechanism:
-          "Bitta gen ichida bir nechta ichki ATG bo‘lishi mumkin; eng uzun ochiq ramka (ORF1) birlamchi nomzod sifatida ajratiladi.",
-        formulaOrRule: "ORF1: +1 ramka | 420 nt (140+ aa) | Eng uzun nomzod",
+          "Genomda ko‘plab genlar teskari zanjirda joylashadi; shuning uchun barcha 6 ramkani birga tahlil qilish majburiydir.",
+        formulaOrRule: "Reverse: -1, -2, -3 (Sariq, Pushti, Firuza bloklar)",
         visualCue:
-          "Zumrad rangli asosiy ORF1 bloki silindrdan tashqariga ko‘tarilib yorqin porlaydi.",
-        resultMessage: "Asosiy ORF1 ajratildi va uning aniq genom koordinatalari qayd etildi.",
-        visualStage: 0.7,
+          "Silindrning qolgan tomonlarida ham teskari zanjir bloklari ochilib to‘liq 6-ramkali xarita ko‘rinadi.",
+        resultMessage: "Barcha 6 ramka bo‘yicha 10+ ta nomzod ORF to‘liq aniqlandi.",
+        visualStage: 0.4,
       },
       {
         id: "l4-s5",
         index: 5,
-        title: "Aminokislota ketma-ketligiga translyatsiya",
-        actionLabel: "ORF1 ni oqsilga o‘girish",
-        reagentOrTool: "In-Silico Translator",
+        title: "Minimal uzunlik (nt) filtr darvozasini kiritish",
+        actionLabel: "Filtr darvozasini yoqish",
+        reagentOrTool: "Length Cutoff Gate (nt)",
         description:
-          "Tanlangan ORF1 FASTA oqsil ketma-ketligiga o‘girilib SmartBLAST ga uzatiladi.",
+          "Firuzarang minimal uzunlik darvozasi silindr chap uchiga kelib tekshiruvni boshlaydi.",
         mechanism:
-          "Nukleotid ketma-ketligini oqsilga o‘girish (20 harfli alifbo) uzoq evolyutsion gomologlarni aniqlashda nukleotiddan ancha sezgirroqdir.",
-        formulaOrRule: "5′-ATG...TAA-3′ → M-A-L-W-M-R-L-L-P...",
-        visualCue: "O‘ng tomonda 3D buklangan oqsil modeli paydo bo‘lib aylanishni boshlaydi.",
-        resultMessage:
-          "Translyatsiya yakunlandi: nomzod oqsil strukturasi SmartBLAST tekshiruviga tayyor.",
-        visualStage: 0.86,
+          "Tasodifiy DNK da qisqa (<150 nt) ORF lar juda ko‘p bo‘ladi; minimal chegara haqiqiy genlarni tasodifiy shovqindan ajratishning 1-qadamidir.",
+        formulaOrRule: "Filtr mezoni: L_ORF ≥ Minimal_nt (slayder: 75–450 nt)",
+        visualCue:
+          "Yorqin firuzarang filtr halqasi silindr chap uchida paydo bo‘lib o‘ngga harakatlana boshlaydi.",
+        resultMessage: "Minimal uzunlik darvozasi ishga tushdi — qisqa nomzodlar saralanmoqda.",
+        visualStage: 0.5,
       },
       {
         id: "l4-s6",
         index: 6,
-        title: "SmartBLAST orqali haqiqiy genni tasdiqlash",
-        actionLabel: "SmartBLAST validatsiyasini yakunlash",
-        reagentOrTool: "NCBI SmartBLAST + RefSeq",
+        title: "Tasodifiy qisqa ORF larni chiqarib tashlash",
+        actionLabel: "Qisqa shovqinni filtrlash",
+        reagentOrTool: "Noise Suppression Filter",
         description:
-          "Oqsil RefSeq etalon ma’lumotlar bazasidagi tasdiqlangan genlar bilan solishtiriladi.",
+          "Filtr halqasi silindr bo‘ylab o‘tib, chegaradan qisqa barcha tasodifiy ORF larni o‘chiradi.",
         mechanism:
-          "SmartBLAST bir vaqtning o‘zida 5 ta etalon organizmdagi (Inson, Sichqon, Drosofila, Achitqi, E.coli) eng yaqin gomologlarni topib gen funksiyasini tasdiqlaydi.",
-        formulaOrRule: "SmartBLAST Identity ≥ 75% → Tasdiqlangan funksional gen",
+          "Minimal uzunlikni 150–300 nt ga oshirganda faqat yuqori ehtimolli oqsil-kodlovchi ramkalar saqlanib qoladi.",
+        formulaOrRule: "Qolganlar: L_ORF ≥ Minimal_nt (Shovqin -70%)",
         visualCue:
-          "Asosiy ORF1 dan o‘ngdagi 3D etalon oqsilga yashil tasdiqlash lazer nuri ulanadi.",
+          "Filtr halqasi silindr o‘rtasidan o‘tib boradi, qisqa bloklar kichrayib xiralashadi!",
         resultMessage:
-          "Gen annotatsiyasi tasdiqlandi! ORF1 haqiqiy funksional oqsil-kodlovchi gen ekani isbotlandi.",
+          "Qisqa tasodifiy ORF lar tozalandi — slayderni surib filtr chegarasini jonli sinang.",
+        visualStage: 0.6,
+      },
+      {
+        id: "l4-s7",
+        index: 7,
+        title: "Ichki (Nested) ORF lar ichidan ORF1 ni ajratish",
+        actionLabel: "Asosiy ORF1 ni ko‘tarish",
+        reagentOrTool: "Longest ORF Selector",
+        description:
+          "Bir ramkadagi ichma-ich start kodonlar ichidan eng uzun asosiy ORF1 ajratib olinadi.",
+        mechanism:
+          "Haqiqiy gen ichida ko‘pincha qo‘shimcha ichki ATG (Met) uchraydi; eng uzun uzluksiz ORF1 birinchi navbatda tekshiriladi.",
+        formulaOrRule: "ORF1: +1 ramka | 420 nt (Eng uzun asosiy nomzod)",
+        visualCue:
+          "Zumrad rangli asosiy ORF1 bloki silindrdan tashqariga ko‘tarilib yorqin nur sochadi!",
+        resultMessage: "Asosiy ORF1 ajratildi va uning Start–Stop koordinatalari qayd etildi.",
+        visualStage: 0.7,
+      },
+      {
+        id: "l4-s8",
+        index: 8,
+        title: "ORF1 ni aminokislota zanjiriga translyatsiya qilish",
+        actionLabel: "Oqsil ketma-ketligini yaratish",
+        reagentOrTool: "In-Silico Protein Translator",
+        description:
+          "Tanlangan ORF1 genetik kod jadvali bo‘yicha 3D etalon oqsil modeliga aylantiriladi.",
+        mechanism:
+          "Oqsil ketma-ketligi (20 ta harf) bo‘yicha qidirish uzoq evolyutsion gomologlarni aniqlashda DNK qidiruvidan ancha yuqori sezgirlik beradi.",
+        formulaOrRule: "5′-ATG...TAA-3′ → M-A-L-W-M-R-L-L-P... (FASTA)",
+        visualCue:
+          "O‘ng tomonda firuza-zumrad 3D buklangan oqsil tuguni paydo bo‘lib kattalashib aylanadi!",
+        resultMessage: "ORF1 oqsilga muvaffaqiyatli o‘girildi — SmartBLAST tekshiruviga tayyor.",
+        visualStage: 0.8,
+      },
+      {
+        id: "l4-s9",
+        index: 9,
+        title: "SmartBLAST lazer tekshiruvini ishga tushirish",
+        actionLabel: "SmartBLAST nuri bilan solishtirish",
+        reagentOrTool: "NCBI SmartBLAST (RefSeq)",
+        description:
+          "Translyatsiya qilingan oqsil 5 ta etalon organizmning tasdiqlangan oqsillari bilan solishtiriladi.",
+        mechanism:
+          "SmartBLAST bir zumda eng yaqin 3 ta etalon oqsil va filogenetik daraxt ko‘rsatib, nomzod ORF haqiqiy gen yoki tasodifiy ekanini aniqlaydi.",
+        formulaOrRule: "SmartBLAST Match ≥ 75% (Inson, Sichqon, Drosofila, E.coli)",
+        visualCue:
+          "Asosiy ORF1 blokidan o‘ngdagi SmartBLAST oqsiliga yorqin yashil tasdiqlash lazer nuri ulanadi!",
+        resultMessage:
+          "SmartBLAST yuqori moslik topdi: nomzod ORF haqiqiy oqsil oilasiga tegishli.",
+        visualStage: 0.9,
+      },
+      {
+        id: "l4-s10",
+        index: 10,
+        title: "Genom annotatsiyasini rasman tasdiqlash",
+        actionLabel: "Annotatsiyani yakunlash",
+        reagentOrTool: "GenBank Feature Table (CDS)",
+        description:
+          "ORF1 ning aniq koordinatalari, oqsil nomi va funksiyasi genom annotatsiyasiga muhrlanadi.",
+        mechanism:
+          "Tasdiqlangan CDS (Coding Sequence) yozuvi endi GenBank/RefSeq formatida keyingi MSA, modellashtirish va doking tahlillariga uzatiladi.",
+        formulaOrRule: "CDS: +1 | Start..Stop | SmartBLAST Validated ✓",
+        visualCue:
+          "Yashil lazer nuri pulsatsiyalanib, SmartBLAST halqasi va ORF1 to‘liq yorqinlikda barqarorlashadi.",
+        resultMessage:
+          "L04 ORF Finder laboratoriyasi yakunlandi: haqiqiy funksional gen aniq tasdiqlandi!",
         visualStage: 1.0,
       },
     ],
@@ -987,15 +1256,20 @@ export const BIOINFORMATIKA_LAB_SIMULATIONS: BioLabSimulationConfig[] = [
       return [
         {
           label: "Saralangan ORF lar",
-          value: `${stage < 0.4 ? totalRaw : surviving}`,
+          value: `${stage < 0.55 ? totalRaw : surviving}`,
           unit: `/ ${totalRaw} ta`,
           status: surviving <= 5 ? "optimal" : "active",
         },
-        { label: "Eng uzun ORF (ORF1)", value: `${topOrfAa}`, unit: "aa", status: "optimal" },
+        {
+          label: "Eng uzun ORF (ORF1)",
+          value: stage >= 0.7 ? `${topOrfAa}` : "—",
+          unit: stage >= 0.7 ? "aa" : "",
+          status: "optimal",
+        },
         {
           label: "SmartBLAST mosligi",
-          value: stage >= 0.85 ? `${smartMatch}` : "—",
-          unit: stage >= 0.85 ? "%" : "",
+          value: stage >= 0.88 ? `${smartMatch}` : "—",
+          unit: stage >= 0.88 ? "%" : "",
           status: smartMatch >= blastCutoff ? "optimal" : "warning",
         },
         {
@@ -1009,7 +1283,7 @@ export const BIOINFORMATIKA_LAB_SIMULATIONS: BioLabSimulationConfig[] = [
   },
 
   /* ==========================================================================
-   * LAB 5 — Ko‘p martalik tekislash (MSA) va MEGA X Filogenetika
+   * LAB 5 — Ko‘p martalik tekislash (MSA) va MEGA X Filogenetika (10 bosqich)
    * ========================================================================== */
   {
     labId: "bioinf-lab-5",
@@ -1019,7 +1293,7 @@ export const BIOINFORMATIKA_LAB_SIMULATIONS: BioLabSimulationConfig[] = [
     sceneType: "msa-phylogeny",
     reactionTitle: "Ko‘p martalik tekislash (MSA) va MEGA X filogenetik daraxt qurish",
     reactionSummary:
-      "5 ta umurtqali organizmning gomologik ketma-ketliklarini juftlik masofasidan boshlab Clustal Omega tekislash, konservativ domenlar, MEGA X daraxt qurish va Bootstrap sinovigacha 6 bosqichda tahlil qiling.",
+      "5 ta takson ketma-ketligini yuklash, juftlik masofasi, Guide Tree ildizi, 2 fazali Clustal Omega tekislash, konservativ (*) ustunlar, asosiy va kichik kladalar o‘sishi hamda Bootstrap sinovigacha 10 bosqichda kuzating.",
     equipmentLabel: "Clustal Omega • MEGA X Filogenetika Stendi",
     inspectHint:
       "Chapdagi MSA konservativ ustunlarini yoki o‘ngdagi filogenetik daraxt tugunlarini bosing.",
@@ -1060,12 +1334,12 @@ export const BIOINFORMATIKA_LAB_SIMULATIONS: BioLabSimulationConfig[] = [
       },
       {
         color: "#22D3EE",
-        label: "Bootstrap tugunlari",
+        label: "Bootstrap halqalari",
         meaning: "Shox barqarorligi (≥70% ishonchli)",
       },
     ],
     conclusion:
-      "MSA progressiv tekislash (Clustal Omega) va MEGA X filogenetik tahlili yakunlandi: konservativ ustunlar funksional markazlarni ko‘rsatsa, bootstrap qiymatlari evolyutsion shoxlanish ishonchliligini tasdiqlaydi.",
+      "MSA va MEGA X filogenetik tahlilining barcha 10 bosqichi yakunlandi: konservativ domenlar va bootstrap bilan tasdiqlangan evolyutsion daraxt 3D fazoda to‘liq qurildi.",
     params: [
       {
         key: "gapPenalty",
@@ -1102,97 +1376,162 @@ export const BIOINFORMATIKA_LAB_SIMULATIONS: BioLabSimulationConfig[] = [
       {
         id: "l5-s1",
         index: 1,
-        title: "5 ta gomologik ketma-ketlikni kiritish",
-        actionLabel: "FASTA to‘plamini yuklash",
-        reagentOrTool: "Multi-FASTA (5 takson)",
-        description: "Inson, shimpanze, sichqon, tovuq va zebra-baliq gomologlari kiritiladi.",
+        title: "5 ta gomologik taksonni Multi-FASTA ga yuklash",
+        actionLabel: "5 ta ketma-ketlikni kiritish",
+        reagentOrTool: "Multi-FASTA (5 umurtqali)",
+        description:
+          "Inson, shimpanze, sichqon, tovuq va zebra-baliq gomologik ketma-ketliklari kiritiladi.",
         mechanism:
-          "Tekislashdan oldin turli organizmlardagi ketma-ketliklar indel (qo‘shilish/yo‘qolish) sababli o‘zaro siljigan holatda bo‘ladi.",
-        formulaOrRule: "N = 5 takson → N(N-1)/2 = 10 ta juftlik solishtiruvi",
+          "Evolyutsiya jarayonidagi qo‘shilish va yo‘qolishlar (indel) tufayli dastlabki ketma-ketliklar bir-biriga nisbatan siljigan bo‘ladi.",
+        formulaOrRule: "N = 5 takson → Juftliklar: N(N-1)/2 = 10 ta",
         visualCue:
-          "Chap tomonda 5 qatorli 3D bloklar hali tekislanmagan, siljigan holatda ko‘rinadi.",
-        resultMessage: "5 ta takson yuklandi: juftlik masofa matritsasini hisoblashga tayyor.",
-        visualStage: 0.16,
+          "Chap stendda 5 qatorli 3D bloklar hali tartibsiz, o‘zaro siljigan holatda turadi.",
+        resultMessage: "5 ta takson yuklandi: juftlik o‘xshashlik matritsasini tuzishga tayyor.",
+        visualStage: 0.1,
       },
       {
         id: "l5-s2",
         index: 2,
-        title: "Juftlik masofa matritsasi va Guide Tree",
-        actionLabel: "Yo‘naltiruvchi daraxt qurish",
+        title: "Juftlik masofa matritsasini (Pairwise) hisoblash",
+        actionLabel: "Juftlik masofalarini o‘lchash",
         reagentOrTool: "k-tuple Pairwise Matrix",
         description:
-          "Barcha juftliklar o‘xshashligi hisoblanib progressiv tekislash tartibi belgilanadi.",
+          "Barcha 10 ta juftlik o‘zaro taqqoslanib eng yaqin turlar (Inson–Shimpanze) aniqlanadi.",
         mechanism:
-          "Clustal algoritmi avval eng yaqin ikki turni (Inson–Shimpanze), so‘ngra keyingi yaqin turlarni bosqichma-bosqich birlashtiradi.",
-        formulaOrRule: "p-distance = N_farq / N_jami",
-        visualCue: "MSA bloklari tartiblana boshlaydi va o‘ngda ildiz (Root) tuguni paydo bo‘ladi.",
-        resultMessage: "Juftlik masofa matritsasi va yo‘naltiruvchi daraxt (Guide Tree) yaratildi.",
-        visualStage: 0.34,
+          "Progressiv tekislash eng yaqin juftlikdan boshlanadi, shuning uchun xatolar uzoq turlarga tarqalib ketmaydi.",
+        formulaOrRule: "p-distance = N_farq / N_jami  (Inson↔Shimpanze ≈ 0.02)",
+        visualCue: "Chapdagi bloklar yengil siljib dastlabki tartibga kira boshlaydi.",
+        resultMessage: "Juftlik masofa matritsasi hisoblandi: eng yaqin juftliklar belgilandi.",
+        visualStage: 0.2,
       },
       {
         id: "l5-s3",
         index: 3,
-        title: "Progressiv MSA tekislash (Clustal Omega)",
-        actionLabel: "Ustunma-ustun tekislash",
-        reagentOrTool: "Clustal Omega HMM Profile",
+        title: "Yo‘naltiruvchi daraxt ildizini (Root) yaratish",
+        actionLabel: "Guide Tree ildizini o‘rnatish",
+        reagentOrTool: "Clustal Guide Tree Root",
         description:
-          "Optimal bo‘shliqlar (gap) kiritilib barcha gomologik pozitsiyalar bitta ustunga keltiriladi.",
+          "Masofa matritsasidan progressiv tekislash ketma-ketligini belgilovchi umumiy ildiz qo‘yiladi.",
         mechanism:
-          "Yashirin Markov modellari (HMM) profil-profil tekislash orqali o‘xshash strukturaviy va funksional bloklarni aniq ustunlarga jamlaydi.",
-        formulaOrRule: "Belgilar: (*) 100% mos, (:) kuchli o‘xshash, (.) zaif",
-        visualCue: "Chapdagi barcha 5 qator tekis vertikal ustunlarga qulflanib, tartibga keladi.",
-        resultMessage:
-          "Ko‘p martalik tekislash bajarildi: barcha 5 ketma-ketlik ustunma-ustun moslashtirildi.",
-        visualStage: 0.52,
+          "Yo‘naltiruvchi daraxt (Guide Tree) tekislash tartibini belgilaydi; keyinroq aniq filogenetik daraxt shu MSA asosida qayta quriladi.",
+        formulaOrRule: "Guide Tree: ((Inson, Shimpanze), Sichqon) ↔ (Tovuq, Baliq)",
+        visualCue: "O‘ng tomonda umumiy ajdod tuguni — yorqin oltin Root shari paydo bo‘ladi!",
+        resultMessage: "Guide Tree ildizi o‘rnatildi — progressiv MSA boshlanmoqda.",
+        visualStage: 0.3,
       },
       {
         id: "l5-s4",
         index: 4,
-        title: "Konservativ motivlarni ajratish",
-        actionLabel: "Konservativ ustunlarni yoritish",
-        reagentOrTool: "Conservation Entropy (Shannon)",
+        title: "Progressiv MSA 1-faza (Yaqin juftliklarni tekislash)",
+        actionLabel: "1-faza tekislashni bajarish",
+        reagentOrTool: "Clustal Omega HMM (Phase 1)",
         description:
-          "Evolyutsiya davomida o‘zgarmay saqlangan muhim funksional ustunlar ajratiladi.",
+          "Bo‘shliq (gap) jarimasi hisobga olinib qatorlar yarmigacha ustunlarga tekislanadi.",
         mechanism:
-          "Tabiiy tanlanish (purifying selection) oqsilning faol markazidagi mutatsiyalarni yo‘qotadi, shuning uchun 100% konservativ ustunlar eng muhim qoldiqlarni ko‘rsatadi.",
-        formulaOrRule: "H(i) = -Σ p_a · log₂(p_a) → 0 (100% konservativ)",
-        visualCue: "Yorqin zumrad rangli konservativ ustunlar oldinga chiqib alohida nurlanadi.",
+          "Clustal Omega Yashirin Markov Modellari (HMM) profil-profil tekislash yordamida tezkor va aniq birlashtirishni amalga oshiradi.",
+        formulaOrRule: "Gap Penalty = G_open + L × G_extend",
+        visualCue:
+          "Chapdagi 5 qatorli 3D bloklarning siljishi ikki baravar kamayib ustunlarga yaqinlashadi.",
         resultMessage:
-          "Konservativ domenlar aniqlandi: faol markaz qoldiqlari barcha 5 turda saqlangan.",
-        visualStage: 0.7,
+          "1-faza tekislash bajarildi: endi barcha qatorlar to‘liq ustunlarga qulflanadi.",
+        visualStage: 0.4,
       },
       {
         id: "l5-s5",
         index: 5,
-        title: "MEGA X da 3D Filogenetik daraxt qurish",
-        actionLabel: "NJ / ML daraxtini o‘stirish",
-        reagentOrTool: "MEGA X (Jukes–Cantor / JTT)",
+        title: "Progressiv MSA 2-faza (To‘liq ustun qulflanishi)",
+        actionLabel: "MSA ni to‘liq tekislash",
+        reagentOrTool: "Clustal Omega / T-Coffee Final",
         description:
-          "Tekislangan matritsa asosida kladalar va evolyutsion shox uzunliklari quriladi.",
+          "Barcha 5 ketma-ketlikning gomologik pozitsiyalari 100% vertikal ustunlarga keltiriladi.",
         mechanism:
-          "Neighbor-Joining minimal umumiy shox uzunligini izlaydi; Maximum Likelihood esa almashinuv modeli (JTT/WAG) bo‘yicha eng ehtimolli daraxtni hisoblaydi.",
-        formulaOrRule: "d = -3/4 · ln(1 - 4/3 · p)  (Jukes–Cantor)",
+          "Endi har bir vertikal ustun umumiy evolyutsion ajdodning bitta pozitsiyasiga to‘g‘ri keladi.",
+        formulaOrRule: "Belgilar: (*) 100% mos | (:) kuchli o‘xshash | (.) zaif",
         visualCue:
-          "O‘ng tomonda ildizdan 5 ta takson barglarigacha 3D filogenetik shoxlar o‘sib chiqadi.",
-        resultMessage:
-          "Filogenetik daraxt qurildi: sutemizuvchilar (Inson, Shimpanze, Sichqon) yagona kladani tashkil etdi.",
-        visualStage: 0.86,
+          "Chapdagi barcha 60 ta 3D blok bir tekis vertikal panjaraga qulflanib tartibga tushadi!",
+        resultMessage: "Ko‘p martalik tekislash (MSA) to‘liq yakunlandi.",
+        visualStage: 0.5,
       },
       {
         id: "l5-s6",
         index: 6,
-        title: "Bootstrap qayta tanlash va ishonchlilik",
-        actionLabel: "Bootstrap sinovini yakunlash",
-        reagentOrTool: "Bootstrap Resampling (500–1000×)",
+        title: "100% konservativ (*) motivlarni ajratish",
+        actionLabel: "Konservativ ustunlarni chiqarish",
+        reagentOrTool: "Shannon Entropy Conservation",
         description:
-          "MSA ustunlaridan tasodifiy qayta tanlash orqali har bir shoxning barqarorligi baholanadi.",
+          "Evolyutsiya davomida o‘zgarmay qolgan muhim faol markaz ustunlari alohida ajratiladi.",
         mechanism:
-          "Har bir ichki tugun 500–1000 ta takroriy daraxtning necha foizida saqlanib qolishi hisoblanadi: ≥70% ishonchli, ≥90% juda kuchli qo‘llab-quvvatlashdir.",
-        formulaOrRule: "Bootstrap ≥ 70% (Ishonchli) | ≥ 90% (Yuqori barqaror)",
-        visualCue:
-          "Ichki klada tugunlari yorqin firuzarang halqa bilan tasdiqlanib to‘liq daraxt barqarorlashadi.",
+          "Tabiiy tanlanish funksional markazdagi zararli mutatsiyalarni yo‘qotadi; shuning uchun Shannon entropiyasi 0 ga yaqin ustunlar eng muhim qoldiqlardir.",
+        formulaOrRule: "H(i) = -Σ p_a · log₂(p_a) → 0  (100% Konservativ *)",
+        visualCue: "6 ta yorqin zumrad konservativ ustun oldinga chiqib alohida nurlana boshlaydi!",
         resultMessage:
-          "Bootstrap sinovi tugadi: asosiy evolyutsion shoxlanish statistik jihatdan ishonchli!",
+          "Konservativ funksional motivlar aniqlandi — filogenetik daraxt qurishga o‘tiladi.",
+        visualStage: 0.6,
+      },
+      {
+        id: "l5-s7",
+        index: 7,
+        title: "Asosiy evolyutsion kladalarni o‘stirish",
+        actionLabel: "Asosiy shoxlarni qurish",
+        reagentOrTool: "MEGA X (Jukes–Cantor / JTT)",
+        description:
+          "Root ildizidan sutemizuvchilar (yuqori) va qush/baliq (pastki) asosiy shoxlari ajraladi.",
+        mechanism:
+          "Almashinuv modeli (Jukes–Cantor yoki JTT) ko‘p martalik yashirin mutatsiyalarni tuzatib haqiqiy evolyutsion masofa d ni hisoblaydi.",
+        formulaOrRule: "d = -3/4 · ln(1 - 4/3 · p)  (Jukes–Cantor)",
+        visualCue:
+          "O‘ng tomonda oltin Root dan ikkita katta moviy asosiy klada shoxi va tugunlari o‘sib chiqadi!",
+        resultMessage: "Birlamchi evolyutsion ajralish (Sutemizuvchilar ↔ Qush/Baliq) qurildi.",
+        visualStage: 0.7,
+      },
+      {
+        id: "l5-s8",
+        index: 8,
+        title: "Ichki primatlar kladasini (Inson–Shimpanze) ajratish",
+        actionLabel: "Kichik kladani shoxlantirish",
+        reagentOrTool: "NJ / Maximum Likelihood",
+        description:
+          "Sutemizuvchilar shoxi ichida primatlar (Inson + Shimpanze) kichik kladasi shakllanadi.",
+        mechanism:
+          "Neighbor-Joining minimal umumiy uzunlikni tanlaydi; Maximum Likelihood esa ehtimollik funksiyasini maksimallashtiradi.",
+        formulaOrRule: "Klada: ((H. sapiens, P. troglodytes), M. musculus)",
+        visualCue:
+          "Yuqori kladadan uchinchi ichki firuzarang tugun va primatlar shoxi o‘sib chiqadi.",
+        resultMessage: "Ichki kladalar topologiyasi shakllandi: primatlar alohida shoxga ajraldi.",
+        visualStage: 0.8,
+      },
+      {
+        id: "l5-s9",
+        index: 9,
+        title: "Barcha 5 takson barglari va shox uzunliklari",
+        actionLabel: "5 ta taksonni daraxtga ulash",
+        reagentOrTool: "Phylogram Branch Lengths",
+        description:
+          "Barcha 5 organizm o‘z evolyutsion masofasiga mos shox uzunligi bilan daraxtga ulanadi.",
+        mechanism:
+          "Filogrammada shox uzunligi evolyutsion o‘zgarishga proporsional; UPGMA rejimida esa molekulyar soat farazi sababli barcha barglar bir chiziqda turadi.",
+        formulaOrRule: "NJ / ML (Filogramma) vs UPGMA (Ultrametrik daraxt)",
+        visualCue:
+          "5 ta rangli takson shari va nom yorliqlari (H. sapiens … D. rerio) daraxt uchlarida ochiladi!",
+        resultMessage:
+          "To‘liq 5-taksonli 3D filogenetik daraxt qurildi — UPGMA/NJ/ML rejimlarini solishtiring.",
+        visualStage: 0.9,
+      },
+      {
+        id: "l5-s10",
+        index: 10,
+        title: "Bootstrap (500–1000×) ishonchlilik halqalari",
+        actionLabel: "Bootstrap validatsiyasini yakunlash",
+        reagentOrTool: "MEGA X Bootstrap Test",
+        description:
+          "Qayta tanlash (resampling) orqali barcha ichki tugunlarning statistik ishonchliligi tasdiqlanadi.",
+        mechanism:
+          "Bootstrap ≥70% shox topologiyasi ishonchli ekanini, ≥90% esa juda yuqori statistik barqarorlikni bildiradi.",
+        formulaOrRule: "Bootstrap ≥ 70% (Ishonchli) | ≥ 90% (Yuqori barqaror ✓)",
+        visualCue:
+          "Barcha ichki klada tugunlari atrofida yorqin yashil Bootstrap halqalari aylanib yonadi!",
+        resultMessage:
+          "L05 MSA va Filogenetika yakunlandi: evolyutsion daraxt statistik jihatdan tasdiqlandi!",
         visualStage: 1.0,
       },
     ],
@@ -1200,7 +1539,7 @@ export const BIOINFORMATIKA_LAB_SIMULATIONS: BioLabSimulationConfig[] = [
       const gapPenalty = params.gapPenalty ?? 10;
       const evoDiv = params.evoDivergence ?? 35;
       const bootReps = (params.bootstrapReps ?? 5) * 100;
-      const conserved = clamp(Math.round((88 - evoDiv * 0.62) * (0.35 + stage * 0.65)), 18, 96);
+      const conserved = clamp(Math.round((88 - evoDiv * 0.62) * (0.3 + stage * 0.7)), 18, 96);
       const bootstrap = clamp(
         Math.round(
           58 +
@@ -1211,7 +1550,7 @@ export const BIOINFORMATIKA_LAB_SIMULATIONS: BioLabSimulationConfig[] = [
         52,
         99,
       );
-      const meanDist = ((evoDiv / 100) * (0.45 + stage * 0.55)).toFixed(2);
+      const meanDist = ((evoDiv / 100) * (0.4 + stage * 0.6)).toFixed(2);
       const gaps = Math.max(1, Math.round((18 - gapPenalty) * 0.9 * stage));
       return [
         {
@@ -1222,8 +1561,8 @@ export const BIOINFORMATIKA_LAB_SIMULATIONS: BioLabSimulationConfig[] = [
         },
         {
           label: "Bootstrap qo‘llovi",
-          value: stage >= 0.85 ? `${bootstrap}` : "—",
-          unit: stage >= 0.85 ? `% (${bootReps})` : "",
+          value: stage >= 0.92 ? `${bootstrap}` : "—",
+          unit: stage >= 0.92 ? `% (${bootReps})` : "",
           status: bootstrap >= 80 ? "optimal" : "warning",
         },
         {
@@ -1243,7 +1582,7 @@ export const BIOINFORMATIKA_LAB_SIMULATIONS: BioLabSimulationConfig[] = [
   },
 
   /* ==========================================================================
-   * LAB 6 — Biologik makromolekulalarni 3D vizuallashtirish (4HHB Gemoglobin)
+   * LAB 6 — Biologik makromolekulalarni 3D vizuallashtirish (4HHB Gemoglobin, 10 bosqich)
    * ========================================================================== */
   {
     labId: "bioinf-lab-6",
@@ -1251,9 +1590,9 @@ export const BIOINFORMATIKA_LAB_SIMULATIONS: BioLabSimulationConfig[] = [
     code: "L06",
     shortTitle: "Makromolekula 3D (4HHB)",
     sceneType: "macromolecule-3d",
-    reactionTitle: "Gemoglobin tetrameri (4HHB): 3D vizuallashtirish va O₂ kooperativ bog‘lanishi",
+    reactionTitle: "Gemoglobin tetrameri (4HHB): 3D yig‘ilish va O₂ kooperativ bog‘lanishi",
     reactionSummary:
-      "4 ta globin subbirligi (α₁, α₂, β₁, β₂), 4 ta temir-gem (Fe²⁺) markazi va kislorod (O₂) ning allosterik T→R bog‘lanish reaksiyasini Cartoon, Ball-and-Stick hamda Molecular Surface modellarida 6 bosqichda o‘rganing.",
+      "α₁/α₂ va β₁/β₂ subbirliklarining yig‘ilishi, 4 ta porfirin-gem va Fe²⁺ faollashuvi, 1-, 2-, 3-, 4-kislorod (O₂) kooperativ bog‘lanishi, T→R 15° burilish va Bor effektigacha 10 bosqichda tajriba o‘tkazing.",
     equipmentLabel: "PDB 4HHB • 3D Molekulyar Vizualizator",
     inspectHint:
       "α₁/α₂ yoki β₁/β₂ zanjirlarini, oltin-qizil gem (Fe²⁺) diskini yoki O₂ molekulasini bosing.",
@@ -1299,7 +1638,7 @@ export const BIOINFORMATIKA_LAB_SIMULATIONS: BioLabSimulationConfig[] = [
       },
     ],
     conclusion:
-      "Gemoglobin 4HHB tetramerining to‘rtlamchi strukturasi, Cartoon/Ball-Stick/Surface tasvirlari, kooperativ O₂ bog‘lanishi (Hill n ≈ 2.8) hamda Bor effekti (pH ta’siri) to‘liq o‘rganildi.",
+      "4HHB gemoglobin tetramerining barcha 10 bosqichi yakunlandi: to‘rtlamchi α₂β₂ arxitektura, 4 ta O₂ kooperativ bog‘lanishi (T→R o‘tish) va Bor pH effekti to‘liq o‘zlashtirildi.",
     params: [
       {
         key: "pO2",
@@ -1336,98 +1675,161 @@ export const BIOINFORMATIKA_LAB_SIMULATIONS: BioLabSimulationConfig[] = [
       {
         id: "l6-s1",
         index: 1,
-        title: "4HHB atom koordinatalarini yuklash",
-        actionLabel: "Deoksigemoglobinni yig‘ish",
-        reagentOrTool: "RCSB PDB 4HHB (1.74 Å)",
-        description: "Inson deoksigemoglobinining to‘rtlamchi α₂β₂ tetrameri T-holatda tiklanadi.",
+        title: "α₁ va α₂ globin subbirliklarini yuklash",
+        actionLabel: "α-zanjirlarni (A, C) yig‘ish",
+        reagentOrTool: "PDB 4HHB Chains A & C",
+        description:
+          "141 aminokislotadan iborat ikkita moviy α-globin subbirligi 3D fazoda tiklanadi.",
         mechanism:
-          "Har bir subbirlik 8 ta α-spiraldan (A–H) iborat myoglobin-tipidagi globin buklanishiga ega bo‘lib, gidrofob aloqalar bilan tetramerga birikadi.",
-        formulaOrRule: "Hb = α₂β₂ (574 aa, Mw ≈ 64.5 kDa, T-state)",
-        visualCue:
-          "2 ta moviy α-zanjir va 2 ta zumrad β-zanjir simmetrik tetramer shaklida ko‘rinadi.",
-        resultMessage: "PDB 4HHB yuklandi: 4 ta globin subbirligi dastlabki T (tense) holatda.",
-        visualStage: 0.16,
+          "Har bir α-subbirlik 7 ta α-spiraldan iborat myoglobin-tipidagi globin buklanishiga ega.",
+        formulaOrRule: "α-zanjir: 141 aa × 2 (A va C subbirliklar)",
+        visualCue: "Ikki moviy α₁ va α₂ spiral subbirligi diagonal simmetriyada paydo bo‘ladi.",
+        resultMessage: "α₁ va α₂ subbirliklari yuklandi — endi β-subbirliklar birikadi.",
+        visualStage: 0.1,
       },
       {
         id: "l6-s2",
         index: 2,
-        title: "Prostetik Gem (Protoporfirin IX) markazlari",
-        actionLabel: "4 ta Gem va Fe²⁺ ni ajratish",
-        reagentOrTool: "Heme-b + His F8 (Proksimal)",
+        title: "β₁ va β₂ qo‘shilishi — α₂β₂ T-tetramer",
+        actionLabel: "To‘liq α₂β₂ tetramerni yig‘ish",
+        reagentOrTool: "Quaternary Assembly (T-State)",
         description:
-          "Har bir subbirlik cho‘ntagidagi porfirin halqasi va markaziy Fe²⁺ ioni faollashadi.",
+          "Ikkita zumrad β-globin subbirligi qo‘shilib to‘rtlamchi deoksigemoglobin hosil qiladi.",
         mechanism:
-          "Ikki valentli temir (Fe²⁺) 4 ta porfirin azoti va 5-koordinatsion bog‘da proksimal Gistidin (His F8) bilan bog‘langan; 6-o‘rin O₂ uchun bo‘sh turadi.",
-        formulaOrRule: "Fe²⁺ (Porfirin N₄) — His F8  [6-o‘rin: bo‘sh]",
+          "α₁β₁ va α₂β₂ dimerlararo tuz ko‘priklari va gidrofob aloqalar tetramerni tarang T (tense) holatda ushlab turadi.",
+        formulaOrRule: "Hb = α₂β₂ (574 aa, Mw ≈ 64.5 kDa, T-holat)",
         visualCue:
-          "Har bir subbirlik ichida oltin porfirin diski va qizil Fe²⁺ shari yorqin yonadi.",
-        resultMessage: "4 ta gem markazi aniqlandi: har bir Fe²⁺ bitta O₂ bog‘lashga tayyor.",
-        visualStage: 0.34,
+          "Ikki zumrad β₁ va β₂ subbirligi qo‘shilib to‘liq 4-subbirlikli gemoglobin tetrameri yig‘iladi!",
+        resultMessage: "4HHB tetrameri to‘liq yig‘ildi (deoksi T-holat).",
+        visualStage: 0.2,
       },
       {
         id: "l6-s3",
         index: 3,
-        title: "Birinchi O₂ bog‘lanishi va initsiatsiya",
-        actionLabel: "1-kislorodni Fe²⁺ ga yaqinlashtirish",
-        reagentOrTool: "pO₂ Gradient + Distal His E7",
+        title: "4 ta prostetik Protoporfirin IX (Gem) guruhi",
+        actionLabel: "4 ta Gem diskini ajratish",
+        reagentOrTool: "Protoporphyrin IX (Heme-b)",
         description:
-          "Kislorod molekulalari gem cho‘ntagiga yaqinlashadi va birinchi Fe²⁺ ga birikadi.",
+          "Har bir subbirlikning gidrofob cho‘ntagidagi tekis porfirin halqasi yorishadi.",
         mechanism:
-          "O₂ birikkach, Fe²⁺ atomining radiusi kichrayib porfirin tekisligiga tortiladi va His F8 orqali F-spiralni siljitadi.",
-        formulaOrRule: "Hb + O₂ ⇌ Hb(O₂)₁  (K₁ — boshlang‘ich bosqich)",
-        visualCue: "Qizil ikki atomli O₂ molekulalari paydo bo‘lib birinchi gem markaziga qo‘nadi.",
-        resultMessage: "Birinchi O₂ bog‘landi! Subbirliklararo tuz ko‘priklari bo‘shasha boshladi.",
-        visualStage: 0.52,
+          "Gidrofob cho‘ntak suv molekulalarini kirgizmaydi, bu esa Fe²⁺ ning Fe³⁺ (metgemoglobin) ga oksidlanib qolishidan himoya qiladi.",
+        formulaOrRule: "4 × Protoporfirin IX — Gidrofob cho‘ntak ichida",
+        visualCue:
+          "Har bir globin subbirligi markazida oltin sakkiz burchakli Gem disklari porlab ochiladi.",
+        resultMessage: "4 ta prostetik gem halqasi ajratib ko‘rsatildi.",
+        visualStage: 0.3,
       },
       {
         id: "l6-s4",
         index: 4,
-        title: "Kooperativ T → R allosterik o‘tish",
-        actionLabel: "Tetramerni R-holatga o‘tkazish",
-        reagentOrTool: "Allosterik Kooperativlik (n ≈ 2.8)",
+        title: "Markaziy Fe²⁺ temir ionlari va His F8 bog‘i",
+        actionLabel: "4 ta Fe²⁺ markazini faollashtirish",
+        reagentOrTool: "Fe²⁺ + Proximal His F8",
         description:
-          "α₁β₁ va α₂β₂ juftliklari ~15° burilib, qolgan gem markazlarining O₂ ga yaqinligi 300× oshadi.",
+          "Porfirin markazidagi ikki valentli temir (Fe²⁺) ionlari O₂ qabul qilishga shaylanadi.",
         mechanism:
-          "Ijobiy kooperativlik tufayli gemoglobin kislorod to‘yinish egri chizig‘i giperbolik emas, S-simon (sigmoidal) shaklga ega bo‘ladi.",
-        formulaOrRule: "Y(O₂) = (pO₂)^n / ((pO₂)^n + (P₅₀)^n),  n ≈ 2.8",
+          "Deoksi holatda Fe²⁺ yuqori spinli bo‘lib porfirin tekisligidan 0.4 Å chetga chiqib turadi; 6-koordinatsion o‘rin O₂ uchun bo‘sh.",
+        formulaOrRule: "Fe²⁺ (N₄ porfirin + His F8) [6-o‘rin: O₂ uchun bo‘sh]",
         visualCue:
-          "Tetramer ixchamlashib 15° burchakka buriladi va qolgan O₂ lar birin-ketin bog‘lanadi.",
+          "Har bir oltin gem markazidagi qizil Fe²⁺ shari yorqin qizil nur bilan faollashadi!",
         resultMessage:
-          "T → R o‘tish sodir bo‘ldi! Oksigemoglobin faol kislorod tashish holatiga kirdi.",
-        visualStage: 0.7,
+          "4 ta Fe²⁺ koordinatsion markazi faol — kislorod bog‘lanishi boshlanishi mumkin.",
+        visualStage: 0.4,
       },
       {
         id: "l6-s5",
         index: 5,
-        title: "Bor effekti (pH va to‘qimada O₂ ajralishi)",
-        actionLabel: "pH ta’sirini tekshirish",
-        reagentOrTool: "Bohr Effect (H⁺ / CO₂)",
+        title: "1-kislorod (O₂) ning α₁ gemiga bog‘lanishi",
+        actionLabel: "1-O₂ ni bog‘lash",
+        reagentOrTool: "Hb + O₂ ⇌ Hb(O₂)₁",
         description:
-          "Muhit pH slayderini 7.4 dan 7.0 ga tushirsangiz, P₅₀ ortib O₂ to‘qimalarga ajraladi.",
+          "Birinchi O₂ molekulasi α₁ subbirligi ichidagi Fe²⁺ ioniga koordinatsion bog‘lanadi.",
         mechanism:
-          "Faol mushaklarda sut kislotasi va CO₂ ko‘payib pH pasayadi; protonlangan gistidinlar T-holatni barqarorlashtirib O₂ ni to‘qimaga uzatadi.",
-        formulaOrRule: "Hb(O₂)₄ + H⁺ ⇌ HHb⁺ + 4 O₂ (pH↓ → P₅₀↑)",
+          "O₂ birikkach Fe²⁺ past spinli holatga o‘tib porfirin tekisligiga tortiladi va proksimal His F8 orqali F-spiralni siljitadi.",
+        formulaOrRule: "1-bosqich: Hb + O₂ → Hb(O₂)₁ (K₁ — eng sekin bosqich)",
         visualCue:
-          "pH yoki pO₂ slayderini siljitsangiz O₂ molekulalari jonli ravishda Fe²⁺ dan ajraladi/ulanadi.",
-        resultMessage:
-          "Bor effekti faol: o‘pka (pH 7.4, 100 mmHg) va to‘qima (pH 7.0, 30 mmHg) farqini sinab ko‘ring.",
-        visualStage: 0.86,
+          "Qizil ikki atomli O₂ molekulalari paydo bo‘lib, 1-O₂ α₁ gem markaziga aniq qo‘nadi!",
+        resultMessage: "1-kislorod bog‘landi: α₁ subbirligida konformatsion siljish boshlandi.",
+        visualStage: 0.5,
       },
       {
         id: "l6-s6",
         index: 6,
-        title: "Cartoon / Ball-Stick / Surface qiyosiy tahlil",
-        actionLabel: "3D modellarni taqqoslash",
-        reagentOrTool: "3D Molecular Representation",
+        title: "2-kislorod (O₂) va tuz ko‘priklarining uzilishi",
+        actionLabel: "2-O₂ ni bog‘lash",
+        reagentOrTool: "Hb(O₂)₁ + O₂ ⇌ Hb(O₂)₂",
         description:
-          "O‘ngdagi 3D rejim tugmalari bilan Cartoon, Ball & Stick va Surface ko‘rinishlarini solishtiring.",
+          "Ikkinchi O₂ bog‘lanib, tetramerni T-holatda ushlab turgan ionli tuz ko‘priklarini uzadi.",
         mechanism:
-          "Cartoon ikkilamchi spiral arxitekturasini, Ball & Stick kovalent bog‘larni, Surface esa suv va ligandlar kiruvchi cho‘ntak shaklini ko‘rsatadi.",
-        formulaOrRule: "4HHB (X-ray) ↔ AlphaFold DB / SWISS-MODEL",
+          "Tuz ko‘priklari uzilgan sari qolgan bo‘sh gem markazlarining kislorodga yaqinligi keskin oshib boradi.",
+        formulaOrRule: "2-bosqich: Hb(O₂)₁ + O₂ → Hb(O₂)₂ (Yaqinlik ↑)",
         visualCue:
-          "To‘liq to‘yingan oksigemoglobin barcha 4 O₂ bilan barqaror aylanadi; 'Ajratish' tugmasini sinang.",
+          "2-O₂ molekulasi ham gemga qo‘nadi va tetramer subbirliklari yengil qimirlay boshlaydi.",
+        resultMessage: "2 ta O₂ bog‘landi: T-holatdagi taranglik bo‘shashdi.",
+        visualStage: 0.6,
+      },
+      {
+        id: "l6-s7",
+        index: 7,
+        title: "Allosterik T → R konformatsion burilish (15°)",
+        actionLabel: "T → R burilishini bajarish",
+        reagentOrTool: "Allosteric Cooperative Shift",
+        description:
+          "α₁β₁ va α₂β₂ juftliklari o‘zaro ~15° burilib, tetramer ixcham R (relaxed) holatga o‘tadi.",
+        mechanism:
+          "R-holatda qolgan bo‘sh gem markazlarining O₂ ga affinligi deoksi T-holatdagidan ~300 marta yuqori bo‘ladi!",
+        formulaOrRule: "T-holat (Tarang) ──15° burilish──▶ R-holat (Bo‘shashgan)",
+        visualCue: "Barcha 4 subbirlik markazga qarab ixchamlashadi va ~15° burchakka buriladi!",
+        resultMessage: "T → R allosterik o‘tish sodir bo‘ldi! Ijobiy kooperativlik ishga tushdi.",
+        visualStage: 0.7,
+      },
+      {
+        id: "l6-s8",
+        index: 8,
+        title: "3- va 4-O₂ ning tezkor kooperativ bog‘lanishi",
+        actionLabel: "To‘liq Hb(O₂)₄ hosil qilish",
+        reagentOrTool: "Hill Kooperativligi (n ≈ 2.8)",
+        description:
+          "R-holatda qolgan 3- va 4-O₂ molekulalari juda tez bog‘lanib oksigemoglobin hosil bo‘ladi.",
+        mechanism:
+          "Aynan shu kooperativ mexanizm tufayli gemoglobin to‘yinish egri chizig‘i S-simon (sigmoidal) bo‘lib, o‘pkada 98% to‘yinadi.",
+        formulaOrRule: "Y(O₂) = (pO₂)^n / ((pO₂)^n + (P₅₀)^n),  n ≈ 2.8",
+        visualCue:
+          "Barcha 4 ta O₂ molekulasi 4 ta Fe²⁺ markaziga to‘liq birikib yorqin qizil nur beradi!",
+        resultMessage: "To‘liq oksigemoglobin Hb(O₂)₄ shakllandi!",
+        visualStage: 0.8,
+      },
+      {
+        id: "l6-s9",
+        index: 9,
+        title: "Bor effekti: pH va pO₂ orqali O₂ ajralishini sinash",
+        actionLabel: "Bor effektini faollashtirish",
+        reagentOrTool: "Bohr Effect (H⁺ / CO₂)",
+        description:
+          "pH ni 7.0 ga yoki pO₂ ni 30 mmHg ga tushirsangiz, O₂ to‘qimalarga jonli ajralib chiqadi!",
+        mechanism:
+          "Ishlayotgan mushaklarda H⁺ va CO₂ ortib pH pasayadi; bu T-holatni barqarorlashtirib to‘qimalarga ko‘proq kislorod yetkazadi.",
+        formulaOrRule: "Hb(O₂)₄ + H⁺ ⇌ HHb⁺ + 4 O₂  (pH↓ → P₅₀↑)",
+        visualCue:
+          "O‘ngdagi pO₂ va pH slayderlarini o‘zgartiring — O₂ lar Fe²⁺ dan jonli ajralishi va qaytishini ko‘ring!",
         resultMessage:
-          "4HHB 3D vizuallashtirish laboratoriyasi yakunlandi! Barcha 3 tasvirlash rejimini sinab ko‘ring.",
+          "Bor effekti sinovi faol: o‘pka va to‘qima sharoitlarini jonli solishtiring.",
+        visualStage: 0.9,
+      },
+      {
+        id: "l6-s10",
+        index: 10,
+        title: "Cartoon / Ball-Stick / Surface qiyosiy 3D tahlil",
+        actionLabel: "3D tasvirlash modellarini yakunlash",
+        reagentOrTool: "3D Molecular Representations",
+        description:
+          "Cartoon, Ball & Stick, Molecular Surface va Subbirliklarni yoyish (Explode) rejimlarini solishtiring.",
+        mechanism:
+          "Har bir tasvirlash modeli turlicha ma’lumot beradi: Cartoon — 2° spirallar, Ball-Stick — atom bog‘lari, Surface — tashqi qobiq.",
+        formulaOrRule: "PDB 4HHB • 4 subbirlik • 4 Gem • 4 O₂ ✓",
+        visualCue:
+          "To‘liq faol oksigemoglobin zarracha halqasi bilan barqaror aylanadi; 3 ta ko‘rinish rejimini sinang.",
+        resultMessage: "L06 4HHB makromolekula 3D laboratoriyasi to‘liq yakunlandi!",
         visualStage: 1.0,
       },
     ],
@@ -1437,9 +1839,19 @@ export const BIOINFORMATIKA_LAB_SIMULATIONS: BioLabSimulationConfig[] = [
       const p50 = 26.8 + (7.4 - ph) * 28;
       const nHill = 2.8;
       const satRaw = (Math.pow(pO2, nHill) / (Math.pow(pO2, nHill) + Math.pow(p50, nHill))) * 100;
-      const saturation = clamp(Math.round(satRaw * (0.18 + stage * 0.82)), 4, 99);
-      const boundO2 = Math.min(4, Math.round((saturation / 100) * 4));
-      const stateLabel = saturation >= 65 ? "R-holat (Oksi)" : "T-holat (Deoksi)";
+      const saturation =
+        stage < 0.45 ? 0 : clamp(Math.round(satRaw * clamp((stage - 0.35) / 0.55, 0.22, 1)), 4, 99);
+      const boundO2 =
+        stage < 0.45
+          ? 0
+          : stage < 0.55
+            ? 1
+            : stage < 0.65
+              ? 2
+              : stage < 0.78
+                ? 3
+                : Math.min(4, Math.round((saturation / 100) * 4));
+      const stateLabel = stage >= 0.68 && saturation >= 55 ? "R-holat (Oksi)" : "T-holat (Deoksi)";
       return [
         {
           label: "O₂ to‘yinishi (sO₂)",
@@ -1457,7 +1869,7 @@ export const BIOINFORMATIKA_LAB_SIMULATIONS: BioLabSimulationConfig[] = [
           label: "Konformatsiya",
           value: stateLabel,
           unit: "",
-          status: saturation >= 65 ? "optimal" : "active",
+          status: stateLabel.startsWith("R") ? "optimal" : "active",
         },
         {
           label: "Yarim to‘yinish (P₅₀)",
@@ -1470,7 +1882,7 @@ export const BIOINFORMATIKA_LAB_SIMULATIONS: BioLabSimulationConfig[] = [
   },
 
   /* ==========================================================================
-   * LAB 7 — PDB, UniProtKB va Modeller Gomologik Modellashtirish
+   * LAB 7 — PDB, UniProtKB va Modeller Gomologik Modellashtirish (10 bosqich)
    * ========================================================================== */
   {
     labId: "bioinf-lab-7",
@@ -1480,7 +1892,7 @@ export const BIOINFORMATIKA_LAB_SIMULATIONS: BioLabSimulationConfig[] = [
     sceneType: "pdb-homology",
     reactionTitle: "UniProt, PDB (mmCIF) va Modeller gomologik modellashtirish reaksiyasi",
     reactionSummary:
-      "UniProtKB dan nishon ketma-ketlikni olishdan boshlab, PDB shablonini tanlash, fazoviy cheklovlarni (spatial restraints) ulash, halqa (loop) optimizatsiyasi, S–S disulfid ko‘prigi va DOPE/GA341 bahosigacha 6 bosqichda bajaring.",
+      "UniProt nishonini olish, PDB shablon tanlash, 2D tekislash, fazoviy cheklov prujinalarini ulash, 2 fazali karkas tortilishi, loop optimizatsiyasi, rotamerlar, S–S ko‘prik va DOPE/GA341 bahosigacha 10 bosqichda bajaring.",
     equipmentLabel: "UniProtKB • PDB • Modeller 3D Reaktor",
     inspectHint:
       "Moviy PDB shablonini, oltin nishon zanjirini, yashil cheklov prujinalarini yoki S–S ko‘prikni bosing.",
@@ -1522,11 +1934,11 @@ export const BIOINFORMATIKA_LAB_SIMULATIONS: BioLabSimulationConfig[] = [
       {
         color: "#FEF08A",
         label: "S–S Disulfid ko‘prik",
-        meaning: "Ikki sistein (Cys) orasidagi kovalent bog‘",
+        meaning: "Ikki sistein (Cys6–Cys18) kovalent bog‘i",
       },
     ],
     conclusion:
-      "Modeller tamoyili bo‘yicha gomologik modellashtirishning barcha 6 bosqichi bajarildi: shablon–nishon o‘xshashligi >30% bo‘lganda fazoviy cheklovlar yuqori sifatli (GA341 > 0.7, past DOPE) 3D model yaratadi.",
+      "Modeller gomologik modellashtirishning barcha 10 bosqichi yakunlandi: fazoviy cheklovlar, loop va rotamer optimizatsiyasi, S–S bog‘i va DOPE/GA341 validatsiyasi orqali yuqori aniqlikli 3D model yaratildi.",
     params: [
       {
         key: "seqIdentity",
@@ -1564,102 +1976,161 @@ export const BIOINFORMATIKA_LAB_SIMULATIONS: BioLabSimulationConfig[] = [
       {
         id: "l7-s1",
         index: 1,
-        title: "UniProtKB dan nishon (Target) olish",
-        actionLabel: "Nishon ketma-ketlikni yuklash",
-        reagentOrTool: "UniProtKB / FASTA",
+        title: "UniProtKB dan nishon (Target) ketma-ketlikni olish",
+        actionLabel: "Nishon FASTA ni yuklash",
+        reagentOrTool: "UniProtKB → PIR (.ali)",
         description:
-          "3D strukturasi hali noma’lum bo‘lgan nishon oqsilning aminokislota ketma-ketligi yuklanadi.",
+          "3D strukturasi noma’lum bo‘lgan nishon oqsilning aminokislota zanjiri yuklanadi.",
         mechanism:
-          "UniProtKB yozuvidan signal peptidi, faol qoldiqlar va disulfid bog‘lanish pozitsiyalari (Cys6–Cys18) oldindan o‘qib olinadi.",
-        formulaOrRule: "Target FASTA → PIR format (.ali) Modeller uchun",
+          "UniProtKB yozuvidan signal peptidi, faol domenlar va konservativ sistein (Cys6, Cys18) koordinatalari aniqlanadi.",
+        formulaOrRule: ">P1;Target_seq  |  Uzunlik: 28 domen qoldig‘i",
         visualCue:
-          "Oltin rangli nishon zanjiri moviy shablondan alohida, hali moslashmagan holatda turadi.",
-        resultMessage:
-          "Nishon ketma-ketlik tayyor: PDB bazasidan optimal shablon qidirishga o‘tilmoqda.",
-        visualStage: 0.16,
+          "O‘ng tomonda oltin rangli nishon (Target) zanjiri erkin tebranib ko‘rinadi (shablon hali xira).",
+        resultMessage: "Nishon ketma-ketligi PIR formatiga tayyorlandi.",
+        visualStage: 0.1,
       },
       {
         id: "l7-s2",
         index: 2,
-        title: "wwPDB dan shablon (Template) va mmCIF tahlili",
-        actionLabel: "Yuqori aniqlikli PDB shablon tanlash",
-        reagentOrTool: "wwPDB • mmCIF/PDBx (<2.0 Å)",
+        title: "wwPDB / mmCIF dan etalon shablon (Template) tanlash",
+        actionLabel: "1.8 Å PDB shablonni ochish",
+        reagentOrTool: "wwPDB • mmCIF / PDBx",
         description:
-          "BLAST/HHpred yordamida eng yuqori o‘xshashlik va past rezolyutsiyali PDB kristall tanlanadi.",
+          "Yuqori aniqlikli (<2.0 Å) va >30% o‘xshashlikka ega PDB kristall shabloni yuklanadi.",
         mechanism:
-          "PDB va zamonaviy mmCIF fayllarida har bir atomning X, Y, Z koordinatasi, B-faktor (harakatchanlik) va aniqlik (Å) saqlanadi.",
-        formulaOrRule: "Shablon mezoni: Identity > 30%, Resolution < 2.2 Å",
-        visualCue:
-          "Moviy shaffof PDB shablon karkasi yorqinlashib etalon koordinata o‘qlarini ko‘rsatadi.",
-        resultMessage:
-          "1.8 Å aniqlikli PDB shablon tanlandi va nishon bilan tekislash (align2d) tayyor.",
-        visualStage: 0.34,
+          "mmCIF/PDBx faylida har bir atomning 3D X, Y, Z koordinatalari, B-faktor va tajriba rezolyutsiyasi (Å) saqlanadi.",
+        formulaOrRule: "Shablon mezoni: Identity > 30%, Resolution ≤ 2.0 Å",
+        visualCue: "Chapda moviy shaffof PDB shablon (Template) karkasi yorqinlashib ko‘rinadi!",
+        resultMessage: "Yuqori aniqlikli PDB shablon tanlandi — endi 2D tekislash bajariladi.",
+        visualStage: 0.2,
       },
       {
         id: "l7-s3",
         index: 3,
-        title: "Fazoviy cheklovlarni (Spatial Restraints) ulash",
-        actionLabel: "Masofa va burchak prujinalarini yoqish",
-        reagentOrTool: "Modeller Probability Density Function",
+        title: "Shablon–Nishon struktura tekislash (`align2d`)",
+        actionLabel: "align2d ni ishga tushirish",
+        reagentOrTool: "Modeller align2d (Struktura-asosli)",
         description:
-          "Shablon atomlari orasidagi masofalar nishon zanjiriga elastik cheklov sifatida uzatiladi.",
+          "Nishon va shablon ketma-ketliklari ikkilamchi struktura elementlariga ko‘ra tekislanadi.",
         mechanism:
-          "Modeller har bir Cα–Cα masofa va φ/ψ dihedral burchak uchun Gauss ehtimollik taqsimotini (PDF) tuzib, barcha cheklovlarni bir vaqtda qanoatlantiradi.",
-        formulaOrRule: "F(R) = -ln P(R) = Σ -ln p_i(f_i) → min",
+          "`align2d` oddiy ketma-ketlik tekislashidan farqli o‘laroq bo‘shliqlarni α-spiral ichiga emas, faqat tashqi halqalarga (loop) joylaydi.",
+        formulaOrRule: "align2d(Template_3D, Target_1D) → Target-Template.ali",
         visualCue:
-          "Yashil elastik cheklov nurlari shablondan nishon zanjiriga ulanib uni o‘ziga torta boshlaydi.",
-        resultMessage:
-          "Fazoviy cheklovlar ishga tushdi: nishon zanjiri shablon karkasiga faol tortilmoqda.",
-        visualStage: 0.52,
+          "Nishon zanjiri shablonga biroz yaqinlashib, bir xil yo‘nalishga (parallel) keladi.",
+        resultMessage: "Strukturaga asoslangan align2d tekislash bajarildi.",
+        visualStage: 0.3,
       },
       {
         id: "l7-s4",
         index: 4,
-        title: "Halqalar (Loop) va yon zanjir optimizatsiyasi",
-        actionLabel: "Loop Refinement ni bajarish",
-        reagentOrTool: "Modeller LoopModel + Rotamer Library",
+        title: "Fazoviy cheklov prujinalarini (Restraints) ulash",
+        actionLabel: "Yashil cheklovlarni yoqish",
+        reagentOrTool: "Modeller Spatial Restraints",
         description:
-          "Shablonda mosligi past bo‘lgan tashqi halqalar (11–15 qoldiqlar) qayta bukiladi.",
+          "Shablon atomlari orasidagi masofalar nishon zanjiriga elastik prujinalar shaklida ulanadi.",
         mechanism:
-          "Karkas (backbone) ko‘chirilgach, bo‘shliq (indel) tushgan halqalar va aminokislota yon zanjirlari rotamer kutubxonasi yordamida sterik to‘qnashuvsiz joylanadi.",
-        formulaOrRule: "E_total = E_bond + E_angle + E_dihedral + E_vdW + E_elec",
-        visualCue: "Nishon zanjirining o‘rta halqasi tekislanib, tebranishlar keskin kamayadi.",
-        resultMessage:
-          "Halqalar va yon zanjirlar optimallashtirildi: atomlararo sterik to‘qnashuvlar bartaraf etildi.",
-        visualStage: 0.7,
+          "Modeller har bir Cα–Cα masofa va φ/ψ dihedral burchak uchun Gauss ehtimollik funksiyasini (PDF) tuzadi.",
+        formulaOrRule: "F(R) = -ln P(R) = Σ -ln p_i(f_i)",
+        visualCue: "Shablondan nishon zanjiriga yorqin yashil elastik cheklov prujinalari ulanadi!",
+        resultMessage: "Fazoviy cheklov prujinalari ulandi — endi karkas shablonga tortiladi.",
+        visualStage: 0.4,
       },
       {
         id: "l7-s5",
         index: 5,
-        title: "S–S disulfid ko‘prigi va energiya minimizatsiyasi",
-        actionLabel: "S–S ko‘prikni yopish",
-        reagentOrTool: "Disulfide Patch + Conjugate Gradient",
+        title: "1-bosqich karkas ko‘chirish (45% yaqinlashish)",
+        actionLabel: "Karkasni tortishni boshlash",
+        reagentOrTool: "Backbone Coordinate Transfer",
         description:
-          "Konservativ sisteinlar (Cys6–Cys18) orasida kovalent S–S bog‘ hosil bo‘lib struktura qulflanadi.",
+          "Yashil cheklov prujinalari qisqarib, oltin nishon karkasini moviy shablon tomon tortadi.",
         mechanism:
-          "Disulfid bog‘lanish (S–S masofa ≈ 2.05 Å) uchlamchi strukturaning entropiyasini kamaytirib issiqlik barqarorligini oshiradi.",
-        formulaOrRule: "Cys-SH + HS-Cys → Cys-S–S-Cys (d ≈ 2.05 Å)",
+          "Konservativ spiral va β-qavat koordinatalari shablondan deyarli o‘zgarishsiz ko‘chiriladi.",
+        formulaOrRule: "Konvergensiya: ~45% | RMSD tez pasaymoqda",
         visualCue:
-          "Ikki sariq sistein qoldig‘i orasida yorqin oltin S–S kovalent ko‘prik hosil bo‘ladi.",
+          "Oltin nishon zanjiri yashil prujinalar bo‘ylab moviy shablon tomon yarim yo‘lgacha tortiladi!",
         resultMessage:
-          "Disulfid ko‘prigi yopildi va konjugat gradient minimizatsiyasi energiyani tushirdi.",
-        visualStage: 0.86,
+          "Birinchi bosqich tortilish bajarildi: karkas shakli shablonga moslashmoqda.",
+        visualStage: 0.5,
       },
       {
         id: "l7-s6",
         index: 6,
+        title: "2-bosqich to‘liq karkas moslashuvi (85%)",
+        actionLabel: "Karkasni shablonga qulflash",
+        reagentOrTool: "Variable Target Function Method",
+        description:
+          "Nishonning asosiy karkasi moviy shablon ichiga zich joylashib tebranishlar keskin kamayadi.",
+        mechanism:
+          "O‘zgaruvchan nishon funksiyasi (VTFM) avval yaqin, keyin uzoq atom cheklovlarini bosqichma-bosqich qanoatlantiradi.",
+        formulaOrRule: "VTFM + Molecular Dynamics Simulated Annealing",
+        visualCue:
+          "Oltin zanjir moviy shablon ustiga deyarli to‘liq o‘rnashadi, yashil prujinalar qisqaradi!",
+        resultMessage: "Asosiy karkas muvaffaqiyatli qulflandi — endi halqalar (loop) tozalanadi.",
+        visualStage: 0.6,
+      },
+      {
+        id: "l7-s7",
+        index: 7,
+        title: "O‘zgaruvchan halqalarni (Loop) optimallashtirish",
+        actionLabel: "Loop Refinement ni bajarish",
+        reagentOrTool: "Modeller LoopModel",
+        description:
+          "Shablonda mosligi past bo‘lgan 11–15 qoldiqlar halqasi ab initio tekislanadi.",
+        mechanism:
+          "Indel tushgan halqalar shablondan ko‘chirila olmaydi; LoopModel ularni energiya minimumigacha qayta bukib moslashtiradi.",
+        formulaOrRule: "Loop Refinement: 11–15 qoldiqlar | DOPE_loop → min",
+        visualCue:
+          "Zanjirning o‘rta halqasidagi bo‘rtma tekislanib silliq shablon konturiga kiradi!",
+        resultMessage: "O‘zgaruvchan halqalar optimallashtirildi.",
+        visualStage: 0.7,
+      },
+      {
+        id: "l7-s8",
+        index: 8,
+        title: "Yon zanjir rotamerlari va energiya minimizatsiyasi",
+        actionLabel: "Sterik to‘qnashuvlarni bartaraf etish",
+        reagentOrTool: "Rotamer Library + Conjugate Gradient",
+        description:
+          "Yon zanjirlar optimal burchaklarga qo‘yilib atomlararo sterik to‘qnashuvlar yo‘qotiladi.",
+        mechanism:
+          "Konjugat gradient minimizatsiyasi kovalent bog‘ uzunliklari, burchaklar va Van-der-Vaals itarilishini muvozanatlaydi.",
+        formulaOrRule: "E_total = E_bond + E_angle + E_dihedral + E_vdW + E_elec",
+        visualCue:
+          "Zanjir tebranishi to‘xtab, barcha aminokislota sharlari tekis va silliq holatga keladi.",
+        resultMessage: "Energiya minimizatsiyasi tugadi: sterik to‘qnashuvlar 0 ga tushdi.",
+        visualStage: 0.8,
+      },
+      {
+        id: "l7-s9",
+        index: 9,
+        title: "Konservativ S–S disulfid ko‘prigini yopish",
+        actionLabel: "Cys6–Cys18 S–S bog‘ini ulash",
+        reagentOrTool: "Disulfide Patch (Cys6–Cys18)",
+        description:
+          "Ikki sariq sistein qoldig‘i orasida kovalent S–S ko‘prik hosil bo‘lib model mustahkamlanadi.",
+        mechanism:
+          "Disulfid bog‘lanish (S–S ≈ 2.05 Å) uchlamchi modelning konformatsion barqarorligini keskin oshiradi.",
+        formulaOrRule: "Cys6-SH + HS-Cys18 → Cys6-S–S-Cys18 (2.05 Å)",
+        visualCue:
+          "Ikki yorqin sariq sistein shari orasida qalin oltin S–S kovalent ko‘prik hosil bo‘ladi!",
+        resultMessage: "S–S disulfid ko‘prigi yopildi — yakuniy sifat validatsiyasiga tayyor.",
+        visualStage: 0.9,
+      },
+      {
+        id: "l7-s10",
+        index: 10,
         title: "DOPE, GA341 va Ramachandran validatsiyasi",
         actionLabel: "Model sifatini tasdiqlash",
-        reagentOrTool: "DOPE • GA341 • PROCHECK",
+        reagentOrTool: "DOPE • GA341 • MolProbity",
         description:
-          "Yakuniy 3D modelning statistik potensiali (DOPE), GA341 bahosi va RMSD og‘ishi tekshiriladi.",
+          "Yaratilgan 3D gomologik modelning statistik energiyasi va geometrik aniqligi tasdiqlanadi.",
         mechanism:
-          "Eng past (eng manfiy) DOPE qiymati, GA341 > 0.7 va Ramachandran xaritasida >90% qulay hudud yuqori sifatli gomologik model mezonidir.",
-        formulaOrRule: "Mezon: GA341 ≥ 0.70 | Rama Favored ≥ 92% | RMSD ≤ 1.5 Å",
+          "Eng past DOPE, GA341 > 0.70, RMSD < 1.5 Å va Ramachandran maqbul >92% yuqori sifatli model mezonidir.",
+        formulaOrRule: "GA341 ≥ 0.70 | Rama ≥ 92% | RMSD ≤ 1.5 Å ✓",
         visualCue:
-          "Nishon zanjiri shablon bilan minimal RMSD da ustma-ust tushib barqaror aylanadi.",
+          "Prujinalar yechilib, tayyor oltin gomologik model S–S ko‘prigi bilan yorqin barqaror aylanadi!",
         resultMessage:
-          "Gomologik model tasdiqlandi! Endi u molekulyar doking va strukturaviy tahlilga tayyor.",
+          "L07 Modeller gomologik modellashtirish yakunlandi: yuqori sifatli 3D model tasdiqlandi!",
         visualStage: 1.0,
       },
     ],
@@ -1670,9 +2141,9 @@ export const BIOINFORMATIKA_LAB_SIMULATIONS: BioLabSimulationConfig[] = [
       const rmsd = clamp(
         Number(
           (
-            4.2 -
-            (seqId / 100) * 2.4 -
-            stage * 1.15 -
+            4.3 -
+            (seqId / 100) * 2.35 -
+            stage * 1.25 -
             (minSteps / 1000) * 0.35 -
             modeBonus * 2
           ).toFixed(2),
@@ -1680,13 +2151,13 @@ export const BIOINFORMATIKA_LAB_SIMULATIONS: BioLabSimulationConfig[] = [
         0.48,
         4.5,
       );
-      const dope = Math.round(-4200 - seqId * 52 - stage * 3800 - minSteps * 1.4);
+      const dope = Math.round(-4000 - seqId * 52 - stage * 4000 - minSteps * 1.4);
       const ga341 = clamp(
-        Number((0.35 + (seqId / 100) * 0.38 + stage * 0.24 + modeBonus).toFixed(2)),
+        Number((0.32 + (seqId / 100) * 0.38 + stage * 0.27 + modeBonus).toFixed(2)),
         0.3,
         1.0,
       );
-      const ramaFavored = clamp(Math.round(74 + stage * 18 + (minSteps / 1000) * 6), 70, 99);
+      const ramaFavored = clamp(Math.round(72 + stage * 20 + (minSteps / 1000) * 6), 70, 99);
       return [
         {
           label: "Shablon bilan RMSD",
@@ -1717,7 +2188,7 @@ export const BIOINFORMATIKA_LAB_SIMULATIONS: BioLabSimulationConfig[] = [
   },
 
   /* ==========================================================================
-   * LAB 8 — Aminokislota ketma-ketligi bo‘yicha 3D struktura (AlphaFold / SWISS-MODEL)
+   * LAB 8 — 3D Struktura Taxlanishi, AlphaFold & Issiqlik Denaturatsiyasi (10 bosqich)
    * ========================================================================== */
   {
     labId: "bioinf-lab-8",
@@ -1727,7 +2198,7 @@ export const BIOINFORMATIKA_LAB_SIMULATIONS: BioLabSimulationConfig[] = [
     sceneType: "protein-folding",
     reactionTitle: "Oqsilning 3D fazoviy taxlanishi, AlphaFold pLDDT va issiqlik denaturatsiyasi",
     reactionSummary:
-      "40 qoldiqli chiziqli polipeptidning ikkilamchi (α-spiral, β-burma) elementlardan gidrofob kollaps va nativ 3D globulagacha taxlanishini 6 bosqichda boshqaring; haroratni >70°C ga ko‘tarib denaturatsiyani sinang!",
+      "Chiziqli polipeptiddan N- va C-uch α-spirallari yadrolanishi, β-burma, molten globule, gidrofob kollaps, nativ 3D globula, pLDDT shkalasi va issiqlik denaturatsiyasigacha 10 bosqichda boshqaring!",
     equipmentLabel: "SWISS-MODEL • AlphaFold2 3D Taxlanish Kamerasi",
     inspectHint: "Istalgan aminokislota qoldig‘ini yoki markazdagi oltin gidrofob yadroni bosing.",
     modesLabel: "Bashorat va rang shkalasi",
@@ -1768,7 +2239,7 @@ export const BIOINFORMATIKA_LAB_SIMULATIONS: BioLabSimulationConfig[] = [
       },
     ],
     conclusion:
-      "Anfinsen tamoyili va zamonaviy AI struktura bashorati (AlphaFold2 pLDDT, SWISS-MODEL GMQE) o‘rganildi: 3D shakl ketma-ketlikda kodlangan, biroq yuqori harorat (>70°C) yoki ekstremal pH uni denaturatsiya qiladi.",
+      "Oqsil taxlanishi va AlphaFold2 / SWISS-MODEL tahlilining barcha 10 bosqichi yakunlandi: chiziqli zanjirning 2°→3° globulaga taxlanishi va >70°C da denaturatsiyasi to‘liq kuzatildi.",
     params: [
       {
         key: "temperature",
@@ -1807,99 +2278,160 @@ export const BIOINFORMATIKA_LAB_SIMULATIONS: BioLabSimulationConfig[] = [
         id: "l8-s1",
         index: 1,
         title: "Birlamchi chiziqli polipeptid (Random Coil)",
-        actionLabel: "Yoyilgan zanjirni joylashtirish",
-        reagentOrTool: "Anfinsen Termodinamik Gipotezasi",
+        actionLabel: "40 qoldiqli zanjirni kiritish",
+        reagentOrTool: "Anfinsen Gipotezasi (1°)",
         description:
-          "40 ta aminokislotadan iborat chiziqli polipeptid suvli muhitda erkin holatda boshlanadi.",
+          "40 ta aminokislotadan iborat polipeptid to‘liq yoyilgan holda kameraga joylanadi.",
         mechanism:
-          "Anfinsen tajribasiga ko‘ra, oqsilning nativ 3D tuzilishini belgilovchi barcha axborot uning birlamchi aminokislota ketma-ketligida mujassam.",
-        formulaOrRule: "1°-ketma-ketlik → 2° → 3° (ΔG_folding < 0)",
+          "Birlamchi ketma-ketlikda oqsilning yakuniy 3D tuzilishini belgilovchi barcha fizik-kimyoviy axborot kodlangan.",
+        formulaOrRule: "1°-ketma-ketlik (40 aa) | Rg ≈ 23.5 Å (Maksimal)",
         visualCue:
-          "Zanjir gorizontal yoyilgan holda ko‘rinadi, inersiya radiusi (Rg) maksimal (~22 Å).",
+          "Polipeptid zanjiri gorizontal tekis chiziq shaklida to‘q sariq/zarg‘aldoq rangda yoyilib turadi.",
         resultMessage:
-          "Birlamchi polipeptid tayyor: taxlanish voronkasi (folding funnel) boshlanmoqda.",
-        visualStage: 0.14,
+          "Birlamchi zanjir yuklandi: taxlanish voronkasi (folding funnel) boshlanishiga tayyor.",
+        visualStage: 0.1,
       },
       {
         id: "l8-s2",
         index: 2,
-        title: "Ikkilamchi yadrolanish: α-spiral (i → i+4)",
-        actionLabel: "α-spiral H-bog‘larini hosil qilish",
-        reagentOrTool: "Mahalliy Vodorod Bog‘lari",
+        title: "Suv muhitida tebranish va burilish nuqtalari",
+        actionLabel: "Suv qobig‘i ta’sirini yoqish",
+        reagentOrTool: "Solvation & φ/ψ Dihedral Search",
         description:
-          "N- va C-uchlardagi qoldiqlar o‘ramga kirib muntazam α-spirallarni shakllantiradi.",
+          "Peptid bog‘lari atrofida ruxsat etilgan φ va ψ burchaklar bo‘yicha dastlabki bukilish boshlanadi.",
         mechanism:
-          "Har bir karbonil kislorodi (i) o‘zidan 4 qoldiq keyingi amid vodorodi (i+4) bilan H-bog‘ tuzib, 3.6 qoldiq/aylanali qattiq spiral hosil qiladi.",
-        formulaOrRule: "α-spiral: C=O(i) ··· H-N(i+4), qadam = 5.4 Å",
+          "Levinthal paradoksiga ko‘ra oqsil barcha konformatsiyalarni tasodifiy sinamaydi, balki energiya gradienti bo‘ylab mahalliy yadrolanishdan boshlaydi.",
+        formulaOrRule: "Ramachandran (φ, ψ) ruxsat etilgan burchaklar",
         visualCue:
-          "Zanjirning chap va o‘ng uchlari burilib ixcham silindrik spirallarga o‘rala boshlaydi.",
-        resultMessage:
-          "α-spiral uchastkalari shakllandi: mahalliy vodorod bog‘lari karkasni mustahkamladi.",
-        visualStage: 0.34,
+          "Chiziqli zanjir to‘lqinsimon egilib, uchlarida dastlabki burilishlar paydo bo‘ladi.",
+        resultMessage: "Dastlabki konformatsion yo‘nalish belgilandi.",
+        visualStage: 0.2,
       },
       {
         id: "l8-s3",
         index: 3,
-        title: "β-burma (β-hairpin) va oraliq holat",
-        actionLabel: "β-burmani bukish",
-        reagentOrTool: "Molten Globule Oraliq Bosqichi",
+        title: "N-uch α-spiral yadrolanishi (1–16 qoldiqlar)",
+        actionLabel: "Chap α-spiralni o‘rash",
+        reagentOrTool: "H-bog‘lar (i → i+4) N-term",
         description:
-          "Markaziy 16–26 qoldiqlar teskari burilib, ikki spiralni birlashtiruvchi β-burmani tuzadi.",
+          "Zanjirning chap (N-terminal) qismida i→i+4 vodorod bog‘lari hosil bo‘lib α-spiral o‘raladi.",
         mechanism:
-          "Molten globule (erigan globula) holatida ikkilamchi elementlar tayyor bo‘ladi, lekin yon zanjirlar hali zich joylashmagan bo‘ladi.",
-        formulaOrRule: "Oraliq holat: 2° tayyor, 3° yon zanjirlar harakatchan",
-        visualCue: "Markaziy qism bukilib ikki spiral bir-biriga yaqinlasha boshlaydi.",
-        resultMessage:
-          "Molten globule bosqichiga o‘tildi: ikkilamchi domenlar o‘zaro yaqinlashmoqda.",
-        visualStage: 0.52,
+          "α-spiral har bir aylanada 3.6 aminokislotadan iborat bo‘lib, o‘qqa parallel vodorod bog‘lari bilan qattiq mustahkamlanadi.",
+        formulaOrRule: "N-α-spiral: C=O(i) ··· H-N(i+4), qadam = 5.4 Å",
+        visualCue:
+          "Zanjirning faqat chap tomoni (1–16) tik silindrik α-spiralga o‘raladi (o‘ng tomon hali yoyiq)!",
+        resultMessage: "N-terminal α-spiral shakllandi — endi C-terminal spiral o‘raladi.",
+        visualStage: 0.3,
       },
       {
         id: "l8-s4",
         index: 4,
-        title: "Gidrofob kollaps va uchlamchi yadro",
-        actionLabel: "Gidrofob yadroni yig‘ish",
-        reagentOrTool: "Hydrophobic Effect (ΔS_water > 0)",
+        title: "C-uch α-spiral yadrolanishi (27–40 qoldiqlar)",
+        actionLabel: "O‘ng α-spiralni o‘rash",
+        reagentOrTool: "H-bog‘lar (i → i+4) C-term",
         description:
-          "Val, Leu, Ile, Phe kabi qutbsiz qoldiqlar suvdan qochib markaziy yadroga yig‘iladi.",
+          "Zanjirning o‘ng (C-terminal) qismida ham ikkinchi barqaror α-spiral yadrolanadi.",
         mechanism:
-          "Qutbsiz guruhlar ichkariga yashiringach, atrofidagi tartibli suv qobig‘i ozod bo‘ladi va suv entropiyasi keskin oshib 3D taxlanishni barqarorlashtiradi.",
-        formulaOrRule: "ΔG = ΔH - TΔS < 0  (Gidrofob kollaps)",
+          "Ikkita mustaqil α-spiral yadrosi (foldon) mikrosekundlar ichida hosil bo‘lib uchlamchi yig‘ilishga asos yaratadi.",
+        formulaOrRule: "Ikkilamchi (2°) elementlar: α₁ (1–16) + α₂ (27–40)",
         visualCue:
-          "Markazda shaffof oltin gidrofob yadro yorishadi va inersiya radiusi (Rg) keskin kichrayadi.",
-        resultMessage: "Gidrofob kollaps yakunlandi! Oqsil ixcham uchlamchi globula shaklini oldi.",
-        visualStage: 0.72,
+          "Endi o‘ng tomon (27–40) ham ikkinchi tik α-spiralga o‘raladi, o‘rta qism esa ko‘prik bo‘lib turadi!",
+        resultMessage: "Har ikkala α-spiral shakllandi — endi o‘rta β-burma bukiladi.",
+        visualStage: 0.4,
       },
       {
         id: "l8-s5",
         index: 5,
-        title: "AlphaFold2 pLDDT va SWISS-MODEL GMQE bahosi",
-        actionLabel: "pLDDT ishonchliligini hisoblash",
-        reagentOrTool: "AlphaFold2 Evoformer • SWISS-MODEL",
+        title: "Markaziy β-burma (β-hairpin) shakllanishi",
+        actionLabel: "O‘rta β-burmani bukish",
+        reagentOrTool: "β-Turn + Antiparallel H-bonds",
         description:
-          "Har bir aminokislota uchun pLDDT (0–100) mahalliy koordinata ishonchliligi bo‘yaladi.",
+          "17–26 qoldiqlar 180° teskari burilib, ikki spiralni bir-biriga yaqinlashtiruvchi β-burmani tuzadi.",
         mechanism:
-          "AlphaFold2 MSA koevulyutsion juftliklari va 3D e’tibor (IPA) orqali har bir qoldiqning pLDDT aniqligini hisoblaydi; >90 atomik aniqlikni bildiradi.",
-        formulaOrRule: "pLDDT > 90 (Juda yuqori) | 70–90 (Ishonchli) | <50 (IDR)",
+          "Glitsin va Prolin qoldiqlari keskin β-burilish (β-turn) yasashga yordam berib uzoq domenlarni yaqinlashtiradi.",
+        formulaOrRule: "β-hairpin (17–26 aa) → Ikki spiral orasidagi sharnir",
         visualCue:
-          "Spiral va yadro qoldiqlari to‘q ko‘k (pLDDT > 90), moslashuvchan halqalar och moviy rangga kiradi.",
-        resultMessage: "Nativ model tasdiqlandi: o‘rtacha pLDDT > 90 va GMQE > 0.85!",
-        visualStage: 0.88,
+          "Markaziy halqa tepaga bukilib, chap va o‘ng α-spirallar o‘zaro yaqinlashishni boshlaydi!",
+        resultMessage: "Ikkilamchi struktura (α–β–α) to‘liq tayyorlandi.",
+        visualStage: 0.5,
       },
       {
         id: "l8-s6",
         index: 6,
-        title: "Issiqlik denaturatsiyasi sinovi (T > 70°C)",
-        actionLabel: "Barqarorlik chegarasini tekshirish",
-        reagentOrTool: "Termal Barqarorlik (T_m ≈ 68°C)",
+        title: "Molten Globule (Erigan globula) oraliq holati",
+        actionLabel: "Oraliq globulani yig‘ish",
+        reagentOrTool: "Molten Globule State",
         description:
-          "Endi harorat slayderini 85°C ga surib ko‘ring — kuchsiz bog‘lar uzilib oqsil ochilib ketadi!",
+          "Ikkilamchi spirallar va β-burma bir-biriga tortilib oraliq zichlikdagi globulaga kiradi.",
         mechanism:
-          "Harorat erish nuqtasidan (T_m) oshganda kinetik tebranish energiyasi H-bog‘lar va gidrofob kuchlarni yengib, nativ strukturani qaytar/qaytmas buzadi.",
-        formulaOrRule: "T > T_m (≈68°C) → H-bog‘ uzilishi → Denaturatsiya (Rg↑)",
+          "Molten globule holatida oqsil deyarli nativ o‘lchamga ega bo‘ladi, ammo yon zanjirlar hali qattiq qulflanmagan bo‘ladi.",
+        formulaOrRule: "Holat: 2° tayyor, 3° oraliq zichlanish (Rg ↓)",
         visualCue:
-          "37°C da ixcham ko‘k globula; haroratni >75°C qilsangiz qizg‘ish rangga kirib yoyilib tebranadi!",
+          "Ikki spiral markazga qarab yaqinlashadi va qoldiqlar sariqdan och moviy rangga o‘ta boshlaydi.",
+        resultMessage: "Molten globule bosqichiga o‘tildi — gidrofob kollaps boshlanmoqda.",
+        visualStage: 0.6,
+      },
+      {
+        id: "l8-s7",
+        index: 7,
+        title: "Gidrofob kollaps va markaziy yadro shakllanishi",
+        actionLabel: "Gidrofob yadroni yig‘ish",
+        reagentOrTool: "Hydrophobic Effect (ΔS_water > 0)",
+        description:
+          "Val, Leu, Ile, Phe kabi qutbsiz yon zanjirlar suvdan qochib markaziy yadroga jamlanadi.",
+        mechanism:
+          "Qutbsiz qoldiqlar ichkariga yig‘ilganda atrofdagi suv molekulalari erkinlashib entropiya ortadi (ΔG < 0).",
+        formulaOrRule: "ΔG = ΔH - TΔS < 0  (Asosiy harakatlantiruvchi kuch)",
+        visualCue: "Oqsil markazida shaffof oltin Gidrofob Yadro shari paydo bo‘lib yorqin yonadi!",
+        resultMessage: "Gidrofob kollaps sodir bo‘ldi: ichki yadro suvdan himoyalandi.",
+        visualStage: 0.7,
+      },
+      {
+        id: "l8-s8",
+        index: 8,
+        title: "Nativ 3D uchlamchi globulaning to‘liq qulflanishi",
+        actionLabel: "Nativ globulani zichlash",
+        reagentOrTool: "Tertiary Packing (vdW + Salt Bridges)",
+        description:
+          "Yon zanjirlar o‘zaro pazl kabi joylashib eng past energiyali biologik faol 3D shaklni oladi.",
+        mechanism:
+          "Gidrofob yadro + tuz ko‘priklari + Van-der-Vaals aloqalari oqsilni minimal inersiya radiusi (Rg ≈ 13 Å) ga keltiradi.",
+        formulaOrRule: "Native Fold: E_free = Global Minimum | Rg ≈ 13 Å",
+        visualCue: "Barcha 40 qoldiq eng ixcham 3D globula shakliga zichlanadi!",
+        resultMessage: "Nativ 3D uchlamchi struktura to‘liq shakllandi.",
+        visualStage: 0.8,
+      },
+      {
+        id: "l8-s9",
+        index: 9,
+        title: "AlphaFold2 pLDDT va SWISS-MODEL GMQE baholash",
+        actionLabel: "pLDDT ishonchliligini bo‘yash",
+        reagentOrTool: "AlphaFold2 Evoformer • SWISS-MODEL",
+        description:
+          "Har bir qoldiq uchun pLDDT (0–100) mahalliy aniqlik va GMQE sifat bahosi hisoblanadi.",
+        mechanism:
+          "pLDDT > 90 atomik aniqlikdagi spiral/yadroni, 70–90 ishonchli karkasni, <50 esa tartibsiz hududni bildiradi.",
+        formulaOrRule: "pLDDT > 90 (Ko‘k) | GMQE ≥ 0.85 | QMEAN ≈ 0",
+        visualCue:
+          "Spiral va yadro qoldiqlari to‘q ko‘k (pLDDT > 90), halqa esa och moviy rangga kiradi!",
+        resultMessage: "AlphaFold2 va SWISS-MODEL yuqori ishonchlilikni (pLDDT > 90) tasdiqladi.",
+        visualStage: 0.9,
+      },
+      {
+        id: "l8-s10",
+        index: 10,
+        title: "Termal denaturatsiya sinovi (T > 70°C)",
+        actionLabel: "Harorat chegarasini sinash",
+        reagentOrTool: "Thermal Denaturation (T_m ≈ 68°C)",
+        description:
+          "Harorat slayderini 85°C ga ko‘taring va oqsilning jonli ochilib denaturatsiya bo‘lishini ko‘ring!",
+        mechanism:
+          "Harorat T_m dan oshganda issiqlik kinetik energiyasi kuchsiz H-bog‘lar va gidrofob yadroni buzib oqsilni yoyib yuboradi.",
+        formulaOrRule: "T > 68°C → H-bog‘lar uzilishi → Denaturatsiya (pLDDT↓, Rg↑)",
+        visualCue:
+          "37°C da ixcham ko‘k globula; harorat slayderini >75°C qilsangiz qizg‘ish rangda yoyilib tebranadi!",
         resultMessage:
-          "To‘liq taxlanish va barqarorlik sinovi tayyor! Harorat va pH slayderlarini o‘zgartirib tajriba qiling.",
+          "L08 3D taxlanish laboratoriyasi yakunlandi! Harorat va pH slayderlari bilan jonli tajriba qiling.",
         visualStage: 1.0,
       },
     ],
@@ -1914,15 +2446,15 @@ export const BIOINFORMATIKA_LAB_SIMULATIONS: BioLabSimulationConfig[] = [
         0.05,
         1,
       );
-      const plddt = clamp(Math.round(36 + effectiveFold * 60), 32, 97);
+      const plddt = clamp(Math.round(35 + effectiveFold * 61), 32, 97);
       const rg = (24.5 - effectiveFold * 11.8).toFixed(1);
-      const gmqe = clamp(Number((0.32 + effectiveFold * 0.62).toFixed(2)), 0.25, 0.96);
+      const gmqe = clamp(Number((0.3 + effectiveFold * 0.64).toFixed(2)), 0.25, 0.96);
       const stateText =
         heatDenat > 0.45
           ? "Denaturatsiya!"
           : effectiveFold > 0.72
             ? "Nativ globula"
-            : "Oraliq holat";
+            : "Taxlanmoqda";
       return [
         {
           label: "AlphaFold pLDDT",
@@ -1953,7 +2485,7 @@ export const BIOINFORMATIKA_LAB_SIMULATIONS: BioLabSimulationConfig[] = [
   },
 
   /* ==========================================================================
-   * LAB 9 — RasMol va UCSF Chimera / ChimeraX da 1LYZ Lizotsim Tahlili
+   * LAB 9 — RasMol va UCSF Chimera / ChimeraX da 1LYZ Lizotsim Tahlili (10 bosqich)
    * ========================================================================== */
   {
     labId: "bioinf-lab-9",
@@ -1963,7 +2495,7 @@ export const BIOINFORMATIKA_LAB_SIMULATIONS: BioLabSimulationConfig[] = [
     sceneType: "rasmol-chimera",
     reactionTitle: "Lizotsim (1LYZ) faol markazini RasMol va UCSF ChimeraX da tahlil qilish",
     reactionSummary:
-      "RasMol buyruqlari va ChimeraX spetsifikatorlarini qo‘llab, 1LYZ lizotsimning α/β domenlarini, Glu35 va Asp52 katalitik juftligini, Ångstrem masofa lazerini hamda H-bog‘lar tarmog‘ini 6 bosqichda o‘rganing.",
+      "1LYZ α- va β-domenlarini alohida yuklash, RasMol rang sxemasi, Glu35 va Asp52 katalitik juftligini ketma-ket ajratish, lazer masofa o‘lchash, H-bog‘lar tarmog‘i va molekulyar sirtgacha 10 bosqichda bajaring.",
     equipmentLabel: "RasMol • UCSF ChimeraX 3D O‘lchov Stoli (1LYZ)",
     inspectHint: "Qizil Glu35, yashil Asp52, firuzarang masofa lazeri yoki α/β domenlarni bosing.",
     modesLabel: "RasMol / ChimeraX rang sxemasi",
@@ -1996,7 +2528,7 @@ export const BIOINFORMATIKA_LAB_SIMULATIONS: BioLabSimulationConfig[] = [
       },
     ],
     conclusion:
-      "RasMol va UCSF ChimeraX buyruqlari (`open`, `color structure`, `select :35,52`, `distance`, `hbonds`, `surface`) yordamida 1LYZ fermenti faol markazining aniq geometrik tahlili bajarildi.",
+      "RasMol va UCSF ChimeraX ning barcha 10 bosqichi bajarildi: 1LYZ domenlari, Glu35–Asp52 katalitik juftligi (~5.4 Å), H-bog‘lar tarmog‘i va shaffof sirt qobig‘i to‘liq tahlil qilindi.",
     params: [
       {
         key: "cleftAperture",
@@ -2033,113 +2565,176 @@ export const BIOINFORMATIKA_LAB_SIMULATIONS: BioLabSimulationConfig[] = [
       {
         id: "l9-s1",
         index: 1,
-        title: "PDB 1LYZ strukturasini ochish (`open 1lyz`)",
-        actionLabel: "1LYZ lizotsimni yuklash",
+        title: "PDB 1LYZ ni ochish — α-domen (Chap bo‘lak)",
+        actionLabel: "open 1lyz (α-domen)",
         reagentOrTool: "ChimeraX: open 1lyz",
-        description:
-          "Tovuq tuxumi lizotsimi (129 aa) karkas va ikki domenli ko‘rinishda yuklanadi.",
+        description: "Tovuq tuxumi lizotsimining (129 aa) spirallarga boy chap α-domeni yuklanadi.",
         mechanism:
-          "Lizotsim bakteriya hujayra devoridagi peptidoglikan zanjirining β(1→4) glikozid bog‘ini gidroliz qiluvchi klassik fermentdir.",
-        formulaOrRule: "open 1lyz; hide atoms; cartoon",
+          "Lizotsim 2 ta strukturaviy domendan iborat; α-domen 4 ta α-spiraldan tashkil topib faol yoriqning bir devorini hosil qiladi.",
+        formulaOrRule: "open 1lyz; cartoon /A:1-40,89-129",
         visualCue:
-          "Chapda α-domen, o‘ngda β-domen va ularning o‘rtasida chuqur substrat yorig‘i paydo bo‘ladi.",
-        resultMessage:
-          "1LYZ muvaffaqiyatli yuklandi: ikki domen orasidagi faol yoriq yaqqol ko‘rinmoqda.",
-        visualStage: 0.16,
+          "Chap tomonda spirallarga boy α-domen lentasi paydo bo‘ladi (o‘ng β-domen hali yopiq).",
+        resultMessage: "1LYZ α-domeni yuklandi — endi β-domen qo‘shiladi.",
+        visualStage: 0.1,
       },
       {
         id: "l9-s2",
         index: 2,
-        title: "Rang sxemasi qo‘llash (`color structure`)",
-        actionLabel: "Ikkilamchi strukturani bo‘yash",
-        reagentOrTool: "RasMol: color structure",
+        title: "β-domen qo‘shilishi va substrat yorig‘i",
+        actionLabel: "β-domenni ulab yoriqni ochish",
+        reagentOrTool: "Cartoon Full Structure",
         description:
-          "α-spirallar pushti, β-qavatlar esa oltin rangga bo‘yalib domen chegarasi ochiladi.",
+          "O‘ng tomonda antiparallel β-qavatli domen qo‘shilib, markazda chuqur katalitik yoriq hosil bo‘ladi.",
         mechanism:
-          "Rang sxemalari (Structure, Hydrophobicity, CPK) minglab atomlar ichidan funksional domenlar va gidrofob cho‘ntaklarni ko‘z bilan tez farqlash imkonini beradi.",
-        formulaOrRule: "color helix magenta; color strand gold",
+          "Ikki domen orasidagi chuqur yoriq bakteriya hujayra devorining 6 ta qand halqali peptidoglikan zanjirini qamrab oladi.",
+        formulaOrRule: "1LYZ = α-domen + β-domen (Markaziy faol yoriq)",
         visualCue:
-          "O‘ngdagi rang sxemasi tugmalarini bosib Structure, Hydrophobicity va CPK farqini ko‘ring.",
-        resultMessage: "Rang sxemasi qo‘llandi: α- va β-domenlar aniq kontrastda ajraldi.",
-        visualStage: 0.34,
+          "O‘ngda β-domen ochiladi va ikki domen o‘rtasida aniq katalitik yoriq ko‘rinadi!",
+        resultMessage: "To‘liq 1LYZ ikki domenli arxitekturasi tiklandi.",
+        visualStage: 0.2,
       },
       {
         id: "l9-s3",
         index: 3,
-        title: "Katalitik qoldiqlarni ajratish (`select :35,52`)",
-        actionLabel: "Glu35 va Asp52 ni ko‘rsatish",
-        reagentOrTool: "select :35,52; show sel; style sel ball",
+        title: "RasMol `color structure` rang sxemasini qo‘llash",
+        actionLabel: "Ikkilamchi strukturani bo‘yash",
+        reagentOrTool: "RasMol: color structure",
         description:
-          "Katalizda bevosita qatnashuvchi Glu35 va Asp52 atomik shar ko‘rinishida yoritiladi.",
+          "α-spirallar pushti, β-qavatlar esa oltin rangga bo‘yalib domen chegarasi yaqqol ko‘rsatiladi.",
         mechanism:
-          "Glu35 gidrofob muhitda protonlangan (-COOH) holda proton donori bo‘lib xizmat qiladi; Asp52 esa qutbli muhitda manfiy (-COO⁻) zaryadli nukleofildir.",
-        formulaOrRule: "Glu35 (pK_a ≈ 6.2, Donor) + Asp52 (pK_a ≈ 3.7, Nukleofil)",
+          "Rang sxemalari (`structure`, `hydrophobicity`, `cpk`) oqsil ichidagi ikkilamchi va kimyoviy xususiyatlarni tez o‘qishga imkon beradi.",
+        formulaOrRule: "color helix magenta; color strand gold",
         visualCue:
-          "Yoriq markazida qizil Glu35 va yashil Asp52 halqali sharlari yorqin porlab kattalashadi.",
-        resultMessage: "Glu35 va Asp52 katalitik juftligi faol yoriq ichida belgilandi.",
-        visualStage: 0.52,
+          "α-domen yorqin pushti, β-domen oltin tusga kiradi; o‘ngdagi 3 ta rang rejimini sinab ko‘ring.",
+        resultMessage: "Rang sxemasi qo‘llandi — endi katalitik qoldiqlar ajratiladi.",
+        visualStage: 0.3,
       },
       {
         id: "l9-s4",
         index: 4,
-        title: "Lazer masofa o‘lchash (`distance`)",
-        actionLabel: "Glu35 ↔ Asp52 masofasini o‘lchash",
-        reagentOrTool: "distance /A:35@OE2 /A:52@OD2",
-        description: "Ikki katalitik karboksil atomi orasiga 3D o‘lchov lazer nuri tortiladi.",
+        title: "Glu35 proton donorini ajratish (`select :35`)",
+        actionLabel: "Glu35 ni yoritish",
+        reagentOrTool: "select /A:35; show sel; color sel red",
+        description:
+          "α-domen devoridagi Glu35 katalitik qoldig‘i atomik shar va qizil halqa bilan belgilanadi.",
         mechanism:
-          "Glikozid bog‘ining ikki tomonidan bir vaqtda hujum qilish (Koshland mexanizmi) uchun Glu35 va Asp52 orasida ~5.4 Å masofa zarur.",
-        formulaOrRule: "Optimal masofa: d(Glu35@OE2 — Asp52@OD2) ≈ 5.4 Å",
-        visualCue:
-          "Glu35 va Asp52 orasida yorqin firuzarang lazer chizig‘i yonadi; kenglik slayderi bilan sinang!",
-        resultMessage:
-          "Masofa o‘lchandi: ~5.4 Å oraliq substrat halqasini tutib turish uchun ideal.",
-        visualStage: 0.7,
+          "Glu35 gidrofob cho‘ntakda joylashgani uchun pK_a ≈ 6.2 ga ko‘tarilgan va protonlangan (-COOH) holda substratga H⁺ uzatadi.",
+        formulaOrRule: "Glu35 (Proton donori, pK_a ≈ 6.2)",
+        visualCue: "Yoriqning chap devorida qizil halqali Glu35 shari kattalashib yorqin porlaydi!",
+        resultMessage: "Glu35 proton donori faol yoriq ichida belgilandi.",
+        visualStage: 0.4,
       },
       {
         id: "l9-s5",
         index: 5,
-        title: "Vodorod bog‘larini aniqlash (`hbonds`)",
-        actionLabel: "H-bog‘lar tarmog‘ini chizish",
-        reagentOrTool: "ChimeraX: hbonds reveal true",
+        title: "Asp52 nukleofilini ajratish (`select :52`)",
+        actionLabel: "Asp52 ni yoritish",
+        reagentOrTool: "select /A:52; show sel; color sel green",
         description:
-          "Belgilangan cutoff (3.2 Å) doirasidagi barcha barqarorlashtiruvchi H-bog‘lar hisoblanadi.",
+          "Qarama-qarshi β-domen devoridagi Asp52 qoldig‘i yashil halqa bilan ko‘rsatiladi.",
         mechanism:
-          "Vodorod bog‘lari ikki domen orasidagi yoriq geometriyasini qat’iy ushlab turadi; cutoff 2.2→4.0 Å o‘zgarganda aniqlangan bog‘lar soni jonli o‘zgaradi.",
-        formulaOrRule: "H-bond: d(D···A) ≤ 3.2 Å, burchak D-H···A ≥ 120°",
-        visualCue: "α- va β-domenlar orasida sariq-oltin vodorod bog‘lari tarmog‘i paydo bo‘ladi.",
-        resultMessage:
-          "H-bog‘lar tarmog‘i chizildi: yoriq barqarorligini ta’minlovchi aloqalar ko‘rinmoqda.",
-        visualStage: 0.86,
+          "Asp52 qutbli muhitda ionlangan (-COO⁻) bo‘lib, kataliz jarayonida oraliq glikozil-ferment kovalent bog‘ini barqarorlashtiradi.",
+        formulaOrRule: "Asp52 (Nukleofil, -COO⁻, pK_a ≈ 3.7)",
+        visualCue:
+          "Yoriqning o‘ng devorida yashil halqali Asp52 shari porlab, Glu35 qarshisida juftlik hosil qiladi!",
+        resultMessage: "Glu35 va Asp52 katalitik juftligi to‘liq ajratildi.",
+        visualStage: 0.5,
       },
       {
         id: "l9-s6",
         index: 6,
-        title: "Molekulyar sirt (`surface`) va eksport",
-        actionLabel: "Sirt qobig‘ini va SASA ni baholash",
-        reagentOrTool: "surface; transparency 75",
+        title: "ChimeraX lazer masofa o‘lchovi (`distance`)",
+        actionLabel: "Glu35 ↔ Asp52 lazerini yoqish",
+        reagentOrTool: "distance /A:35@OE2 /A:52@OD2",
         description:
-          "Shaffof Van-der-Vaals sirti ustiga qo‘yilib substrat kirish yorig‘i va SASA maydoni baholanadi.",
+          "Glu35 va Asp52 orasiga firuzarang 3D o‘lchov lazeri tortilib masofa Ångstremda o‘lchanadi.",
         mechanism:
-          "Shaffof molekulyar sirt tashqi kontur va ichki katalitik atomlarni bir kadrda ko‘rsatib, nashr uchun yuqori sifatli ilmiy vizualizatsiya beradi.",
-        formulaOrRule: "SASA ≈ 6,240 Å² | save lysozyme_1lyz.png supersample 3",
+          "Koshland saqlovchi mexanizmi uchun ikki karboksil guruhi orasida ~5.4 Å masofa bo‘lishi shart.",
+        formulaOrRule: "d(Glu35@OE2 — Asp52@OD2) = 5.4 Å (Optimal)",
         visualCue:
-          "Moviy shaffof sirt qobig‘i molekulani o‘rab, ichidagi lazer va H-bog‘larni ko‘rsatib turadi.",
+          "Qizil Glu35 va yashil Asp52 orasida yorqin firuzarang lazer chizig‘i va 'Lazer: 5.4 Å' yorlig‘i yonadi!",
         resultMessage:
-          "RasMol / ChimeraX tahlili to‘liq yakunlandi! Sirt shaffofligi va rang sxemalarini sinang.",
+          "Masofa o‘lchandi: ~5.4 Å — yoriq kengligi slayderi bilan jonli o‘zgartirib ko‘ring.",
+        visualStage: 0.6,
+      },
+      {
+        id: "l9-s7",
+        index: 7,
+        title: "Markaziy vodorod bog‘larini aniqlash (1-qism)",
+        actionLabel: "Ichki H-bog‘larni ko‘rsatish",
+        reagentOrTool: "hbonds (Cutoff ≤ 3.2 Å)",
+        description: "Faol yoriq markazidagi dastlabki 4 ta eng kuchli vodorod bog‘i aniqlanadi.",
+        mechanism:
+          "Qisqa vodorod bog‘lari (2.6–3.0 Å) ikki domenning nisbiy joylashuvini qat’iy fiksatsiya qiladi.",
+        formulaOrRule: "H-bond: d(D···A) ≤ 3.2 Å, burchak ≥ 120°",
+        visualCue:
+          "Ikki domen orasida dastlabki 4 ta sariq-oltin vodorod bog‘i chizig‘i paydo bo‘ladi!",
+        resultMessage: "Markaziy H-bog‘lar aniqlandi — endi to‘liq tarmoq ochiladi.",
+        visualStage: 0.7,
+      },
+      {
+        id: "l9-s8",
+        index: 8,
+        title: "To‘liq H-bog‘lar tarmog‘ini chizish (`hbonds reveal`)",
+        actionLabel: "Barcha H-bog‘larni yoqish",
+        reagentOrTool: "ChimeraX: hbonds reveal true",
+        description:
+          "Belgilangan chegara doirasidagi barcha 8 ta barqarorlashtiruvchi H-bog‘ tarmog‘i ochiladi.",
+        mechanism:
+          "H-bog‘ chegarasi slayderini 2.2 dan 4.0 Å ga sursangiz, donor–akseptor mezoniga tushuvchi bog‘lar soni jonli o‘zgaradi.",
+        formulaOrRule: "hbonds reveal true color gold dashes 6",
+        visualCue: "Butun yoriq balandligi bo‘ylab to‘liq 8 ta oltin vodorod bog‘i chiziladi!",
+        resultMessage: "To‘liq H-bog‘lar tarmog‘i namoyish etildi.",
+        visualStage: 0.8,
+      },
+      {
+        id: "l9-s9",
+        index: 9,
+        title: "Shaffof molekulyar sirt (`surface`) qo‘llash",
+        actionLabel: "Van-der-Vaals sirtini yoqish",
+        reagentOrTool: "surface; transparency 75",
+        description: "Erituvchiga ochiq Van-der-Vaals sirt qobig‘i shaffof tarzda ustiga yopiladi.",
+        mechanism:
+          "Shaffof molekulyar sirt substrat kiradigan tashqi yoriq shaklini ko‘rsatib, ichki Glu35/Asp52 ni ham berkitmaydi.",
+        formulaOrRule: "surface /A; transparency 75 surfaces | SASA ≈ 6,240 Å²",
+        visualCue:
+          "Moviy shaffof 3D sirt qobig‘i lizotsimni o‘rab oladi; shaffoflik slayderi bilan boshqaring!",
+        resultMessage: "Molekulyar sirt va SASA maydoni muvaffaqiyatli hisoblandi.",
+        visualStage: 0.9,
+      },
+      {
+        id: "l9-s10",
+        index: 10,
+        title: "Nashr sifatli vizualizatsiya va yakuniy eksport",
+        actionLabel: "Tahlilni yakunlash",
+        reagentOrTool: "ChimeraX: save 1lyz_fig.png",
+        description:
+          "Barcha qatlamlar (domenlar, katalitik juftlik, lazer, H-bog‘lar va sirt) bir kadrda tasdiqlanadi.",
+        mechanism:
+          "Yuqori aniqlikli 3D tasvirlar ilmiy maqolalar va laboratoriya hisobotlarida ferment mexanizmini isbotlash uchun ishlatiladi.",
+        formulaOrRule: "save 1lyz_active_site.png width 2400 supersample 3 ✓",
+        visualCue:
+          "Barcha qatlamlar uyg‘un nur bilan aylanib, to‘liq ChimeraX o‘lchov sahnasi yakunlanadi!",
+        resultMessage: "L09 RasMol va ChimeraX laboratoriyasi to‘liq yakunlandi!",
         visualStage: 1.0,
       },
     ],
     computeMetrics: (stage, params) => {
       const cleft = params.cleftAperture ?? 5.4;
       const hCutoff = params.hbondCutoff ?? 3.2;
-      const hBonds = stage < 0.78 ? 0 : Math.max(0, Math.round((hCutoff - 2.0) * 14 * stage));
+      const hBonds =
+        stage < 0.65
+          ? 0
+          : stage < 0.78
+            ? Math.max(1, Math.round((hCutoff - 2.0) * 6))
+            : Math.max(2, Math.round((hCutoff - 2.0) * 14 * stage));
       const catalyticFit = clamp(Math.round(100 - Math.abs(cleft - 5.4) * 18), 32, 99);
       const sasa = Math.round(6240 + (cleft - 5.4) * 180);
       return [
         {
           label: "Glu35 ↔ Asp52 masofa",
-          value: cleft.toFixed(1),
-          unit: "Å",
+          value: stage >= 0.58 ? cleft.toFixed(1) : "—",
+          unit: stage >= 0.58 ? "Å" : "",
           status: cleft >= 4.8 && cleft <= 6.0 ? "optimal" : "warning",
         },
         {
@@ -2165,7 +2760,7 @@ export const BIOINFORMATIKA_LAB_SIMULATIONS: BioLabSimulationConfig[] = [
   },
 
   /* ==========================================================================
-   * LAB 10 — Molekulyar Doking: AutoDock Vina & Ligand–Retseptor O‘zaro Ta’siri
+   * LAB 10 — Molekulyar Doking: AutoDock Vina & Ligand–Retseptor (10 bosqich)
    * ========================================================================== */
   {
     labId: "bioinf-lab-10",
@@ -2175,7 +2770,7 @@ export const BIOINFORMATIKA_LAB_SIMULATIONS: BioLabSimulationConfig[] = [
     sceneType: "molecular-docking",
     reactionTitle: "Ligand–retseptor molekulyar doking reaksiyasi (AutoDock Vina)",
     reactionSummary:
-      "PDBQT tayyorlash, AutoDock Grid Box o‘rnatish, ligandning faol cho‘ntakka yaqinlashishi, induksiyalangan moslashuv (induced-fit), H-bog‘lanish hamda ΔG / K_d / Redocking RMSD (<2.0 Å) validatsiyasini 6 bosqichda bajaring.",
+      "Retseptor PDBQT tayyorlash, faol qoldiqlarni belgilash, ligand PDBQT, AutoDock Grid Box, konformatsion qidiruv, cho‘ntakka tushish, Induced-Fit siqilish, bosqichma-bosqich H-bog‘lar va ΔG / RMSD validatsiyasigacha 10 bosqichda bajaring!",
     equipmentLabel: "AutoDock Vina • 3D Molekulyar Doking Kamerasi",
     inspectHint:
       "Retseptor faol cho‘ntagini, ligand molekulasini, faol qoldiqlarni yoki H-bog‘larni bosing.",
@@ -2217,7 +2812,7 @@ export const BIOINFORMATIKA_LAB_SIMULATIONS: BioLabSimulationConfig[] = [
       },
     ],
     conclusion:
-      "AutoDock Vina molekulyar doking sikli to‘liq bajarildi: qattiq Grid Box chegarasi, to‘g‘ri torsiya orientatsiyasi (0°), kuchli H-bog‘lar (ΔG < -8 kcal/mol) va RMSD < 2.0 Å redocking ishonchliligini tasdiqladi.",
+      "AutoDock Vina molekulyar dokingning barcha 10 bosqichi muvaffaqiyatli yakunlandi: PDBQT tayyorlash, Grid Box, induced-fit, 4 ta H-bog‘, ΔG < -8 kcal/mol va RMSD < 2.0 Å redocking to‘liq isbotlandi.",
     params: [
       {
         key: "gridSize",
@@ -2256,98 +2851,160 @@ export const BIOINFORMATIKA_LAB_SIMULATIONS: BioLabSimulationConfig[] = [
       {
         id: "l10-s1",
         index: 1,
-        title: "PDBQT tayyorlash (Gasteiger zaryad + qutbli H)",
-        actionLabel: "Retseptor va ligandni PDBQT qilish",
-        reagentOrTool: "AutoDockTools / OpenBabel",
+        title: "Retseptor oqsilni PDBQT formatiga tayyorlash",
+        actionLabel: "Retseptor PDBQT ni yuklash",
+        reagentOrTool: "AutoDockTools (Polar H + Q)",
         description:
-          "Kristall suv molekulalari o‘chiriladi, qutbli vodorodlar va qisman zaryadlar (Q) qo‘shiladi.",
+          "Kristall suv molekulalari o‘chiriladi, qutbli vodorodlar va Gasteiger zaryadlari qo‘shiladi.",
         mechanism:
-          "PDBQT formati oddiy PDB dan farqli o‘laroq har bir atom uchun Gasteiger qisman zaryadini (Q) va AutoDock atom turini (T), ligandda esa aylanuvchi bog‘lar daraxtini (TORSDOF) saqlaydi.",
-        formulaOrRule: "PDB → [Suvni o‘chirish + Polar H + Gasteiger Q] → PDBQT",
+          "Suv molekulalari dokingda faol cho‘ntakni to‘sib qo‘yishi mumkin; PDBQT formati har bir atomga zaryad (Q) va AutoDock turi (T) biriktiradi.",
+        formulaOrRule: "Receptor.pdb → [-H₂O + Polar H + Gasteiger Q] → Receptor.pdbqt",
         visualCue:
-          "Moviy retseptor faol cho‘ntagi va tepasida tayyor ligand molekulasi stendda ko‘rinadi.",
-        resultMessage: "Retseptor va ligand PDBQT fayllari muvaffaqiyatli tayyorlandi.",
-        visualStage: 0.16,
+          "Moviy retseptor faol cho‘ntagi va ikkita ochiq yon spiral jag‘i stendda ko‘rinadi.",
+        resultMessage: "Retseptor PDBQT tayyor — faol cho‘ntak qoldiqlarini belgilashga o‘tiladi.",
+        visualStage: 0.1,
       },
       {
         id: "l10-s2",
         index: 2,
-        title: "AutoDock Grid Box qidiruv qutisini o‘rnatish",
-        actionLabel: "Grid Box (22×22×22 Å) ni yoqish",
-        reagentOrTool: "AutoGrid / Vina Config Box",
+        title: "Faol cho‘ntak qoldiqlarini (Binding Site) aniqlash",
+        actionLabel: "4 ta faol qoldiqni yoritish",
+        reagentOrTool: "Binding Pocket Cavity Detector",
         description:
-          "Faol markaz koordinatalari (center_x, y, z) ustiga 3D qidiruv chegarasi o‘rnatiladi.",
+          "Cho‘ntak ichidagi 4 ta qutbli donor/akseptor qoldiq yorqin moviy sharlar bilan belgilanadi.",
         mechanism:
-          "Grid Box ligand qaysi fazoviy hajm ichida optimal pozu izlashini belgilaydi; quti juda kichik bo‘lsa ligand sig‘maydi, juda katta bo‘lsa qidiruv aniqligi pasayadi.",
-        formulaOrRule: "size_x = size_y = size_z = 22 Å  |  exhaustiveness = 16",
-        visualCue: "Retseptor faol cho‘ntagi atrofida firuzarang 3D kub panjara (Grid Box) yonadi.",
-        resultMessage: "Grid Box faol cho‘ntak ustiga aniq markazlashtirildi.",
-        visualStage: 0.34,
+          "Faol markaz koordinatalari (center_x, center_y, center_z) aynan shu katalitik va bog‘lovchi qoldiqlar markazidan olinadi.",
+        formulaOrRule: "Binding Site: 4 ta asosiy qutbli langar qoldig‘i",
+        visualCue:
+          "Retseptor cho‘ntagi ichida 4 ta yorqin ko‘k-moviy faol qoldiq shari kattalashib yonadi!",
+        resultMessage: "Faol markaz koordinatalari aniqlandi.",
+        visualStage: 0.2,
       },
       {
         id: "l10-s3",
         index: 3,
-        title: "Konformatsion qidiruv va cho‘ntakka kirish",
-        actionLabel: "Vina qidiruvini boshlash",
-        reagentOrTool: "AutoDock Vina BFGS + Iterated Local Search",
+        title: "Kichik molekula — Ligand (PDBQT) tayyorlash",
+        actionLabel: "Ligand va torsiya daraxtini yuklash",
+        reagentOrTool: "Ligand PDBQT (TORSDOF)",
         description:
-          "Ligand Grid Box ichida aylanib va siljib elektrostatik tortishish bo‘ylab cho‘ntakka tushadi.",
+          "Aromatik halqa va qutbli O/N farmakoforli ligand doking kirish nuqtasiga qo‘yiladi.",
         mechanism:
-          "AutoDock Vina Monte-Karlo mutatsiyalari va BFGS gradient optimizatsiyasi orqali ligandning eng past energiyali pozasini izlaydi.",
-        formulaOrRule: "Pozitsiya = (x, y, z) + Kvaternion + Torsiya burchaklari",
-        visualCue: "Ligand molekulasi pastga sho‘ng‘ib retseptor cho‘ntagi kirishiga joylashadi.",
-        resultMessage:
-          "Ligand faol cho‘ntakka kirdi: sterik va elektrostatik moslashtirish davom etmoqda.",
-        visualStage: 0.54,
+          "Ligand PDBQT da barcha erkin aylanuvchi bog‘lar (rotatable bonds — TORSDOF) aniqlanib, qidiruvda egiluvchanlik ta’minlanadi.",
+        formulaOrRule: "Ligand.sdf → Energiya minimizatsiya → Ligand.pdbqt",
+        visualCue:
+          "Retseptor tepasida yashil aromatik halqali va 4 farmakoforli Ligand molekulasi paydo bo‘ladi!",
+        resultMessage: "Ligand PDBQT tayyor — endi AutoDock Grid Box o‘rnatiladi.",
+        visualStage: 0.3,
       },
       {
         id: "l10-s4",
         index: 4,
-        title: "Induksiyalangan moslashuv (Induced-Fit)",
-        actionLabel: "Cho‘ntakni ligandga moslashtirish",
-        reagentOrTool: "Koshland Induced-Fit Model",
+        title: "AutoDock Grid Box (22×22×22 Å) qutisini o‘rnatish",
+        actionLabel: "Grid Box panjarasini yoqish",
+        reagentOrTool: "AutoGrid / Vina Search Space",
         description:
-          "Retseptorning ikki yon spiral domeni ligandni mahkam qamrab olish uchun ichkariga siljiydi.",
+          "Faol cho‘ntak ustiga qidiruv chegarasini belgilovchi firuzarang 3D kub o‘rnatiladi.",
         mechanism:
-          "Qattiq 'qulf–kalit' modelidan farqli o‘laroq, tirik oqsillarda ligand bog‘langach faol cho‘ntak konformatsiyasi moslashib qo‘shimcha kontaktlar yaratadi.",
-        formulaOrRule: "R + L ⇌ [R·L]* (Induced-Fit) ⇌ R·L_barqaror",
-        visualCue:
-          "Retseptorning chap va o‘ng moviy spiral jag‘lari ligand tomon yumshoq siqiladi.",
-        resultMessage: "Induced-fit sodir bo‘ldi: ligand retseptor cho‘ntagida zich o‘rnashdi.",
-        visualStage: 0.72,
+          "Grid Box ligandning translatsion qidiruv hajmini cheklaydi; slayder yordamida quti o‘lchamini (14–32 Å) jonli o‘zgartirish mumkin.",
+        formulaOrRule: "size_x = size_y = size_z = 22 Å | exhaustiveness = 16",
+        visualCue: "Faol cho‘ntak atrofida firuzarang 3D kub panjara (AutoDock Grid Box) yonadi!",
+        resultMessage: "Grid Box markazlashtirildi — AutoDock Vina qidiruvi boshlanishi mumkin.",
+        visualStage: 0.4,
       },
       {
         id: "l10-s5",
         index: 5,
-        title: "Vodorod bog‘lari va gidrofob kontaktlar",
-        actionLabel: "Molekulyar bog‘larni hosil qilish",
-        reagentOrTool: "H-Bond + Hydrophobic + π-Stacking",
+        title: "Konformatsion qidiruv (Monte-Karlo + BFGS)",
+        actionLabel: "Ligandni cho‘ntak kirishiga tushirish",
+        reagentOrTool: "AutoDock Vina Global Search",
         description:
-          "Ligandning qutbli O/N atomlari va retseptor faol qoldiqlari orasida H-bog‘lar ulanadi.",
+          "Ligand Grid Box ichida aylanib va siljib elektrostatik tortishish bo‘ylab yarim tushadi.",
         mechanism:
-          "Har bir optimal vodorod bog‘i bog‘lanish energiyasiga taxminan -1.5 dan -3.0 kcal/mol gacha hissa qo‘shadi; ligand burchagini burasangiz bog‘lar uzilishini ko‘rasiz.",
-        formulaOrRule: "ΔG_bind = ΔG_vdW + ΔG_hbond + ΔG_elec + ΔG_desolv + ΔG_tors",
+          "AutoDock Vina Iterated Local Search + BFGS gradient optimizatsiyasi orqali ligandning eng qulay orientatsiyasini izlaydi.",
+        formulaOrRule: "Vina Search: (x, y, z) + Kvaternion + Torsiya",
         visualCue:
-          "Ligand va 4 ta retseptor qoldig‘i orasida yorqin zumrad vodorod bog‘lari yonadi.",
-        resultMessage:
-          "Kuchli vodorod bog‘lari shakllandi! Torsiya slayderini burab bog‘lar uzilishini sinab ko‘ring.",
-        visualStage: 0.88,
+          "Ligand yuqoridan pastga tushib, retseptor cho‘ntagi og‘zida aylanib optimal burchak izlaydi!",
+        resultMessage: "Ligand cho‘ntak kirishiga yetdi: elektrostatik yo‘naltirish faol.",
+        visualStage: 0.5,
       },
       {
         id: "l10-s6",
         index: 6,
-        title: "ΔG, K_d va Redocking RMSD (< 2.0 Å) validatsiyasi",
-        actionLabel: "Affinlik va RMSD ni tasdiqlash",
-        reagentOrTool: "Vina Scoring • Redocking RMSD",
+        title: "Ligandning faol cho‘ntak tubiga to‘liq sho‘ng‘ishi",
+        actionLabel: "Cho‘ntakka to‘liq joylashtirish",
+        reagentOrTool: "Steric Complementarity Fit",
         description:
-          "Gibbs bog‘lanish energiyasi (ΔG), dissotsiatsiya konstantasi (K_d) va redocking RMSD tasdiqlanadi.",
+          "Ligand faol cho‘ntak ichiga to‘liq kirib, aromatik halqa gidrofob cho‘ntakda o‘rnashadi.",
         mechanism:
-          "ΔG = RT ln(K_d) formulasi bo‘yicha ΔG qancha manfiy bo‘lsa (masalan -9.5 kcal/mol), K_d nanomolyar darajaga tushib dori nomzodi shuncha kuchli bo‘ladi; RMSD < 2.0 Å protokol aniqligini isbotlaydi.",
-        formulaOrRule: "ΔG = R·T·ln(K_d)  |  Validatsiya: Redocking RMSD < 2.0 Å",
+          "Ligandning shakli va zaryad taqsimoti retseptor cho‘ntagiga sterik jihatdan mos tushganda Van-der-Vaals energiyasi keskin tushadi.",
+        formulaOrRule: "Komplementarlik: Shakl + Elektrostatika + Gidrofoblik",
+        visualCue: "Ligand cho‘ntak tubiga to‘liq tushib joylashadi!",
+        resultMessage: "Ligand faol cho‘ntakka kirdi — endi Induced-Fit moslashuvi boshlanadi.",
+        visualStage: 0.6,
+      },
+      {
+        id: "l10-s7",
+        index: 7,
+        title: "Induksiyalangan moslashuv (Induced-Fit)",
+        actionLabel: "Retseptor jag‘larini siqish",
+        reagentOrTool: "Koshland Induced-Fit Model",
+        description:
+          "Retseptorning chap va o‘ng moviy spiral jag‘lari ligandni mahkam quchoqlash uchun ichkariga siljiydi.",
+        mechanism:
+          "Tirik oqsillar qattiq qulf emas: ligand kirgach yon domenlar konformatsion moslashib kompleksni qo‘shimcha barqarorlashtiradi.",
+        formulaOrRule: "R + L ⇌ [R·L]* (Induced-Fit) ⇌ R·L_barqaror",
         visualCue:
-          "Kompleks to‘liq qulflangan: markazdan barqaror zumrad affinlik nurlanishi ko‘rinadi.",
+          "Retseptorning ikkala yon spiral jag‘i markazga qarab yumshoq siqilib ligandni qamrab oladi!",
+        resultMessage: "Induced-fit bajarildi: retseptor–ligand kontakti maksimal darajaga yetdi.",
+        visualStage: 0.7,
+      },
+      {
+        id: "l10-s8",
+        index: 8,
+        title: "Birinchi 2 ta asosiy vodorod bog‘i (O / N)",
+        actionLabel: "Asosiy H-bog‘larni ulash",
+        reagentOrTool: "Primary Polar H-Bonds",
+        description:
+          "Ligandning qutbli kislorod (qizil) va azot (ko‘k) guruhlari retseptor bilan dastlabki H-bog‘larni tuzadi.",
+        mechanism:
+          "Har bir yo‘nalgan vodorod bog‘i bog‘lanish erkin energiyasiga (ΔG) taxminan -1.5 dan -2.8 kcal/mol gacha hissa qo‘shadi.",
+        formulaOrRule: "H-bond #1–#2: d(D···A) ≈ 2.8 Å (ΔG ↓)",
+        visualCue:
+          "Ligand va chap/o‘ng faol qoldiqlar orasida birinchi 2 ta yorqin zumrad H-bog‘ ko‘prigi yonadi!",
+        resultMessage: "2 ta birlamchi vodorod bog‘i shakllandi — ΔG sezilarli pasaydi.",
+        visualStage: 0.8,
+      },
+      {
+        id: "l10-s9",
+        index: 9,
+        title: "Barcha 4 ta H-bog‘ va gidrofob π-kontaktlar",
+        actionLabel: "To‘liq bog‘lar tarmog‘ini yopish",
+        reagentOrTool: "Full Interaction Network",
+        description:
+          "Qolgan 2 ta bog‘ ham ulanib, ligand barcha 4 nuqtada retseptor cho‘ntagiga mahkam qulflanadi.",
+        mechanism:
+          "Vodorod bog‘lari + gidrofob ta’sirlashuvlar + π-stacking birgalikda nanomolyar (nM) darajadagi kuchli affinlik beradi.",
+        formulaOrRule: "ΔG_bind = ΔG_vdW + ΔG_hbond + ΔG_elec + ΔG_desolv + ΔG_tors",
+        visualCue:
+          "Barcha 4 ta zumrad H-bog‘ ko‘prigi yonadi! Torsiya slayderini burab bog‘lar uzilishini jonli sinang.",
+        resultMessage: "To‘liq molekulyar bog‘lanish tarmog‘i yopildi.",
+        visualStage: 0.9,
+      },
+      {
+        id: "l10-s10",
+        index: 10,
+        title: "ΔG, K_d va Redocking RMSD (< 2.0 Å) tasdiqlash",
+        actionLabel: "Affinlik va RMSD ni tasdiqlash",
+        reagentOrTool: "Vina Scoring • Redocking Validation",
+        description:
+          "Gibbs bog‘lanish energiyasi (ΔG), dissotsiatsiya konstantasi (K_d) va redocking RMSD yakuniy baholanadi.",
+        mechanism:
+          "ΔG = RT ln(K_d) ga ko‘ra ΔG ≤ -8.5 kcal/mol kuchli dori nomzodini, Redocking RMSD < 2.0 Å esa doking protokoli yuqori aniqligini isbotlaydi.",
+        formulaOrRule: "ΔG = R·T·ln(K_d) ≤ -8.5 kcal/mol | RMSD < 2.0 Å ✓",
+        visualCue:
+          "Kompleks markazidan kengayuvchi yorqin zumrad affinlik to‘lqini va zarrachalar porlaydi!",
         resultMessage:
-          "Molekulyar doking tasdiqlandi! ΔG < -8.0 kcal/mol va RMSD < 2.0 Å yuqori aniqlikni ko‘rsatmoqda.",
+          "L10 AutoDock Vina molekulyar doking to‘liq yakunlandi: kuchli affinlik va RMSD < 2.0 Å tasdiqlandi!",
         visualStage: 1.0,
       },
     ],
@@ -2356,14 +3013,14 @@ export const BIOINFORMATIKA_LAB_SIMULATIONS: BioLabSimulationConfig[] = [
       const angleErr = Math.abs(params.ligandAngle ?? 0) / 90;
       const modeShift = mode === "agonist" ? -1.4 : mode === "redocking" ? -1.8 : -0.6;
       const deltaG = Number(
-        (-2.2 + stage * (-6.4 + modeShift) - (exhaust / 32) * 0.75 + angleErr * 3.1).toFixed(1),
+        (-2.0 + stage * (-6.6 + modeShift) - (exhaust / 32) * 0.75 + angleErr * 3.1).toFixed(1),
       );
       const kdNm = Math.max(1.2, Math.round(Math.exp((deltaG + 11.4) * 1.45) * 18));
       const rmsd = clamp(
         Number(
           (
-            4.6 -
-            stage * 3.25 -
+            4.8 -
+            stage * 3.45 -
             (exhaust / 32) * 0.42 +
             angleErr * 1.9 +
             (mode === "redocking" ? -0.35 : 0)
@@ -2373,9 +3030,11 @@ export const BIOINFORMATIKA_LAB_SIMULATIONS: BioLabSimulationConfig[] = [
         5.2,
       );
       const hbonds =
-        stage < 0.7
+        stage < 0.75
           ? 0
-          : clamp(Math.round((5 - angleErr * 3) * stage + (mode === "inhibitor" ? -1 : 0)), 1, 6);
+          : stage < 0.86
+            ? Math.max(1, Math.round(2 - angleErr))
+            : clamp(Math.round((5 - angleErr * 3) * stage + (mode === "inhibitor" ? -1 : 0)), 1, 6);
       return [
         {
           label: "Bog‘lanish energiyasi (ΔG)",

@@ -132,6 +132,7 @@ export function BioLab3DCanvas({
   // Mutable runtime ref so UI slider/step/label updates animate smoothly without rebuilding WebGL
   const stateRef = useRef<SimRuntimeState>({
     stage,
+    stepNumber: stepIndex + 1,
     mode,
     params,
     exploded,
@@ -139,6 +140,7 @@ export function BioLab3DCanvas({
   });
   stateRef.current = {
     stage,
+    stepNumber: stepIndex + 1,
     mode,
     params,
     exploded,
@@ -483,8 +485,8 @@ export function BioLab3DCanvas({
             </button>
           </div>
 
-          {/* 6-segment mini visual step progress bar */}
-          <div className="mt-2.5 flex items-center gap-1" aria-hidden="true">
+          {/* Multi-step mini visual progress bar */}
+          <div className="mt-2.5 flex items-center gap-0.5" aria-hidden="true">
             {Array.from({ length: totalSteps }).map((_, idx) => (
               <span
                 key={idx}

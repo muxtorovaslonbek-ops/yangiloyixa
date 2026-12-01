@@ -62,6 +62,7 @@ export function buildMacromolecule3DScene(): LabSceneInstance {
     ballStick: THREE.Group;
     surface: THREE.Mesh;
     hemeGroup: THREE.Group;
+    porphyrinMat: THREE.MeshStandardMaterial;
     o2Group: THREE.Group;
     feMat: THREE.MeshStandardMaterial;
   }
@@ -123,9 +124,10 @@ export function buildMacromolecule3DScene(): LabSceneInstance {
 
     // Prosthetic Heme Group (Porphyrin IX disc + central Fe2+ ion)
     const hemeGroup = new THREE.Group();
+    const porphyrinMat = makePbrMaterial(0xf59e0b, 0.24, 0.55, 0xd97706, 0.4);
     const porphyrin = new THREE.Mesh(
       new THREE.CylinderGeometry(0.44, 0.44, 0.085, 8),
-      makePbrMaterial(0xf59e0b, 0.24, 0.55, 0xd97706, 0.4),
+      porphyrinMat,
     );
     const feMat = makePbrMaterial(0xef4444, 0.16, 0.72, 0xef4444, 0.7);
     const feIon = new THREE.Mesh(new THREE.SphereGeometry(0.19, 16, 16), feMat);
@@ -174,6 +176,7 @@ export function buildMacromolecule3DScene(): LabSceneInstance {
       ballStick,
       surface,
       hemeGroup,
+      porphyrinMat,
       o2Group,
       feMat,
     });
@@ -191,7 +194,8 @@ export function buildMacromolecule3DScene(): LabSceneInstance {
     cameraPosition: [0, 2.5, 9.6],
     cameraTarget: [0, 0, 0],
     update: (elapsed, dt, state) => {
-      smoothStage = THREE.MathUtils.damp(smoothStage, state.stage, 4, dt);
+      const step = state.stepNumber || 1;
+      smoothStage = THREE.MathUtils.damp(smoothStage, state.stage, 4.5, dt);
       const sliderExplode = (state.params.explodeFactor ?? 0) / 100;
       const targetExplode = Math.max(sliderExplode, state.exploded ? 0.75 : 0);
       smoothExplode = THREE.MathUtils.damp(smoothExplode, targetExplode, 5, dt);
@@ -199,42 +203,66 @@ export function buildMacromolecule3DScene(): LabSceneInstance {
       const pO2 = state.params.pO2 ?? 85;
       const ph = state.params.bloodPh ?? 7.4;
       const p50 = 26.8 + (7.4 - ph) * 28;
-      const sat =
-        (Math.pow(pO2, 2.8) / (Math.pow(pO2, 2.8) + Math.pow(p50, 2.8))) *
-        clamp01(smoothStage * 1.15);
+      const sat = Math.pow(pO2, 2.8) / (Math.pow(pO2, 2.8) + Math.pow(p50, 2.8));
 
-      // Step 3 (0.52): 1 O2 binds; Step 4+ (0.70+): cooperative binding up to 4 O2
+      // Exact 10-step O2 binding choreography:
+      // s1-s4: 0 O2; s5: 1 O2; s6: 2 O2; s7: T->R cooperative shift (2 O2); s8: 4 O2 (high pO2); s9-s10: live Bohr pO2/pH
       const boundCount =
-        smoothStage < 0.45 ? 0 : smoothStage < 0.64 ? 1 : Math.min(4, Math.round(sat * 4));
+        step <= 4
+          ? 0
+          : step === 5
+            ? 1
+            : step <= 7
+              ? 2
+              : step === 8
+                ? Math.max(3, Math.min(4, Math.round(sat * 4)))
+                : Math.min(4, Math.round(sat * 4));
 
-      aura.rotation.y = elapsed * 0.14;
-      (aura.material as THREE.PointsMaterial).opacity = boundCount >= 3 ? 0.5 : 0.14;
+      aura.rotation.y = elapsed * (step >= 10 ? 0.25 : 0.14);
+      (aura.material as THREE.PointsMaterial).opacity =
+        step >= 10 ? 0.6 : boundCount >= 3 ? 0.42 : 0.12;
 
       tetramerGroup.rotation.y = elapsed * 0.22;
 
+      const isRState = step >= 7 && boundCount >= 2;
+
       subunits.forEach((s, idx) => {
+        // s1: only alpha1 & alpha2 (idx 0,1) visible; s2+: beta1 & beta2 join tetramer
+        const subVisible = idx < 2 || step >= 2;
+        s.group.visible = subVisible;
+        const targetSubScale = subVisible ? 1.0 : 0.01;
+        s.group.scale.setScalar(THREE.MathUtils.damp(s.group.scale.x, targetSubScale, 6, dt));
+
         const isBound = idx < boundCount;
-        const rShift = boundCount >= 2 ? 0.9 : 1.05; // Cooperative T->R compaction
+        const rShift = isRState ? 0.88 : 1.06; // Cooperative T->R compaction at step 7+
         const mult = rShift + smoothExplode * 0.85;
         s.group.position.copy(s.baseOffset).multiplyScalar(mult);
-        s.group.rotation.z = boundCount >= 2 ? 0.24 : -0.04; // ~15 deg allosteric rotation
+        const targetRotZ = isRState ? 0.28 : -0.04; // ~15 deg allosteric rotation
+        s.group.rotation.z = THREE.MathUtils.damp(s.group.rotation.z, targetRotZ, 5, dt);
 
         s.cartoon.visible = state.mode === "cartoon" || state.mode === "surface";
         s.ballStick.visible = state.mode === "ball-stick";
         s.surface.visible = state.mode === "surface";
 
-        s.feMat.emissiveIntensity = smoothStage >= 0.28 ? (isBound ? 1.25 : 0.72) : 0.18;
+        // s3: Heme porphyrin discs scale up & brighten; s4: Fe2+ ions ignite
+        const hemeScale = step >= 3 ? (step === 3 ? 1.28 : 1.1) : 0.65;
+        s.hemeGroup.scale.setScalar(THREE.MathUtils.damp(s.hemeGroup.scale.x, hemeScale, 6, dt));
+        s.porphyrinMat.emissiveIntensity = step >= 3 ? 0.72 : 0.12;
+        s.feMat.emissiveIntensity =
+          step >= 4 ? (isBound ? 1.35 : 0.95 + Math.sin(elapsed * 5 + idx) * 0.15) : 0.12;
 
+        // s5+: O2 molecules appear & dock progressively
         const outDir = s.baseOffset.clone().normalize();
         const targetO2 = isBound
           ? new THREE.Vector3(0, 0.36, 0)
           : outDir.multiplyScalar(2.05 + Math.sin(elapsed * 2 + idx) * 0.22);
-        s.o2Group.position.lerp(targetO2, Math.min(1, dt * 5));
+        s.o2Group.position.lerp(targetO2, Math.min(1, dt * 5.5));
         s.o2Group.rotation.y = elapsed * 1.6 + idx;
-        s.o2Group.visible = smoothStage >= 0.42;
+        s.o2Group.visible = step >= 5 && subVisible;
       });
 
       setLabLabelsVisible(root, state.showLabels);
+      if (step < 3) hemeLabel.visible = false;
     },
   };
 }
@@ -369,31 +397,54 @@ export function buildPdbHomologyScene(): LabSceneInstance {
     cameraPosition: [0, 2.0, 9.6],
     cameraTarget: [0, 0, 0],
     update: (elapsed, dt, state) => {
-      smoothStage = THREE.MathUtils.damp(smoothStage, state.stage, 4, dt);
+      const step = state.stepNumber || 1;
+      smoothStage = THREE.MathUtils.damp(smoothStage, state.stage, 4.5, dt);
       smoothExplode = THREE.MathUtils.damp(smoothExplode, state.exploded ? 1 : 0, 5, dt);
 
       const seqId = (state.params.seqIdentity ?? 68) / 100;
       const restraint = (state.params.restraintWeight ?? 85) / 100;
-      const pullStage = clamp01((smoothStage - 0.34) / 0.58);
+
+      // Exact 10-step homology modeling progression:
+      // s1-s2=0, s3=0.18, s4=0.24, s5=0.52, s6=0.84, s7=0.92, s8+=0.98
+      const baseConverge =
+        step <= 2
+          ? 0
+          : step === 3
+            ? 0.18
+            : step === 4
+              ? 0.26
+              : step === 5
+                ? 0.52
+                : step === 6
+                  ? 0.84
+                  : step === 7
+                    ? 0.92
+                    : 0.99;
       const converge = clamp01(
-        pullStage * (0.55 + seqId * 0.28 + restraint * 0.24) - smoothExplode * 0.55,
+        baseConverge * (0.72 + seqId * 0.18 + restraint * 0.16) - smoothExplode * 0.55,
       );
 
-      aura.rotation.y = elapsed * 0.14;
-      (aura.material as THREE.PointsMaterial).opacity = 0.12 + smoothStage * 0.42;
+      aura.rotation.y = elapsed * (step >= 10 ? 0.25 : 0.14);
+      (aura.material as THREE.PointsMaterial).opacity =
+        step >= 10 ? 0.62 : 0.1 + smoothStage * 0.34;
 
       assembly.rotation.y = elapsed * 0.24;
       templateMesh.position.x = -smoothExplode * 1.15;
-      templateMat.emissiveIntensity = smoothStage >= 0.28 ? 0.52 : 0.18;
+      // s1: template faint; s2+: PDB template brightens cleanly
+      templateMat.opacity = step >= 2 ? 0.68 : 0.2;
+      templateMat.emissiveIntensity = step >= 2 ? 0.58 : 0.1;
+
+      const jitterScale = step >= 8 ? 0.015 : 0.095;
 
       for (let i = 0; i < count; i++) {
         const isLoop = i >= 11 && i <= 15;
-        const loopPenalty = isLoop && smoothStage < 0.66 && state.mode !== "loop-refine" ? 0.28 : 0;
+        // s7+: loop segment (11-15) smooths completely
+        const loopPenalty = isLoop && step < 7 && state.mode !== "loop-refine" ? 0.34 : 0;
         const t = clamp01(converge - loopPenalty);
         _vA.lerpVectors(unfoldedPts[i], templatePts[i], t);
         _vA.x += smoothExplode * 1.15;
-        _vA.y += Math.sin(elapsed * 3.5 + i) * 0.085 * (1 - t);
-        targetBeads[i].position.copy(_vA);
+        _vA.y += Math.sin(elapsed * 3.5 + i) * jitterScale * (1 - t * 0.7);
+        targetBeads[i].position.lerp(_vA, Math.min(1, dt * 6));
       }
 
       for (let i = 1; i < count; i++) {
@@ -405,7 +456,8 @@ export function buildPdbHomologyScene(): LabSceneInstance {
         );
       }
 
-      const showSprings = smoothStage >= 0.44 && smoothStage < 0.94;
+      // s4-s9: green spatial restraint springs active; s10: springs release after validation
+      const showSprings = step >= 4 && step <= 9;
       restraintSprings.forEach((sp, idx) => {
         const bi = idx * 3;
         sp.visible = showSprings;
@@ -415,10 +467,16 @@ export function buildPdbHomologyScene(): LabSceneInstance {
         }
       });
 
-      const showSS = smoothStage >= 0.8;
+      // s9+: gold S-S disulfide bridge snaps closed between Cys6 & Cys18
+      const showSS = step >= 9;
       ssBridge.visible = showSS;
       if (showSS) {
-        positionCylinderBetween(ssBridge, targetBeads[6].position, targetBeads[18].position, 1);
+        positionCylinderBetween(
+          ssBridge,
+          targetBeads[6].position,
+          targetBeads[18].position,
+          step >= 10 ? 1.2 + Math.sin(elapsed * 5) * 0.12 : 1.0,
+        );
         ssLabel.position
           .addVectors(targetBeads[6].position, targetBeads[18].position)
           .multiplyScalar(0.5);
@@ -559,50 +617,112 @@ export function buildProteinFoldingScene(): LabSceneInstance {
     cameraPosition: [0, 2.0, 10.0],
     cameraTarget: [0, 0, 0],
     update: (elapsed, dt, state) => {
+      const step = state.stepNumber || 1;
       const temp = state.params.temperature ?? 37;
       const ph = state.params.solventPh ?? 7.2;
       const hydroDrive = (state.params.hydroDrive ?? 85) / 100;
       const heatDenat = clamp01((temp - 58) / 30);
       const phDenat = clamp01((Math.abs(ph - 7.2) - 1.6) / 3.2);
-      const targetFold = clamp01(
-        state.stage * hydroDrive * (1 - heatDenat * 0.92 - phDenat * 0.55),
-      );
+      const stabilityFactor = clamp01(hydroDrive * (1 - heatDenat * 0.92 - phDenat * 0.55));
 
-      smoothFold = THREE.MathUtils.damp(smoothFold, targetFold, 4, dt);
+      // Overall fold score used for pLDDT coloring & core sizing
+      const rawStepFold =
+        step === 1
+          ? 0.0
+          : step === 2
+            ? 0.14
+            : step === 3
+              ? 0.3
+              : step === 4
+                ? 0.45
+                : step === 5
+                  ? 0.56
+                  : step === 6
+                    ? 0.72
+                    : step === 7
+                      ? 0.86
+                      : step >= 8
+                        ? 1.0
+                        : 0.5;
+      const targetFold = clamp01(rawStepFold * stabilityFactor);
+
+      smoothFold = THREE.MathUtils.damp(smoothFold, targetFold, 4.5, dt);
       smoothExplode = THREE.MathUtils.damp(smoothExplode, state.exploded ? 1 : 0, 5, dt);
 
       const auraMat = aura.material as THREE.PointsMaterial;
       auraMat.color.setHex(heatDenat > 0.45 ? 0xf97316 : 0x38bdf8);
-      auraMat.opacity = heatDenat > 0.45 ? 0.6 : 0.15 + smoothFold * 0.4;
-      aura.rotation.y = elapsed * (0.14 + heatDenat * 0.6);
+      auraMat.opacity = heatDenat > 0.45 ? 0.65 : step >= 10 ? 0.6 : 0.12 + smoothFold * 0.38;
+      aura.rotation.y = elapsed * (0.14 + heatDenat * 0.65);
 
       proteinGroup.rotation.y = elapsed * 0.26;
-      const thermalJitter = 0.03 + heatDenat * 0.28;
+      const thermalJitter = 0.025 + heatDenat * 0.3;
 
       for (let i = 0; i < count; i++) {
-        // Two-phase realistic folding interpolation: Random Coil (0..0.45) -> Secondary Helices -> Compact Tertiary Globule (0.45..1.0)
-        if (smoothFold <= 0.45) {
-          _vA.lerpVectors(unfolded[i], secondaryStage[i], smoothFold / 0.45);
+        const isNTerm = i < 16;
+        const isBeta = i >= 16 && i < 26;
+        const isCTerm = i >= 26;
+
+        // Per-segment 10-step structural folding:
+        // s1: flat linear, s2: wave, s3: N-term coils first, s4: C-term coils, s5: beta hairpin, s6-s8: tertiary globule compaction
+        let secMix = 0;
+        let tertMix = 0;
+
+        if (heatDenat > 0.45) {
+          secMix = clamp01(smoothFold / 0.45);
+          tertMix = clamp01((smoothFold - 0.45) / 0.55);
+        } else if (step === 1) {
+          secMix = 0;
+          tertMix = 0;
+        } else if (step === 2) {
+          secMix = 0.22;
+          tertMix = 0;
+        } else if (step === 3) {
+          secMix = isNTerm ? 0.96 : isBeta ? 0.28 : 0.14;
+          tertMix = 0;
+        } else if (step === 4) {
+          secMix = isNTerm || isCTerm ? 1.0 : 0.45;
+          tertMix = 0;
+        } else if (step === 5) {
+          secMix = 1.0;
+          tertMix = isBeta ? 0.55 : 0.24;
+        } else if (step === 6) {
+          secMix = 1.0;
+          tertMix = 0.58;
+        } else if (step === 7) {
+          secMix = 1.0;
+          tertMix = 0.84;
         } else {
-          _vA.lerpVectors(secondaryStage[i], folded[i], (smoothFold - 0.45) / 0.55);
+          secMix = 1.0;
+          tertMix = 1.0;
         }
+
+        secMix = clamp01(secMix * stabilityFactor * 1.12);
+        tertMix = clamp01(tertMix * stabilityFactor * 1.12);
+
+        _vA.lerpVectors(unfolded[i], secondaryStage[i], secMix);
+        if (tertMix > 0.001) {
+          _vA.lerp(folded[i], tertMix);
+        }
+
         if (smoothExplode > 0.01) {
           _vA.multiplyScalar(1 + smoothExplode * 0.35);
         }
         _vA.x += Math.sin(elapsed * (3 + heatDenat * 10) + i * 1.3) * thermalJitter;
         _vA.y += Math.cos(elapsed * (3 + heatDenat * 10) + i * 0.9) * thermalJitter;
-        residues[i].mesh.position.copy(_vA);
+        residues[i].mesh.position.lerp(_vA, Math.min(1, dt * 6));
 
         const mat = residues[i].mat;
         if (state.mode === "alphafold") {
-          const localConf = clamp01(smoothFold * (i >= 16 && i < 26 ? 0.84 : 1.08));
+          const segFold = isNTerm && step === 3 ? 0.72 : smoothFold;
+          const confBoost = step >= 9 && heatDenat < 0.35 ? 1.16 : 1.0;
+          const localConf = clamp01(segFold * confBoost * (isBeta ? 0.86 : 1.06));
           if (localConf > 0.78) {
             mat.color.setHex(0x2563eb);
             mat.emissive.setHex(0x1d4ed8);
           } else if (localConf > 0.52) {
             mat.color.setHex(0x38bdf8);
             mat.emissive.setHex(0x0284c7);
-          } else if (localConf > 0.3) {
+          } else if (localConf > 0.28) {
             mat.color.setHex(0xfacc15);
             mat.emissive.setHex(0xca8a04);
           } else {
@@ -643,13 +763,16 @@ export function buildProteinFoldingScene(): LabSceneInstance {
       helixNLabel.position.copy(residues[7].mesh.position).add(new THREE.Vector3(-0.7, 1.35, 0));
       betaLabel.position.copy(residues[21].mesh.position).add(new THREE.Vector3(0, 1.25, 0));
 
-      const showCore = smoothFold > 0.52;
+      // Step 7+: gold Hydrophobic Core sphere turns on (collapses if heat-denatured)
+      const showCore = step >= 7 && smoothFold > 0.52;
       hydroCore.visible = showCore;
-      hydroCore.scale.setScalar(0.5 + smoothFold * 0.65);
-      coreMat.opacity = smoothFold * 0.28;
+      hydroCore.scale.setScalar(0.55 + smoothFold * 0.62);
+      coreMat.opacity = smoothFold * 0.32;
 
       setLabLabelsVisible(root, state.showLabels);
       if (!showCore) coreLabel.visible = false;
+      if (step < 3) helixNLabel.visible = false;
+      if (step < 5) betaLabel.visible = false;
     },
   };
 }
@@ -785,15 +908,16 @@ export function buildRasmolChimeraScene(): LabSceneInstance {
     cameraPosition: [0, 1.9, 9.0],
     cameraTarget: [0, 0, 0],
     update: (elapsed, dt, state) => {
-      smoothStage = THREE.MathUtils.damp(smoothStage, state.stage, 4, dt);
+      const step = state.stepNumber || 1;
+      smoothStage = THREE.MathUtils.damp(smoothStage, state.stage, 4.5, dt);
       smoothExplode = THREE.MathUtils.damp(smoothExplode, state.exploded ? 1 : 0, 5, dt);
 
       const cleft = state.params.cleftAperture ?? 5.4;
       const hCutoff = state.params.hbondCutoff ?? 3.2;
       const surfOp = (state.params.surfaceOpacity ?? 25) / 100;
 
-      aura.rotation.y = elapsed * 0.14;
-      (aura.material as THREE.PointsMaterial).opacity = 0.12 + smoothStage * 0.38;
+      aura.rotation.y = elapsed * (step >= 10 ? 0.25 : 0.14);
+      (aura.material as THREE.PointsMaterial).opacity = step >= 10 ? 0.6 : 0.1 + smoothStage * 0.3;
 
       lyzGroup.rotation.y = elapsed * 0.22;
 
@@ -801,13 +925,26 @@ export function buildRasmolChimeraScene(): LabSceneInstance {
       alphaLobe.position.x = -lobeShift;
       betaLobe.position.x = lobeShift;
 
+      // s1: only left alpha-lobe visible; s2+: right beta-lobe appears forming central cleft
+      const showBeta = step >= 2;
+      betaLobe.visible = showBeta;
+      betaLobe.scale.setScalar(
+        THREE.MathUtils.damp(betaLobe.scale.x, showBeta ? 1.0 : 0.01, 6, dt),
+      );
+
       glu35.position.set(-0.78, 0.15, 0.35);
       asp52.position.set(0.78, -0.1, 0.35);
-      const showCatalytic = smoothStage >= 0.44;
-      const highlightScale = showCatalytic ? 1.16 + Math.sin(elapsed * 4) * 0.08 : 0.62;
-      glu35.scale.setScalar(highlightScale);
-      asp52.scale.setScalar(highlightScale);
 
+      // s4: Glu35 scales up & pulses; s5: Asp52 also scales up & pulses
+      const gluScale = step >= 4 ? 1.2 + Math.sin(elapsed * 4.5) * 0.08 : 0.52;
+      const aspScale = step >= 5 ? 1.2 + Math.sin(elapsed * 4.5 + 1.2) * 0.08 : 0.52;
+      glu35.scale.setScalar(THREE.MathUtils.damp(glu35.scale.x, gluScale, 6, dt));
+      asp52.scale.setScalar(THREE.MathUtils.damp(asp52.scale.x, aspScale, 6, dt));
+      gluRing.visible = step >= 4;
+      aspRing.visible = step >= 5;
+
+      // s3+: structural color intensity kicks in
+      const colorBoost = step >= 3 ? 0.38 : 0.1;
       if (state.mode === "structure") {
         alphaMat.color.setHex(0xec4899);
         alphaMat.emissive.setHex(0xbe185d);
@@ -824,22 +961,34 @@ export function buildRasmolChimeraScene(): LabSceneInstance {
         betaMat.color.setHex(0x60a5fa);
         betaMat.emissive.setHex(0x1d4ed8);
       }
+      alphaMat.emissiveIntensity = colorBoost;
+      betaMat.emissiveIntensity = colorBoost;
 
-      const showSurface = smoothStage >= 0.92 || surfOp > 0.28;
-      surfaceShell.visible = showSurface && surfOp > 0.02;
-      surfMat.opacity = (smoothStage >= 0.92 ? Math.max(0.2, surfOp) : surfOp) * 0.48;
+      // s9+: translucent Van-der-Waals molecular surface shell activates
+      const showSurface = step >= 9 || surfOp > 0.35;
+      surfaceShell.visible = showSurface && (step >= 9 || surfOp > 0.02);
+      surfMat.opacity = (step >= 9 ? Math.max(0.26, surfOp) : surfOp) * 0.5;
 
-      const showLaser = smoothStage >= 0.62;
+      // s6+: ChimeraX distance laser caliper beam ignites between Glu35 and Asp52
+      const showLaser = step >= 6;
       caliperBeam.visible = showLaser;
       if (showLaser) {
         _vA.copy(glu35.position).add(alphaLobe.position);
         _vB.copy(asp52.position).add(betaLobe.position);
-        positionCylinderBetween(caliperBeam, _vA, _vB, 1.15);
+        positionCylinderBetween(
+          caliperBeam,
+          _vA,
+          _vB,
+          step === 6 ? 1.35 + Math.sin(elapsed * 6) * 0.15 : 1.15,
+        );
       }
 
-      const activeHb = smoothStage >= 0.8 ? Math.min(8, Math.round((hCutoff - 2.1) * 4.5)) : 0;
+      // s7: central 4 gold H-bonds (idx 2..5); s8+: all H-bonds up to hbondCutoff
+      const maxHbByCutoff = Math.min(8, Math.max(2, Math.round((hCutoff - 2.1) * 4.5)));
       hbondMeshes.forEach((hb, idx) => {
-        hb.visible = idx < activeHb;
+        const visibleByStep =
+          step === 7 ? idx >= 2 && idx <= 5 : step >= 8 ? idx < maxHbByCutoff : false;
+        hb.visible = visibleByStep;
         if (hb.visible) {
           const y = (idx - 3.5) * 0.55;
           _vA.set(-1.1 - lobeShift, y, Math.sin(idx) * 0.4);
@@ -849,6 +998,9 @@ export function buildRasmolChimeraScene(): LabSceneInstance {
       });
 
       setLabLabelsVisible(root, state.showLabels);
+      if (!showBeta) betaLabel.visible = false;
+      if (step < 4) gluLabel.visible = false;
+      if (step < 5) aspLabel.visible = false;
       if (!showLaser) laserLabel.visible = false;
     },
   };
@@ -910,11 +1062,10 @@ export function buildMolecularDockingScene(): LabSceneInstance {
     new THREE.Vector3(0.0, -0.95, -0.85),
     new THREE.Vector3(0.0, -0.45, 1.15),
   ];
+  const anchorRefs: { mesh: THREE.Mesh; mat: THREE.MeshStandardMaterial }[] = [];
   anchorPositions.forEach((pos, idx) => {
-    const anchor = new THREE.Mesh(
-      new THREE.SphereGeometry(0.2, 14, 14),
-      makePbrMaterial(0x60a5fa, 0.22, 0.3, 0x3b82f6, 0.5),
-    );
+    const aMat = makePbrMaterial(0x60a5fa, 0.22, 0.3, 0x3b82f6, 0.5);
+    const anchor = new THREE.Mesh(new THREE.SphereGeometry(0.2, 14, 14), aMat);
     anchor.position.copy(pos);
     tagInspectable(anchor, {
       title: `Retseptor Faol Qoldig‘i #${idx + 1}`,
@@ -923,6 +1074,7 @@ export function buildMolecularDockingScene(): LabSceneInstance {
         "Ligandning qutbli guruhlari bilan vodorod bog‘lari va elektrostatik kontaktlar hosil qiluvchi qoldiq.",
     });
     receptorGroup.add(anchor);
+    anchorRefs.push({ mesh: anchor, mat: aMat });
   });
 
   const receptorLabel = createLabelSprite("Retseptor Cho‘ntagi", "#38BDF8", 0.88);
@@ -1027,30 +1179,52 @@ export function buildMolecularDockingScene(): LabSceneInstance {
     cameraPosition: [0, 3.1, 9.2],
     cameraTarget: [0, 0.15, 0],
     update: (elapsed, dt, state) => {
-      smoothStage = THREE.MathUtils.damp(smoothStage, state.stage, 4, dt);
+      const step = state.stepNumber || 1;
+      smoothStage = THREE.MathUtils.damp(smoothStage, state.stage, 4.5, dt);
       smoothExplode = THREE.MathUtils.damp(smoothExplode, state.exploded ? 1 : 0, 5, dt);
 
       const gridSize = state.params.gridSize ?? 22;
       const ligandAngleDeg = state.params.ligandAngle ?? 0;
       const angleRad = THREE.MathUtils.degToRad(ligandAngleDeg);
 
-      aura.rotation.y = elapsed * 0.16;
-      (aura.material as THREE.PointsMaterial).opacity = smoothStage >= 0.8 ? 0.55 : 0.14;
+      aura.rotation.y = elapsed * (step >= 10 ? 0.28 : 0.16);
+      (aura.material as THREE.PointsMaterial).opacity = step >= 10 ? 0.62 : step >= 8 ? 0.36 : 0.12;
 
       chamberGroup.rotation.y = elapsed * 0.18;
 
-      const showGrid = smoothStage >= 0.28;
+      // s2+: 4 Binding Site anchor spheres brighten & scale up
+      anchorRefs.forEach(({ mesh, mat }, idx) => {
+        const aScale =
+          step >= 2 ? (step === 2 ? 1.28 + Math.sin(elapsed * 5 + idx) * 0.08 : 1.08) : 0.55;
+        mesh.scale.setScalar(THREE.MathUtils.damp(mesh.scale.x, aScale, 6, dt));
+        mat.emissiveIntensity = step >= 2 ? 0.95 : 0.12;
+      });
+
+      // s4+: AutoDock Grid Box wireframe ignites
+      const showGrid = step >= 4;
       const gridScale = gridSize / 22;
       gridBox.visible = showGrid;
       gridBox.scale.setScalar(THREE.MathUtils.damp(gridBox.scale.x, gridScale, 6, dt));
 
-      // Step 3 (0.54): approaches entry -> Step 4 (0.72): induced-fit lock -> Step 5-6 (0.88-1.0): H-bonds + affinity wave
-      const dockProgress = clamp01((smoothStage - 0.36) / 0.42);
+      // Exact 10-step Ligand trajectory:
+      // s1-s2: hidden; s3-s4: hovers at upper entry (2.75); s5: descends halfway (1.15) searching; s6+: seats in pocket (-0.22)
+      const showLigand = step >= 3;
+      ligandGroup.visible = showLigand;
+      const dockProgress = step <= 4 ? 0 : step === 5 ? 0.54 : 1.0;
       const targetY = THREE.MathUtils.lerp(2.75, -0.22, dockProgress) + smoothExplode * 1.45;
-      ligandGroup.position.y = THREE.MathUtils.damp(ligandGroup.position.y, targetY, 5, dt);
-      ligandGroup.position.x = Math.sin(elapsed * 1.8) * 0.22 * (1 - dockProgress);
-      ligandGroup.rotation.y = THREE.MathUtils.damp(ligandGroup.rotation.y, angleRad, 6, dt);
-      ligandGroup.rotation.z = Math.sin(elapsed * 1.4) * 0.15 * (1 - dockProgress);
+      ligandGroup.position.y = THREE.MathUtils.damp(ligandGroup.position.y, targetY, 5.5, dt);
+      ligandGroup.position.x =
+        step === 5
+          ? Math.sin(elapsed * 2.6) * 0.36
+          : Math.sin(elapsed * 1.6) * 0.18 * (1 - dockProgress);
+      const searchRot = step === 5 ? Math.sin(elapsed * 2.8) * 0.65 : 0;
+      ligandGroup.rotation.y = THREE.MathUtils.damp(
+        ligandGroup.rotation.y,
+        angleRad + searchRot,
+        6,
+        dt,
+      );
+      ligandGroup.rotation.z = Math.sin(elapsed * 1.5) * 0.16 * (1 - dockProgress);
 
       inhibitorCap.visible = state.mode === "inhibitor";
       if (state.mode === "redocking") {
@@ -1064,15 +1238,17 @@ export function buildMolecularDockingScene(): LabSceneInstance {
         ringMat.emissive.setHex(0x059669);
       }
 
-      // Induced-fit jaw contraction at step 4+
-      const fitClose = clamp01((smoothStage - 0.6) / 0.25) * 0.28 - smoothExplode * 0.65;
-      leftJaw.position.x = THREE.MathUtils.damp(leftJaw.position.x, fitClose, 5, dt);
-      rightJaw.position.x = THREE.MathUtils.damp(rightJaw.position.x, -fitClose, 5, dt);
+      // s7+: Induced-fit helical jaw contraction gently embraces ligand
+      const fitClose = (step >= 7 ? 0.32 : 0) - smoothExplode * 0.65;
+      leftJaw.position.x = THREE.MathUtils.damp(leftJaw.position.x, fitClose, 5.5, dt);
+      rightJaw.position.x = THREE.MathUtils.damp(rightJaw.position.x, -fitClose, 5.5, dt);
 
+      // s8: first 2 primary emerald H-bonds snap on; s9+: all 4 emerald H-bonds close (modulated by ligandAngle)
       const anglePenalty = Math.abs(ligandAngleDeg) / 90;
-      const showHbonds = smoothStage >= 0.8 && smoothExplode < 0.3;
       hbondMeshes.forEach((hb, idx) => {
-        const bondActive = showHbonds && (anglePenalty < 0.65 || idx < 2);
+        const bondActive =
+          smoothExplode < 0.3 &&
+          (step === 8 ? idx < 2 : step >= 9 ? anglePenalty < 0.65 || idx < 2 : false);
         hb.visible = bondActive;
         if (bondActive) {
           _vA.copy(anchorPositions[idx]);
@@ -1080,21 +1256,22 @@ export function buildMolecularDockingScene(): LabSceneInstance {
             .copy(ligandAtomPositions[idx])
             .applyEuler(ligandGroup.rotation)
             .add(ligandGroup.position);
-          positionCylinderBetween(hb, _vA, _vB, 1.12);
+          positionCylinderBetween(hb, _vA, _vB, 1.15);
         }
       });
 
-      // Expanding affinity confirmation ring at step 6
-      const showWave = smoothStage >= 0.94 && anglePenalty < 0.45;
+      // s10: expanding emerald affinity confirmation pulse ring
+      const showWave = step >= 10 && anglePenalty < 0.45;
       affinityRing.visible = showWave;
       if (showWave) {
-        const wp = (elapsed * 0.75) % 1;
-        affinityRing.scale.setScalar(1 + wp * 1.8);
-        affinityRingMat.opacity = (1 - wp) * 0.55;
+        const wp = (elapsed * 0.8) % 1;
+        affinityRing.scale.setScalar(1 + wp * 1.9);
+        affinityRingMat.opacity = (1 - wp) * 0.6;
       }
 
       setLabLabelsVisible(root, state.showLabels);
       if (!showGrid) gridLabel.visible = false;
+      if (!showLigand) ligandLabel.visible = false;
     },
   };
 }
