@@ -54,6 +54,7 @@ import { BizHaqimizdaSection } from "@/components/BizHaqimizdaSection";
 import { SorovnomaSection } from "@/components/SorovnomaSection";
 import { AdminMurojaatSection } from "@/components/AdminMurojaatSection";
 import { InteraktivLaboratoriyaSection } from "@/components/InteraktivLaboratoriyaSection";
+import { InteraktivLabLogo } from "@/components/InteraktivLabLogo";
 import { KutubxonaSection } from "@/components/KutubxonaSection";
 import {
   PWAInstallBanner,
@@ -143,8 +144,8 @@ const nav = [
   { icon: Library, label: "Kutubxona" },
   { icon: Languages, label: "Ingliz tili", img: icEn },
   { icon: Leaf, label: "Biologiya (Milliy sertifikat)", img: icBio },
-  { icon: Sparkles, label: "AI Teacher (Ustoz)", badge: "AI" },
-  { icon: FlaskConical, label: "Interaktiv laboratoriya", tabIndex: 11 },
+  { icon: FlaskConical, label: "Interaktiv laboratoriya", tabIndex: 11, labLogo: true },
+  { icon: Sparkles, label: "AI Teacher (Ustoz)", badge: "AI", tabIndex: 7 },
 ];
 const features = [
   { icon: BookOpen, t: "Darsliklar", d: "Universitet fanlari bo‘yicha darsliklar", c: "icon-blue" },
@@ -397,7 +398,9 @@ function Index() {
                 style={{ animationDelay: `${i * 60}ms` }}
                 className={`fade-up group flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left text-[14px] font-semibold transition-all duration-300 ${active === tabIdx ? "nav-active bg-primary-grad shadow-glow" : "hover:translate-x-1 hover:bg-navy-foreground/10"}`}
               >
-                {"img" in n && n.img ? (
+                {"labLogo" in n && n.labLogo ? (
+                  <InteraktivLabLogo className="h-5 w-5 shrink-0 transition-transform group-hover:scale-125" />
+                ) : "img" in n && n.img ? (
                   <img
                     src={n.img}
                     alt=""

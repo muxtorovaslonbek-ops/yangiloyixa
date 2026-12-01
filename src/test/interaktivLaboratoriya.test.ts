@@ -1,0 +1,83 @@
+import { describe, expect, it } from "vitest";
+import { BIOINFORMATIKA_LAB_TOPICS } from "@/data/bioinformatikaLabTopics";
+import {
+  BIOINFORMATIKA_LAB_SIMULATIONS,
+  getDefaultParamsForLab,
+  RESOLVED_BIOINFORMATIKA_LAB_SIMULATIONS,
+} from "@/data/bioinformatikaLabSimulations";
+
+describe("Interaktiv Laboratoriya — 10 ta Bioinformatika 3D Simulyatori (6 bosqichli)", () => {
+  it("barcha 10 ta Bioinformatika laboratoriyasi bilan 1-ga-1 bog‘langan va har birida PDF mavjud", () => {
+    expect(BIOINFORMATIKA_LAB_SIMULATIONS).toHaveLength(10);
+    expect(RESOLVED_BIOINFORMATIKA_LAB_SIMULATIONS).toHaveLength(10);
+    expect(BIOINFORMATIKA_LAB_TOPICS).toHaveLength(10);
+
+    const uniqueScenes = new Set(BIOINFORMATIKA_LAB_SIMULATIONS.map((s) => s.sceneType));
+    expect(uniqueScenes.size).toBe(10);
+
+    RESOLVED_BIOINFORMATIKA_LAB_SIMULATIONS.forEach(({ topic, config }, index) => {
+      expect(config.order).toBe(index + 1);
+      expect(config.labId).toBe(topic.id);
+      expect(topic.pdfUrl).toBeTruthy();
+      expect(topic.pdfUrl?.endsWith(".pdf")).toBe(true);
+    });
+  });
+
+  it("har bir laboratoriyada 6 ta chuqur reaksiya bosqichi, mexanizm, formula, 3D ko‘rsatma va legenda mavjud", () => {
+    for (const config of BIOINFORMATIKA_LAB_SIMULATIONS) {
+      expect(config.steps).toHaveLength(6);
+      expect(config.steps[5].visualStage).toBe(1);
+      expect(config.legend).toHaveLength(4);
+      expect(config.conclusion.length).toBeGreaterThan(20);
+      expect(config.modes.length).toBeGreaterThanOrEqual(3);
+      expect(config.modes.some((m) => m.id === config.defaultMode)).toBe(true);
+      expect(config.params).toHaveLength(3);
+
+      for (const p of config.params) {
+        expect(p.defaultValue).toBeGreaterThanOrEqual(p.min);
+        expect(p.defaultValue).toBeLessThanOrEqual(p.max);
+      }
+
+      const defaults = getDefaultParamsForLab(config);
+      for (let i = 0; i < config.steps.length; i++) {
+        const step = config.steps[i];
+        expect(step.index).toBe(i + 1);
+        expect(step.mechanism.length).toBeGreaterThan(20);
+        expect(step.formulaOrRule.length).toBeGreaterThan(5);
+        expect(step.visualCue.length).toBeGreaterThan(15);
+
+        const metrics = config.computeMetrics(step.visualStage, defaults, config.defaultMode);
+        expect(metrics).toHaveLength(4);
+        for (const m of metrics) {
+          expect(m.label.length).toBeGreaterThan(0);
+          expect(m.value.length).toBeGreaterThan(0);
+        }
+      }
+    }
+  });
+
+  it("8-laboratoriyada yuqori harorat (>75°C) issiqlik denaturatsiyasini keltirib chiqaradi", () => {
+    const lab8 = BIOINFORMATIKA_LAB_SIMULATIONS.find((l) => l.labId === "bioinf-lab-8");
+    expect(lab8).toBeDefined();
+    const defaults = getDefaultParamsForLab(lab8!);
+
+    const normalMetrics = lab8!.computeMetrics(1, { ...defaults, temperature: 37 }, "alphafold");
+    const hotMetrics = lab8!.computeMetrics(1, { ...defaults, temperature: 88 }, "alphafold");
+
+    expect(Number(normalMetrics[0].value)).toBeGreaterThan(Number(hotMetrics[0].value));
+    expect(hotMetrics[3].status).toBe("warning");
+  });
+
+  it("10-laboratoriyada (AutoDock) optimal doking ΔG ni pasaytiradi va RMSD < 2.0 Å ga tushiradi", () => {
+    const lab10 = BIOINFORMATIKA_LAB_SIMULATIONS.find((l) => l.labId === "bioinf-lab-10");
+    expect(lab10).toBeDefined();
+    const defaults = getDefaultParamsForLab(lab10!);
+
+    const docked = lab10!.computeMetrics(1, { ...defaults, ligandAngle: 0 }, "redocking");
+    const rotated = lab10!.computeMetrics(1, { ...defaults, ligandAngle: 85 }, "redocking");
+
+    expect(Number(docked[0].value)).toBeLessThan(-8.0);
+    expect(Number(docked[2].value)).toBeLessThan(2.0);
+    expect(Number(docked[0].value)).toBeLessThan(Number(rotated[0].value));
+  });
+});
