@@ -177,9 +177,18 @@ export function PdfSlideViewer({ url, title, compactHeight = false }: PdfSlideVi
     const el = scrollContainerRef.current;
     if (!el || typeof ResizeObserver === "undefined") return;
 
-    const ro = new ResizeObserver(() => measureWidth());
+    let rafId = 0;
+    const ro = new ResizeObserver(() => {
+      cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(() => {
+        measureWidth();
+      });
+    });
     ro.observe(el);
-    return () => ro.disconnect();
+    return () => {
+      cancelAnimationFrame(rafId);
+      ro.disconnect();
+    };
   }, [measureWidth, isFullscreen, compactHeight]);
 
   useEffect(() => {

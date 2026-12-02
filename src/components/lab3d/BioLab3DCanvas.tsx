@@ -11,10 +11,19 @@ import {
   Eye,
   EyeOff,
   Layers,
+  Loader2,
+  Maximize2,
+  Minimize2,
   MousePointerClick,
+  Pause,
+  Play,
   RotateCcw,
   RotateCw,
+  StepBack,
+  StepForward,
   Tag,
+  Volume2,
+  VolumeX,
   X,
 } from "lucide-react";
 import type { LabSceneType } from "@/data/bioinformatikaLabSimulations";
@@ -55,7 +64,13 @@ interface BioLab3DCanvasProps {
   stepVisualCue: string;
   stepResultMessage: string;
   nextStepActionLabel?: string;
+  onPrevStep?: () => void;
   onNextStep?: () => void;
+  isAutoPlaying?: boolean;
+  onToggleAutoPlay?: () => void;
+  isVoiceEnabled?: boolean;
+  voiceState?: "idle" | "loading" | "speaking" | "error";
+  onToggleVoice?: () => void;
   heightClassName?: string;
 }
 
@@ -115,16 +130,25 @@ export function BioLab3DCanvas({
   stepVisualCue,
   stepResultMessage,
   nextStepActionLabel,
+  onPrevStep,
   onNextStep,
-  heightClassName = "h-[460px] sm:h-[530px] lg:h-[570px]",
+  isAutoPlaying = false,
+  onToggleAutoPlay,
+  isVoiceEnabled = true,
+  voiceState = "idle",
+  onToggleVoice,
+  heightClassName = "h-[340px] sm:h-[480px] lg:h-[550px]",
 }: BioLab3DCanvasProps) {
   const mountRef = useRef<HTMLDivElement | null>(null);
   const [autoRotate, setAutoRotate] = useState(true);
   const [exploded, setExploded] = useState(false);
   const [showLabels, setShowLabels] = useState(true);
-  const [showGuide, setShowGuide] = useState(true);
+  const [showGuide, setShowGuide] = useState(() =>
+    typeof window === "undefined" ? true : window.innerWidth >= 640,
+  );
   const [dockOpen, setDockOpen] = useState(true);
   const [zenMode, setZenMode] = useState(false);
+  const [isFullscreen, setIsFullscreen] = useState(false);
   const [inspected, setInspected] = useState<InspectInfo | null>(null);
   const [webglError, setWebglError] = useState<string | null>(null);
   const [resetTick, setResetTick] = useState(0);
@@ -159,6 +183,22 @@ export function BioLab3DCanvas({
     setInspected(null);
     setExploded(false);
   }, [sceneType]);
+
+  useEffect(() => {
+    if (!isFullscreen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setIsFullscreen(false);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [isFullscreen]);
 
   useEffect(() => {
     if (resetTick === 0) return;
@@ -310,14 +350,26 @@ export function BioLab3DCanvas({
     canvas.addEventListener("webglcontextlost", onContextLost);
     canvas.addEventListener("webglcontextrestored", onContextRestored);
 
+    let resizeRafId = 0;
+    let lastObsW = width;
+    let lastObsH = height;
+
     const resizeObserver = new ResizeObserver((entries) => {
-      for (const entry of entries) {
-        const w = Math.max(Math.floor(entry.contentRect.width), 280);
-        const h = Math.max(Math.floor(entry.contentRect.height), 260);
+      const lastEntry = entries[entries.length - 1];
+      if (!lastEntry) return;
+      const w = Math.max(Math.floor(lastEntry.contentRect.width), 280);
+      const h = Math.max(Math.floor(lastEntry.contentRect.height), 260);
+      if (w === lastObsW && h === lastObsH) return;
+      lastObsW = w;
+      lastObsH = h;
+
+      cancelAnimationFrame(resizeRafId);
+      resizeRafId = requestAnimationFrame(() => {
+        if (disposed) return;
         camera.aspect = w / h;
         camera.updateProjectionMatrix();
         renderer.setSize(w, h, false);
-      }
+      });
     });
     resizeObserver.observe(container);
 
@@ -382,6 +434,7 @@ export function BioLab3DCanvas({
     return () => {
       disposed = true;
       cancelAnimationFrame(rafId);
+      cancelAnimationFrame(resizeRafId);
       window.clearTimeout(timerId);
       resizeObserver.disconnect();
       canvas.removeEventListener("pointerdown", onPointerDown);
@@ -406,12 +459,16 @@ export function BioLab3DCanvas({
 
   return (
     <div
-      className={`relative w-full overflow-hidden rounded-2xl border border-slate-800 bg-[#070B14] shadow-card ${heightClassName}`}
+      className={
+        isFullscreen
+          ? "fixed inset-0 z-50 h-dvh w-screen overflow-hidden bg-[#070B14]"
+          : `relative w-full overflow-hidden rounded-2xl border border-slate-800 bg-[#070B14] shadow-card ${heightClassName}`
+      }
     >
       {/* Dedicated empty mount div for Three.js canvas */}
       <div
         ref={mountRef}
-        className="h-full w-full cursor-grab active:cursor-grabbing"
+        className="h-full w-full cursor-grab touch-none active:cursor-grabbing"
         aria-label={`${labCode} 3D laboratoriya simulyatori`}
       />
 
@@ -419,7 +476,9 @@ export function BioLab3DCanvas({
       <div
         key={`flash-${stepId}`}
         aria-hidden="true"
-        className="lab-stage-flash pointer-events-none absolute inset-0 z-10 rounded-2xl"
+        className={`lab-stage-flash pointer-events-none absolute inset-0 z-10 ${
+          isFullscreen ? "" : "rounded-2xl"
+        }`}
       />
 
       {webglError && (
@@ -428,15 +487,19 @@ export function BioLab3DCanvas({
         </div>
       )}
 
-      {/* Top-Left Compact Lab & Active Step Readout (Solid dark surface — zero backdrop-blur) */}
+      {/* Top-Left Compact Lab & Active Step Readout */}
       {!zenMode && (
-        <div className="pointer-events-none absolute top-3 left-3 z-10 max-w-[68%] rounded-xl border border-slate-700/80 bg-slate-950/92 px-3.5 py-2 text-slate-100">
-          <div className="flex items-center gap-2 text-[11px] font-bold tracking-wide text-sky-400 uppercase">
-            <span className="font-mono">{labCode}</span>
-            <span className="text-slate-600">•</span>
+        <div className="pointer-events-none absolute top-3 left-3 z-10 max-w-[66%] rounded-xl border border-slate-700/80 bg-slate-950/92 px-3 py-2 text-slate-100 sm:max-w-[68%] sm:px-3.5">
+          <div className="flex items-center gap-1.5 text-[10px] font-bold tracking-wide text-sky-400 uppercase sm:gap-2 sm:text-[11px]">
+            <span className="font-mono shrink-0">{labCode}</span>
+            <span className="text-slate-600" aria-hidden="true">
+              /
+            </span>
             <span className="truncate">{equipmentLabel}</span>
           </div>
-          <p className="mt-0.5 truncate text-xs font-medium text-slate-200">{activeStepLabel}</p>
+          <p className="mt-0.5 truncate text-[11px] font-medium text-slate-200 sm:text-xs">
+            {activeStepLabel}
+          </p>
         </div>
       )}
 
@@ -445,32 +508,32 @@ export function BioLab3DCanvas({
         <button
           type="button"
           onClick={() => setZenMode((v) => !v)}
-          title={zenMode ? "Boshqaruvni ko‘rsatish" : "Toza 3D ko‘rinish (Zen)"}
-          className="flex min-h-[38px] items-center gap-1.5 rounded-xl border border-slate-700/80 bg-slate-950/92 px-3 text-xs font-semibold text-slate-200 transition-colors hover:border-sky-500/60 hover:text-white"
+          title={zenMode ? "Boshqaruvni ko‘rsatish" : "Toza 3D ko‘rinish"}
+          className="flex min-h-[40px] items-center gap-1.5 rounded-xl border border-slate-700/80 bg-slate-950/92 px-3 text-xs font-semibold whitespace-nowrap text-slate-200 transition-colors hover:border-sky-500/60 hover:text-white"
         >
           {zenMode ? (
-            <Eye className="h-3.5 w-3.5 text-sky-400" />
+            <Eye className="h-4 w-4 text-sky-400" />
           ) : (
-            <EyeOff className="h-3.5 w-3.5 text-slate-400" />
+            <EyeOff className="h-4 w-4 text-slate-400" />
           )}
           <span className="hidden sm:inline">{zenMode ? "Panelni ochish" : "Toza ko‘rinish"}</span>
         </button>
       </div>
 
-      {/* Live Visual + Textual Step Guidance Card (Re-animates cleanly on every step transition, zero backdrop-blur) */}
+      {/* Live Visual + Textual Step Guidance Card */}
       {showGuide && !zenMode && !inspected && (
         <div
           key={`guide-${stepId}`}
-          className="lab-guide-enter absolute bottom-16 left-3 z-10 w-[min(360px,calc(100%-1.5rem))] rounded-xl border border-sky-500/45 bg-slate-950/94 p-3.5 text-slate-100 shadow-lg"
+          className="lab-guide-enter absolute right-3 bottom-[4.5rem] left-3 z-10 max-h-[46%] overflow-y-auto rounded-xl border border-sky-500/45 bg-slate-950/94 p-3 text-slate-100 shadow-lg sm:right-auto sm:bottom-16 sm:w-[360px] sm:max-h-none sm:overflow-visible sm:p-3.5"
         >
           <div className="flex items-start justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-sky-500/20 font-mono text-xs font-extrabold text-sky-300">
+            <div className="flex min-w-0 items-center gap-2">
+              <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-sky-500/20 font-mono text-xs font-extrabold tabular-nums text-sky-300">
                 {stepIndex + 1}
               </div>
               <div className="min-w-0">
                 <p className="text-[10px] font-bold tracking-wide text-sky-400 uppercase">
-                  Vizual va matnli ko‘rsatma • {stepIndex + 1}/{totalSteps}
+                  Ko‘rsatma · {stepIndex + 1}/{totalSteps}
                 </p>
                 <h4 className="truncate text-xs font-extrabold text-white">{stepTitle}</h4>
               </div>
@@ -479,14 +542,14 @@ export function BioLab3DCanvas({
               type="button"
               onClick={() => setShowGuide(false)}
               aria-label="Ko‘rsatmani yashirish"
-              className="rounded-lg p-1 text-slate-400 transition-colors hover:bg-slate-800 hover:text-white"
+              className="flex min-h-[32px] min-w-[32px] shrink-0 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-slate-800 hover:text-white"
             >
-              <X className="h-3.5 w-3.5" />
+              <X className="h-4 w-4" />
             </button>
           </div>
 
           {/* Multi-step mini visual progress bar */}
-          <div className="mt-2.5 flex items-center gap-0.5" aria-hidden="true">
+          <div className="mt-2 flex items-center gap-0.5" aria-hidden="true">
             {Array.from({ length: totalSteps }).map((_, idx) => (
               <span
                 key={idx}
@@ -501,7 +564,7 @@ export function BioLab3DCanvas({
             ))}
           </div>
 
-          <div className="mt-2.5 space-y-1.5 text-[11px] leading-relaxed">
+          <div className="mt-2 space-y-1.5 text-[11px] leading-relaxed">
             <p className="text-slate-200">
               <span className="font-bold text-sky-300">3D da kuzating: </span>
               {stepVisualCue}
@@ -513,7 +576,7 @@ export function BioLab3DCanvas({
           </div>
 
           {onNextStep && (
-            <div className="mt-3 flex items-center justify-between gap-2 border-t border-slate-800 pt-2.5">
+            <div className="mt-2.5 flex items-center justify-between gap-2 border-t border-slate-800 pt-2">
               {isFinalStep ? (
                 <div className="flex items-center gap-1.5 text-[11px] font-bold text-emerald-400">
                   <CheckCircle2 className="lab-check-pop h-4 w-4 shrink-0" />
@@ -528,7 +591,7 @@ export function BioLab3DCanvas({
               <button
                 type="button"
                 onClick={onNextStep}
-                className="flex min-h-[32px] shrink-0 items-center gap-1 rounded-lg bg-sky-500 px-2.5 text-[11px] font-bold text-slate-950 transition-colors hover:bg-sky-400"
+                className="flex min-h-[34px] shrink-0 items-center gap-1 rounded-lg bg-sky-500 px-3 text-[11px] font-bold whitespace-nowrap text-slate-950 transition-colors hover:bg-sky-400"
               >
                 <span>{isFinalStep ? "Qayta boshlash" : "Keyingi"}</span>
                 <ArrowRight className="lab-arrow-nudge h-3.5 w-3.5" />
@@ -540,7 +603,7 @@ export function BioLab3DCanvas({
 
       {/* Click-to-Inspect Floating Explanation Card */}
       {inspected && !zenMode && (
-        <div className="lab-guide-enter absolute right-3 bottom-16 z-20 w-[min(330px,calc(100%-1.5rem))] rounded-xl border border-sky-500/60 bg-slate-950/95 p-3.5 text-slate-100 shadow-lg">
+        <div className="lab-guide-enter absolute right-3 bottom-[4.5rem] left-3 z-20 rounded-xl border border-sky-500/60 bg-slate-950/95 p-3.5 text-slate-100 shadow-lg sm:left-auto sm:bottom-16 sm:w-[330px]">
           <div className="flex items-start justify-between gap-2">
             <div>
               <p className="text-[11px] font-bold tracking-wide text-sky-400 uppercase">
@@ -552,7 +615,7 @@ export function BioLab3DCanvas({
               type="button"
               onClick={() => setInspected(null)}
               aria-label="Inspektorni yopish"
-              className="rounded-lg p-1 text-slate-400 transition-colors hover:bg-slate-800 hover:text-white"
+              className="flex min-h-[32px] min-w-[32px] items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-slate-800 hover:text-white"
             >
               <X className="h-4 w-4" />
             </button>
@@ -561,91 +624,200 @@ export function BioLab3DCanvas({
         </div>
       )}
 
-      {/* Bottom Collapsible 3D Viewport Utility Dock */}
-      {!zenMode && (
-        <div className="pointer-events-none absolute right-3 bottom-3 left-3 z-10 flex flex-wrap items-center justify-between gap-2">
-          <div className="pointer-events-auto hidden items-center gap-1.5 rounded-xl border border-slate-800 bg-slate-950/92 px-3 py-2 text-[11px] text-slate-300 md:flex">
+      {/* Bottom Utility Bar + Fullscreen / Restore Button (always accessible from bottom) */}
+      <div className="pointer-events-none absolute right-3 bottom-3 left-3 z-20 flex flex-wrap items-center justify-between gap-2">
+        {!zenMode && (
+          <div className="pointer-events-auto hidden items-center gap-1.5 rounded-xl border border-slate-800 bg-slate-950/92 px-3 py-2 text-[11px] text-slate-300 xl:flex">
             <MousePointerClick className="h-3.5 w-3.5 shrink-0 text-sky-400" />
-            <span className="max-w-[300px] truncate">{inspectHint}</span>
+            <span className="max-w-[260px] truncate">{inspectHint}</span>
           </div>
+        )}
 
-          <div className="pointer-events-auto ml-auto flex items-center gap-1 rounded-xl border border-slate-700/80 bg-slate-950/92 p-1">
-            {dockOpen && (
-              <>
+        <div className="pointer-events-auto ml-auto flex max-w-full flex-wrap items-center justify-end gap-1.5">
+          {/* Fullscreen Step & Voice Mini-Controls so users can navigate steps inside fullscreen */}
+          {isFullscreen && !zenMode && (
+            <div className="flex items-center gap-1 rounded-xl border border-slate-700/80 bg-slate-950/92 p-1">
+              {onPrevStep && (
                 <button
                   type="button"
-                  onClick={() => setShowGuide((v) => !v)}
-                  className={`flex min-h-[34px] items-center gap-1.5 rounded-lg px-2.5 text-xs font-semibold transition-colors ${
-                    showGuide
+                  onClick={onPrevStep}
+                  disabled={stepIndex === 0}
+                  title="Oldingi bosqich"
+                  aria-label="Oldingi bosqich"
+                  className="flex min-h-[38px] min-w-[38px] items-center justify-center rounded-lg text-slate-200 transition-colors hover:bg-slate-800 disabled:opacity-40"
+                >
+                  <StepBack className="h-4 w-4" />
+                </button>
+              )}
+              {onNextStep && (
+                <button
+                  type="button"
+                  onClick={onNextStep}
+                  title={isFinalStep ? "Qayta boshlash" : "Keyingi bosqich"}
+                  className="flex min-h-[38px] items-center gap-1.5 rounded-lg bg-slate-800 px-2.5 text-xs font-bold whitespace-nowrap text-white transition-colors hover:bg-slate-700"
+                >
+                  <StepForward className="h-3.5 w-3.5 text-sky-400" />
+                  <span className="font-mono tabular-nums">
+                    {stepIndex + 1}/{totalSteps}
+                  </span>
+                </button>
+              )}
+              {onToggleAutoPlay && (
+                <button
+                  type="button"
+                  onClick={onToggleAutoPlay}
+                  title={isAutoPlaying ? "Avto ijroni to‘xtatish" : "Avto ijro"}
+                  aria-label={isAutoPlaying ? "Avto ijroni to‘xtatish" : "Avto ijro"}
+                  className={`flex min-h-[38px] min-w-[38px] items-center justify-center rounded-lg transition-colors ${
+                    isAutoPlaying
                       ? "bg-amber-500/20 text-amber-300"
                       : "text-slate-300 hover:bg-slate-800 hover:text-white"
                   }`}
                 >
-                  <Compass className="h-3.5 w-3.5" />
-                  <span className="hidden sm:inline">Ko‘rsatma</span>
+                  {isAutoPlaying ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
                 </button>
-
+              )}
+              {onToggleVoice && (
                 <button
                   type="button"
-                  onClick={() => setShowLabels((v) => !v)}
-                  className={`flex min-h-[34px] items-center gap-1.5 rounded-lg px-2.5 text-xs font-semibold transition-colors ${
-                    showLabels
-                      ? "bg-violet-500/20 text-violet-300"
-                      : "text-slate-300 hover:bg-slate-800 hover:text-white"
+                  onClick={onToggleVoice}
+                  title={isVoiceEnabled ? "Ovozni o‘chirish" : "Ovozni yoqish"}
+                  aria-label={isVoiceEnabled ? "Ovozni o‘chirish" : "Ovozni yoqish"}
+                  className={`flex min-h-[38px] min-w-[38px] items-center justify-center rounded-lg transition-colors ${
+                    isVoiceEnabled
+                      ? voiceState === "speaking"
+                        ? "bg-emerald-500/20 text-emerald-300"
+                        : "bg-sky-500/20 text-sky-300"
+                      : "text-slate-400 hover:bg-slate-800 hover:text-white"
                   }`}
                 >
-                  <Tag className="h-3.5 w-3.5" />
-                  <span className="hidden sm:inline">Yorliqlar</span>
+                  {isVoiceEnabled && voiceState === "loading" ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : isVoiceEnabled ? (
+                    <Volume2 className="h-4 w-4" />
+                  ) : (
+                    <VolumeX className="h-4 w-4" />
+                  )}
                 </button>
+              )}
+            </div>
+          )}
 
-                <button
-                  type="button"
-                  onClick={() => setAutoRotate((v) => !v)}
-                  className={`flex min-h-[34px] items-center gap-1.5 rounded-lg px-2.5 text-xs font-semibold transition-colors ${
-                    autoRotate
-                      ? "bg-sky-500/20 text-sky-300"
-                      : "text-slate-300 hover:bg-slate-800 hover:text-white"
-                  }`}
-                >
-                  <RotateCw className="h-3.5 w-3.5" />
-                  <span className="hidden sm:inline">Aylanish</span>
-                </button>
+          {/* 3D Viewport Tools Dock */}
+          {!zenMode && (
+            <div className="flex max-w-full items-center gap-1 overflow-x-auto rounded-xl border border-slate-700/80 bg-slate-950/92 p-1 menu-scrollbar">
+              {dockOpen && (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => setShowGuide((v) => !v)}
+                    title="Bosqich ko‘rsatmasi"
+                    className={`flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-lg px-2.5 text-xs font-semibold whitespace-nowrap transition-colors ${
+                      showGuide
+                        ? "bg-amber-500/20 text-amber-300"
+                        : "text-slate-300 hover:bg-slate-800 hover:text-white"
+                    }`}
+                  >
+                    <Compass className="h-4 w-4" />
+                    <span className="hidden md:inline">Ko‘rsatma</span>
+                  </button>
 
-                <button
-                  type="button"
-                  onClick={() => setExploded((v) => !v)}
-                  className={`flex min-h-[34px] items-center gap-1.5 rounded-lg px-2.5 text-xs font-semibold transition-colors ${
-                    exploded
-                      ? "bg-emerald-500/20 text-emerald-300"
-                      : "text-slate-300 hover:bg-slate-800 hover:text-white"
-                  }`}
-                >
-                  <Layers className="h-3.5 w-3.5" />
-                  <span className="hidden sm:inline">Ajratish</span>
-                </button>
+                  <button
+                    type="button"
+                    onClick={() => setShowLabels((v) => !v)}
+                    title="3D yorliqlarni ko‘rsatish"
+                    className={`flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-lg px-2.5 text-xs font-semibold whitespace-nowrap transition-colors ${
+                      showLabels
+                        ? "bg-violet-500/20 text-violet-300"
+                        : "text-slate-300 hover:bg-slate-800 hover:text-white"
+                    }`}
+                  >
+                    <Tag className="h-4 w-4" />
+                    <span className="hidden md:inline">Yorliqlar</span>
+                  </button>
 
-                <button
-                  type="button"
-                  onClick={() => setResetTick((t) => t + 1)}
-                  className="flex min-h-[34px] items-center gap-1.5 rounded-lg px-2.5 text-xs font-semibold text-slate-300 transition-colors hover:bg-slate-800 hover:text-white"
-                >
-                  <RotateCcw className="h-3.5 w-3.5" />
-                  <span className="hidden sm:inline">Kamera</span>
-                </button>
+                  <button
+                    type="button"
+                    onClick={() => setAutoRotate((v) => !v)}
+                    title="Avto aylanish"
+                    className={`flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-lg px-2.5 text-xs font-semibold whitespace-nowrap transition-colors ${
+                      autoRotate
+                        ? "bg-sky-500/20 text-sky-300"
+                        : "text-slate-300 hover:bg-slate-800 hover:text-white"
+                    }`}
+                  >
+                    <RotateCw className="h-4 w-4" />
+                    <span className="hidden md:inline">Aylanish</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setExploded((v) => !v)}
+                    title="Qismlarni ajratib ko‘rsatish"
+                    className={`flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-lg px-2.5 text-xs font-semibold whitespace-nowrap transition-colors ${
+                      exploded
+                        ? "bg-emerald-500/20 text-emerald-300"
+                        : "text-slate-300 hover:bg-slate-800 hover:text-white"
+                    }`}
+                  >
+                    <Layers className="h-4 w-4" />
+                    <span className="hidden md:inline">Ajratish</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setResetTick((t) => t + 1)}
+                    title="Kamerani asl holatiga qaytarish"
+                    className="flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-lg px-2.5 text-xs font-semibold whitespace-nowrap text-slate-300 transition-colors hover:bg-slate-800 hover:text-white"
+                  >
+                    <RotateCcw className="h-4 w-4" />
+                    <span className="hidden md:inline">Kamera</span>
+                  </button>
+                </>
+              )}
+
+              <button
+                type="button"
+                onClick={() => setDockOpen((v) => !v)}
+                aria-label={dockOpen ? "Asboblar panelini yig‘ish" : "Asboblar panelini yoyish"}
+                title={dockOpen ? "Asboblar panelini yig‘ish" : "Asboblar panelini yoyish"}
+                className="flex min-h-[38px] min-w-[38px] shrink-0 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-slate-800 hover:text-white"
+              >
+                {dockOpen ? <ChevronDown className="h-4 w-4" /> : <ChevronUp className="h-4 w-4" />}
+              </button>
+            </div>
+          )}
+
+          {/* Dedicated Bottom Fullscreen / Restore Button */}
+          <button
+            type="button"
+            onClick={() => setIsFullscreen((v) => !v)}
+            aria-pressed={isFullscreen}
+            title={
+              isFullscreen
+                ? "3D sahnani asl holatiga qaytarish"
+                : "3D sahnani to‘liq ekranda ko‘rish"
+            }
+            className={`flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-xl px-3.5 text-xs font-bold whitespace-nowrap shadow-lg transition-colors ${
+              isFullscreen
+                ? "bg-sky-500 text-slate-950 hover:bg-sky-400"
+                : "border border-sky-500/45 bg-slate-950/92 text-sky-300 hover:border-sky-400 hover:bg-sky-500/20 hover:text-white"
+            }`}
+          >
+            {isFullscreen ? (
+              <>
+                <Minimize2 className="h-4 w-4 shrink-0" />
+                <span>Asl holatiga qaytarish</span>
+              </>
+            ) : (
+              <>
+                <Maximize2 className="h-4 w-4 shrink-0" />
+                <span>To‘liq ekran</span>
               </>
             )}
-
-            <button
-              type="button"
-              onClick={() => setDockOpen((v) => !v)}
-              aria-label={dockOpen ? "Asboblar panelini yig‘ish" : "Asboblar panelini yoyish"}
-              className="flex min-h-[34px] min-w-[34px] items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-slate-800 hover:text-white"
-            >
-              {dockOpen ? <ChevronDown className="h-4 w-4" /> : <ChevronUp className="h-4 w-4" />}
-            </button>
-          </div>
+          </button>
         </div>
-      )}
+      </div>
     </div>
   );
 }
