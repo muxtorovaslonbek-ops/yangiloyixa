@@ -186,14 +186,14 @@ export function DarsliklarSection({
   const [focusedSubject, setFocusedSubject] = useState<SubjectKey>(initialSubject);
 
   return (
-    <div className="space-y-5 px-3 pb-16 sm:space-y-6 sm:px-4 md:px-8">
+    <div className="mx-auto max-w-[1440px] space-y-5 px-3 pb-16 sm:space-y-6 sm:px-6 md:px-8">
       {/* Breadcrumb Header */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/80 pb-3.5 pt-2 sm:gap-4 sm:pb-4">
         <div className="flex items-center gap-3">
           <button
             type="button"
             onClick={onBack}
-            className="flex min-h-[40px] items-center gap-2 rounded-xl border border-border bg-card px-3.5 py-2 text-xs font-semibold text-foreground transition-all hover:bg-muted sm:px-4 sm:text-sm"
+            className="flex min-h-[42px] shrink-0 items-center gap-2 whitespace-nowrap rounded-xl border border-border bg-card px-3.5 py-2 text-xs font-semibold text-foreground transition-all hover:bg-muted sm:px-4 sm:text-sm"
           >
             <ArrowLeft className="h-4 w-4 text-primary" />
             <span>Bosh sahifaga qaytish</span>
@@ -205,7 +205,7 @@ export function DarsliklarSection({
           </div>
         </div>
 
-        <span className="rounded-lg bg-muted/60 px-2.5 py-1 text-xs font-semibold text-muted-foreground sm:bg-transparent sm:p-0">
+        <span className="text-xs font-semibold text-muted-foreground tabular-nums">
           {SUBJECTS.length} ta asosiy universitet fani
         </span>
       </div>
@@ -232,9 +232,10 @@ export function DarsliklarSection({
 
       {/* Subject Cards with Logos */}
       <div className="grid grid-cols-1 gap-4 sm:gap-6 md:grid-cols-2">
-        {SUBJECTS.map((subj) => {
+        {SUBJECTS.map((subj, idx) => {
           const Icon = subj.icon;
           const isFocused = focusedSubject === subj.id;
+          const isLastOdd = SUBJECTS.length % 2 === 1 && idx === SUBJECTS.length - 1;
           return (
             <div
               key={subj.id}
@@ -257,6 +258,8 @@ export function DarsliklarSection({
                 }
               }}
               className={`group flex cursor-pointer flex-col justify-between overflow-hidden rounded-2xl border bg-card shadow-card transition-all duration-300 active:scale-[0.99] sm:rounded-3xl sm:hover:-translate-y-1 sm:hover:shadow-glow ${
+                isLastOdd ? "md:col-span-2" : ""
+              } ${
                 isFocused
                   ? "border-primary ring-2 ring-primary/20"
                   : "border-border hover:border-primary/50"
@@ -300,15 +303,15 @@ export function DarsliklarSection({
                 {/* Body */}
                 <div className="space-y-3.5 p-4 sm:space-y-4 sm:p-5">
                   <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
-                    <span className="inline-flex items-center gap-1.5 rounded-lg bg-primary/10 px-2.5 py-1 font-semibold text-foreground sm:bg-transparent sm:p-0">
+                    <span className="inline-flex items-center gap-1.5 font-semibold text-foreground tabular-nums">
                       <Layers className="h-3.5 w-3.5 text-primary" />
                       {subj.topicsCount > 0 ? `${subj.topicsCount} ta mavzu` : "Mavzular tez kunda"}
                     </span>
                     <span
                       className={
                         subj.ready
-                          ? "rounded-lg bg-emerald-500/10 px-2.5 py-1 font-bold text-emerald-600 dark:text-emerald-400 sm:bg-transparent sm:p-0"
-                          : "rounded-lg bg-muted px-2.5 py-1 font-medium sm:bg-transparent sm:p-0"
+                          ? "font-bold text-emerald-600 dark:text-emerald-400"
+                          : "font-medium"
                       }
                     >
                       {subj.status}

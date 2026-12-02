@@ -332,7 +332,7 @@ export function BioinformatikaSection({ onBack, onAskAi }: BioinformatikaSection
         {/* Search & Module Filters (shown when section has topics) */}
         {currentSectionTopics.length > 0 && (
           <div className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-3.5 shadow-sm sm:gap-4 sm:p-4 lg:flex-row lg:items-center lg:justify-between">
-            <div className="flex items-center gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0">
+            <div className="menu-scrollbar flex items-center gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0">
               {(sectionTab === "maruza"
                 ? [
                     {

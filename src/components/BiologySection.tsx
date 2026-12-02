@@ -245,13 +245,13 @@ export function BiologySection({ onBack }: BiologySectionProps) {
   const currentResult = storedResults[activeVariant.id];
 
   return (
-    <div className="space-y-5 px-3 pb-16 sm:space-y-6 sm:px-4 md:px-8">
+    <div className="mx-auto max-w-[1440px] space-y-5 px-3 pb-16 sm:space-y-6 sm:px-6 md:px-8">
       {/* Top Breadcrumb & Controls */}
       <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground sm:text-sm">
           <button
             onClick={onBack}
-            className="flex items-center gap-1.5 font-medium transition-colors hover:text-primary"
+            className="flex min-h-[40px] items-center gap-1.5 whitespace-nowrap font-medium transition-colors hover:text-primary"
           >
             <ArrowLeft className="h-4 w-4 shrink-0" /> Bosh sahifa
           </button>
@@ -271,9 +271,9 @@ export function BiologySection({ onBack }: BiologySectionProps) {
               if (view === "test") setShowConfirmExit(true);
               else setView("list");
             }}
-            className="flex items-center gap-2 rounded-xl border border-border bg-card px-4 py-2 text-xs font-semibold shadow-sm transition-all hover:bg-muted"
+            className="flex min-h-[40px] items-center gap-2 whitespace-nowrap rounded-xl border border-border bg-card px-4 py-2 text-xs font-semibold shadow-sm transition-all hover:bg-muted"
           >
-            <RotateCcw className="h-3.5 w-3.5" /> Variantlar ro'yxatiga qaytish
+            <RotateCcw className="h-3.5 w-3.5 shrink-0" /> Variantlar ro'yxatiga qaytish
           </button>
         )}
       </div>
@@ -327,10 +327,10 @@ export function BiologySection({ onBack }: BiologySectionProps) {
 
           {/* Filter & Search Bar */}
           <div className="flex flex-col gap-3.5 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex items-center gap-2 overflow-x-auto pb-1">
+            <div className="menu-scrollbar flex items-center gap-2 overflow-x-auto pb-1.5 sm:flex-wrap sm:overflow-visible sm:pb-0">
               <button
                 onClick={() => setStatusFilter("all")}
-                className={`shrink-0 whitespace-nowrap rounded-xl px-3.5 py-2 text-xs font-bold transition-all sm:px-4 ${
+                className={`min-h-[40px] shrink-0 whitespace-nowrap rounded-xl px-3.5 py-2 text-xs font-bold transition-all sm:px-4 ${
                   statusFilter === "all"
                     ? "bg-primary text-primary-foreground shadow-glow"
                     : "border border-border bg-card text-muted-foreground hover:bg-muted"
@@ -340,7 +340,7 @@ export function BiologySection({ onBack }: BiologySectionProps) {
               </button>
               <button
                 onClick={() => setStatusFilter("completed")}
-                className={`shrink-0 whitespace-nowrap rounded-xl px-3.5 py-2 text-xs font-bold transition-all sm:px-4 ${
+                className={`min-h-[40px] shrink-0 whitespace-nowrap rounded-xl px-3.5 py-2 text-xs font-bold transition-all sm:px-4 ${
                   statusFilter === "completed"
                     ? "bg-primary text-primary-foreground shadow-glow"
                     : "border border-border bg-card text-muted-foreground hover:bg-muted"
@@ -350,7 +350,7 @@ export function BiologySection({ onBack }: BiologySectionProps) {
               </button>
               <button
                 onClick={() => setStatusFilter("uncompleted")}
-                className={`shrink-0 whitespace-nowrap rounded-xl px-3.5 py-2 text-xs font-bold transition-all sm:px-4 ${
+                className={`min-h-[40px] shrink-0 whitespace-nowrap rounded-xl px-3.5 py-2 text-xs font-bold transition-all sm:px-4 ${
                   statusFilter === "uncompleted"
                     ? "bg-primary text-primary-foreground shadow-glow"
                     : "border border-border bg-card text-muted-foreground hover:bg-muted"
@@ -567,7 +567,7 @@ export function BiologySection({ onBack }: BiologySectionProps) {
               </div>
             </div>
 
-            <div className="grid grid-cols-6 gap-1.5 sm:grid-cols-10 sm:gap-2 md:grid-cols-15 lg:grid-cols-30">
+            <div className="grid grid-cols-5 gap-1.5 min-[380px]:grid-cols-6 sm:grid-cols-10 sm:gap-2 md:grid-cols-15 lg:grid-cols-30">
               {activeVariant.questions.map((q, idx) => {
                 const isCurrent = idx === currentQuestionIndex;
                 const isAnswered = !!userAnswers[q.id];
@@ -587,7 +587,7 @@ export function BiologySection({ onBack }: BiologySectionProps) {
                   <button
                     key={q.id}
                     onClick={() => setCurrentQuestionIndex(idx)}
-                    className={`h-9 w-full rounded-xl text-xs transition-all ${btnClass}`}
+                    className={`min-h-[38px] w-full rounded-xl text-xs tabular-nums transition-all ${btnClass}`}
                   >
                     {idx + 1}
                   </button>
@@ -750,7 +750,7 @@ export function BiologySection({ onBack }: BiologySectionProps) {
                 <div className="flex flex-wrap items-center justify-center gap-3 pt-2 md:justify-start">
                   <button
                     onClick={() => handleStartVariant(activeVariant.id)}
-                    className="flex items-center gap-2 rounded-2xl bg-primary px-6 py-2.5 text-xs font-bold text-primary-foreground shadow-glow transition-all hover:bg-primary/90 hover:scale-105"
+                    className="flex min-h-[44px] items-center gap-2 whitespace-nowrap rounded-2xl bg-primary px-6 py-2.5 text-xs font-bold text-primary-foreground shadow-glow transition-all hover:bg-primary/90 sm:hover:scale-105"
                   >
                     <RotateCcw className="h-4 w-4" /> Qaytadan topshirish
                   </button>
@@ -762,13 +762,13 @@ export function BiologySection({ onBack }: BiologySectionProps) {
                         setView("list");
                       }
                     }}
-                    className="flex items-center gap-2 rounded-2xl border border-border bg-card px-5 py-2.5 text-xs font-bold transition-all hover:bg-muted"
+                    className="flex min-h-[44px] items-center gap-2 whitespace-nowrap rounded-2xl border border-border bg-card px-5 py-2.5 text-xs font-bold transition-all hover:bg-muted"
                   >
                     Keyingi variantga o'tish <ArrowRight className="h-4 w-4" />
                   </button>
                   <button
                     onClick={() => setView("list")}
-                    className="text-xs font-semibold text-muted-foreground hover:text-foreground"
+                    className="min-h-[40px] px-2 text-xs font-semibold text-muted-foreground hover:text-foreground"
                   >
                     Barcha variantlar
                   </button>
@@ -836,10 +836,10 @@ export function BiologySection({ onBack }: BiologySectionProps) {
                 <Filter className="h-5 w-5 text-primary" /> Savollar tahlili
               </h3>
 
-              <div className="flex items-center gap-2 overflow-x-auto pb-1">
+              <div className="menu-scrollbar flex items-center gap-2 overflow-x-auto pb-1.5 sm:flex-wrap sm:overflow-visible sm:pb-0">
                 <button
                   onClick={() => setReviewFilter("all")}
-                  className={`shrink-0 whitespace-nowrap rounded-xl px-3.5 py-2 text-xs font-bold transition-all sm:py-1.5 ${
+                  className={`min-h-[40px] shrink-0 whitespace-nowrap rounded-xl px-3.5 py-2 text-xs font-bold transition-all sm:py-1.5 ${
                     reviewFilter === "all"
                       ? "bg-primary text-primary-foreground shadow-glow"
                       : "border border-border bg-card text-muted-foreground hover:bg-muted"
@@ -849,7 +849,7 @@ export function BiologySection({ onBack }: BiologySectionProps) {
                 </button>
                 <button
                   onClick={() => setReviewFilter("correct")}
-                  className={`shrink-0 whitespace-nowrap rounded-xl px-3.5 py-2 text-xs font-bold transition-all sm:py-1.5 ${
+                  className={`min-h-[40px] shrink-0 whitespace-nowrap rounded-xl px-3.5 py-2 text-xs font-bold transition-all sm:py-1.5 ${
                     reviewFilter === "correct"
                       ? "bg-emerald-600 text-white shadow-glow"
                       : "border border-border bg-card text-muted-foreground hover:bg-muted"
@@ -859,7 +859,7 @@ export function BiologySection({ onBack }: BiologySectionProps) {
                 </button>
                 <button
                   onClick={() => setReviewFilter("incorrect")}
-                  className={`shrink-0 whitespace-nowrap rounded-xl px-3.5 py-2 text-xs font-bold transition-all sm:py-1.5 ${
+                  className={`min-h-[40px] shrink-0 whitespace-nowrap rounded-xl px-3.5 py-2 text-xs font-bold transition-all sm:py-1.5 ${
                     reviewFilter === "incorrect"
                       ? "bg-rose-600 text-white shadow-glow"
                       : "border border-border bg-card text-muted-foreground hover:bg-muted"
@@ -869,7 +869,7 @@ export function BiologySection({ onBack }: BiologySectionProps) {
                 </button>
                 <button
                   onClick={() => setReviewFilter("skipped")}
-                  className={`shrink-0 whitespace-nowrap rounded-xl px-3.5 py-2 text-xs font-bold transition-all sm:py-1.5 ${
+                  className={`min-h-[40px] shrink-0 whitespace-nowrap rounded-xl px-3.5 py-2 text-xs font-bold transition-all sm:py-1.5 ${
                     reviewFilter === "skipped"
                       ? "bg-muted text-foreground"
                       : "border border-border bg-card text-muted-foreground hover:bg-muted"
@@ -998,16 +998,16 @@ export function BiologySection({ onBack }: BiologySectionProps) {
               )}
             </p>
 
-            <div className="mt-6 flex items-center justify-end gap-3">
+            <div className="mt-6 flex flex-col-reverse gap-2.5 sm:flex-row sm:items-center sm:justify-end sm:gap-3">
               <button
                 onClick={() => setShowConfirmFinish(false)}
-                className="rounded-2xl border border-border px-4 py-2 text-xs font-bold hover:bg-muted"
+                className="min-h-[44px] w-full rounded-2xl border border-border px-4 py-2 text-xs font-bold hover:bg-muted sm:w-auto"
               >
                 Davom ettirish
               </button>
               <button
                 onClick={handleFinishTest}
-                className="rounded-2xl bg-emerald-600 px-5 py-2 text-xs font-bold text-white shadow-glow hover:bg-emerald-500"
+                className="min-h-[44px] w-full rounded-2xl bg-emerald-600 px-5 py-2 text-xs font-bold text-white shadow-glow hover:bg-emerald-500 sm:w-auto"
               >
                 Yakunlash va natijani ko'rish
               </button>
@@ -1028,10 +1028,10 @@ export function BiologySection({ onBack }: BiologySectionProps) {
               Agar hozir chiqsangiz, ushbu urinishdagi javoblaringiz saqlanmaydi.
             </p>
 
-            <div className="mt-6 flex items-center justify-end gap-3">
+            <div className="mt-6 flex flex-col-reverse gap-2.5 sm:flex-row sm:items-center sm:justify-end sm:gap-3">
               <button
                 onClick={() => setShowConfirmExit(false)}
-                className="rounded-2xl border border-border px-4 py-2 text-xs font-bold hover:bg-muted"
+                className="min-h-[44px] w-full rounded-2xl border border-border px-4 py-2 text-xs font-bold hover:bg-muted sm:w-auto"
               >
                 Yo'q, testda qolish
               </button>
@@ -1040,7 +1040,7 @@ export function BiologySection({ onBack }: BiologySectionProps) {
                   setShowConfirmExit(false);
                   setView("list");
                 }}
-                className="rounded-2xl bg-rose-600 px-5 py-2 text-xs font-bold text-white hover:bg-rose-500"
+                className="min-h-[44px] w-full rounded-2xl bg-rose-600 px-5 py-2 text-xs font-bold text-white hover:bg-rose-500 sm:w-auto"
               >
                 Ha, chiqish
               </button>

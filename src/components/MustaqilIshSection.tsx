@@ -608,14 +608,14 @@ Vazifalari:
   const checklistReadyCount = Object.values(readyChecks).filter(Boolean).length;
 
   return (
-    <div className="space-y-6 px-4 pb-16 md:px-8">
+    <div className="mx-auto max-w-[1440px] space-y-5 px-3 pb-16 sm:space-y-6 sm:px-6 md:px-8">
       {/* Top Breadcrumb */}
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border/80 pb-4 pt-2">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/80 pb-3.5 pt-2 sm:gap-4 sm:pb-4">
         <div className="flex items-center gap-3">
           <button
             type="button"
             onClick={onBack}
-            className="flex items-center gap-2 rounded-xl border border-border bg-card px-4 py-2 text-sm font-semibold text-foreground transition-all hover:bg-muted hover:shadow-sm"
+            className="flex min-h-[42px] shrink-0 items-center gap-2 whitespace-nowrap rounded-xl border border-border bg-card px-3.5 py-2 text-xs font-semibold text-foreground transition-all hover:bg-muted hover:shadow-sm sm:px-4 sm:text-sm"
           >
             <ArrowLeft className="h-4 w-4 text-primary" />
             <span>Bosh sahifaga qaytish</span>
@@ -689,7 +689,7 @@ Vazifalari:
       </section>
 
       {/* Main Tabs Navigation */}
-      <div className="flex items-center gap-2 overflow-x-auto border-b border-border pb-3 sm:flex-wrap">
+      <div className="menu-scrollbar flex items-center gap-2 overflow-x-auto border-b border-border pb-3 sm:flex-wrap sm:overflow-visible">
         {[
           { id: "tasks", label: "Topshiriqlar banki", icon: BookOpen },
           { id: "templates", label: "Tayyor namunalar (4 tur)", icon: FileText },
@@ -703,7 +703,7 @@ Vazifalari:
               key={tab.id}
               type="button"
               onClick={() => setActiveTab(tab.id as typeof activeTab)}
-              className={`flex shrink-0 items-center gap-2 whitespace-nowrap rounded-xl px-3.5 py-2 text-xs font-semibold transition-all sm:px-4 sm:py-2.5 sm:text-sm ${
+              className={`flex min-h-[42px] shrink-0 items-center gap-2 whitespace-nowrap rounded-xl px-3.5 py-2 text-xs font-semibold transition-all sm:px-4 sm:py-2.5 sm:text-sm ${
                 isActive
                   ? "bg-primary text-primary-foreground shadow-glow"
                   : "border border-border bg-card text-muted-foreground hover:bg-muted hover:text-foreground"
@@ -748,7 +748,7 @@ Vazifalari:
               <button
                 type="button"
                 onClick={() => setShowAddForm((v) => !v)}
-                className="flex items-center gap-2 whitespace-nowrap rounded-xl bg-primary px-4 py-2.5 text-xs font-bold text-primary-foreground shadow-sm transition-all hover:bg-primary/90"
+                className="flex min-h-[44px] w-full items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-primary px-4 py-2.5 text-xs font-bold text-primary-foreground shadow-sm transition-all hover:bg-primary/90 sm:w-auto"
               >
                 <Plus className="h-4 w-4" />
                 <span>Shaxsiy topshiriq qo‘shish</span>
@@ -756,9 +756,9 @@ Vazifalari:
             </div>
 
             {/* Subject & Type filters */}
-            <div className="flex flex-wrap items-center gap-4 border-t border-border/60 pt-4">
-              <div className="flex flex-wrap items-center gap-1.5">
-                <span className="mr-1 flex items-center gap-1 text-xs font-semibold text-muted-foreground">
+            <div className="flex flex-col gap-3 border-t border-border/60 pt-4 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4">
+              <div className="menu-scrollbar flex items-center gap-1.5 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0">
+                <span className="mr-1 flex shrink-0 items-center gap-1 text-xs font-semibold text-muted-foreground">
                   <SlidersHorizontal className="h-3.5 w-3.5" /> Fan:
                 </span>
                 {(
@@ -776,9 +776,9 @@ Vazifalari:
                     key={subj}
                     type="button"
                     onClick={() => setSubjectFilter(subj)}
-                    className={`rounded-lg px-2.5 py-1 text-xs font-medium transition-colors ${
+                    className={`min-h-[36px] shrink-0 whitespace-nowrap rounded-lg px-2.5 py-1 text-xs font-medium transition-colors ${
                       subjectFilter === subj
-                        ? "bg-primary text-primary-foreground font-bold"
+                        ? "bg-primary font-bold text-primary-foreground"
                         : "bg-muted text-muted-foreground hover:text-foreground"
                     }`}
                   >
@@ -787,17 +787,19 @@ Vazifalari:
                 ))}
               </div>
 
-              <div className="flex flex-wrap items-center gap-1.5">
-                <span className="mr-1 text-xs font-semibold text-muted-foreground">Turi:</span>
+              <div className="menu-scrollbar flex items-center gap-1.5 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0">
+                <span className="mr-1 shrink-0 text-xs font-semibold text-muted-foreground">
+                  Turi:
+                </span>
                 {(["Barchasi", "Referat", "Taqdimot", "Ilmiy esse", "Keys-stadi"] as const).map(
                   (t) => (
                     <button
                       key={t}
                       type="button"
                       onClick={() => setTypeFilter(t)}
-                      className={`rounded-lg px-2.5 py-1 text-xs font-medium transition-colors ${
+                      className={`min-h-[36px] shrink-0 whitespace-nowrap rounded-lg px-2.5 py-1 text-xs font-medium transition-colors ${
                         typeFilter === t
-                          ? "bg-navy text-white dark:bg-cyan dark:text-navy font-bold"
+                          ? "bg-navy font-bold text-white dark:bg-cyan dark:text-navy"
                           : "bg-muted text-muted-foreground hover:text-foreground"
                       }`}
                     >
@@ -925,8 +927,8 @@ Vazifalari:
                     }`}
                   >
                     <div>
-                      <div className="flex items-start justify-between gap-3">
-                        <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                      <div className="flex flex-wrap items-start justify-between gap-2.5">
+                        <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-muted-foreground">
                           <span className="font-bold text-primary">{task.subject}</span>
                           <span aria-hidden="true">·</span>
                           <span className="font-semibold text-foreground">{task.type}</span>
@@ -1075,58 +1077,64 @@ Vazifalari:
       {/* TAB 2: TAYYOR NAMUNALAR */}
       {/* ========================================================= */}
       {activeTab === "templates" && (
-        <div className="grid gap-6 lg:grid-cols-[300px_1fr]">
+        <div className="grid gap-5 lg:grid-cols-[300px_1fr] lg:gap-6">
           {/* Left selector */}
           <div className="space-y-2.5">
             <h3 className="text-sm font-bold text-foreground">Mustaqil ish turlari:</h3>
-            {TEMPLATE_FORMATS.map((tpl) => {
-              const Icon =
-                tpl.type === "Referat"
-                  ? FileText
-                  : tpl.type === "Taqdimot"
-                    ? Presentation
-                    : tpl.type === "Ilmiy esse"
-                      ? PenTool
-                      : Briefcase;
-              const isSelected = tpl.id === selectedTemplate.id;
-              return (
-                <button
-                  key={tpl.id}
-                  type="button"
-                  onClick={() => setSelectedTemplateId(tpl.id)}
-                  className={`flex w-full items-start gap-3 rounded-2xl border p-4 text-left transition-all ${
-                    isSelected
-                      ? "border-primary bg-primary/5 shadow-sm"
-                      : "border-border bg-card hover:bg-muted/50"
-                  }`}
-                >
-                  <div
-                    className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ${
-                      isSelected ? "bg-primary text-primary-foreground" : "bg-muted text-foreground"
+            <div className="grid grid-cols-1 gap-2.5 min-[420px]:grid-cols-2 lg:grid-cols-1">
+              {TEMPLATE_FORMATS.map((tpl) => {
+                const Icon =
+                  tpl.type === "Referat"
+                    ? FileText
+                    : tpl.type === "Taqdimot"
+                      ? Presentation
+                      : tpl.type === "Ilmiy esse"
+                        ? PenTool
+                        : Briefcase;
+                const isSelected = tpl.id === selectedTemplate.id;
+                return (
+                  <button
+                    key={tpl.id}
+                    type="button"
+                    onClick={() => setSelectedTemplateId(tpl.id)}
+                    className={`flex min-h-[60px] w-full items-start gap-3 rounded-2xl border p-3.5 text-left transition-all sm:p-4 ${
+                      isSelected
+                        ? "border-primary bg-primary/5 shadow-sm"
+                        : "border-border bg-card hover:bg-muted/50"
                     }`}
                   >
-                    <Icon className="h-5 w-5" />
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center justify-between">
-                      <span className="text-sm font-bold text-foreground">{tpl.type}</span>
-                      <ChevronRight
-                        className={`h-4 w-4 transition-transform ${
-                          isSelected ? "translate-x-0.5 text-primary" : "text-muted-foreground"
-                        }`}
-                      />
+                    <div
+                      className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ${
+                        isSelected
+                          ? "bg-primary text-primary-foreground"
+                          : "bg-muted text-foreground"
+                      }`}
+                    >
+                      <Icon className="h-5 w-5" />
                     </div>
-                    <p className="mt-0.5 text-xs text-muted-foreground">
-                      {tpl.volume} · {tpl.sourcesCount}
-                    </p>
-                  </div>
-                </button>
-              );
-            })}
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center justify-between gap-1">
+                        <span className="truncate text-sm font-bold text-foreground">
+                          {tpl.type}
+                        </span>
+                        <ChevronRight
+                          className={`h-4 w-4 shrink-0 transition-transform ${
+                            isSelected ? "translate-x-0.5 text-primary" : "text-muted-foreground"
+                          }`}
+                        />
+                      </div>
+                      <p className="mt-0.5 truncate text-xs text-muted-foreground">
+                        {tpl.volume} · {tpl.sourcesCount}
+                      </p>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
           {/* Right detail view */}
-          <div className="space-y-6 rounded-3xl border border-border bg-card p-6 shadow-card">
+          <div className="space-y-6 rounded-3xl border border-border bg-card p-4 shadow-card sm:p-6">
             <div className="flex flex-wrap items-start justify-between gap-4 border-b border-border pb-4">
               <div>
                 <p className="text-xs font-semibold text-primary">
@@ -1228,14 +1236,14 @@ Vazifalari:
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-2.5">
+              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                 <div>
                   <label className="font-semibold text-muted-foreground">Fakultet</label>
                   <input
                     type="text"
                     value={faculty}
                     onChange={(e) => setFaculty(e.target.value)}
-                    className="mt-1 w-full rounded-xl border border-border bg-muted/30 px-3 py-2 outline-none focus:border-primary"
+                    className="mt-1 min-h-[40px] w-full rounded-xl border border-border bg-muted/30 px-3 py-2 text-sm outline-none focus:border-primary sm:text-xs"
                   />
                 </div>
                 <div>
@@ -1244,19 +1252,19 @@ Vazifalari:
                     type="text"
                     value={department}
                     onChange={(e) => setDepartment(e.target.value)}
-                    className="mt-1 w-full rounded-xl border border-border bg-muted/30 px-3 py-2 outline-none focus:border-primary"
+                    className="mt-1 min-h-[40px] w-full rounded-xl border border-border bg-muted/30 px-3 py-2 text-sm outline-none focus:border-primary sm:text-xs"
                   />
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-2.5">
+              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                 <div>
                   <label className="font-semibold text-muted-foreground">Fan nomi</label>
                   <input
                     type="text"
                     value={builderSubject}
                     onChange={(e) => setBuilderSubject(e.target.value)}
-                    className="mt-1 w-full rounded-xl border border-border bg-muted/30 px-3 py-2 outline-none focus:border-primary"
+                    className="mt-1 min-h-[40px] w-full rounded-xl border border-border bg-muted/30 px-3 py-2 text-sm outline-none focus:border-primary sm:text-xs"
                   />
                 </div>
                 <div>
@@ -1264,7 +1272,7 @@ Vazifalari:
                   <select
                     value={builderType}
                     onChange={(e) => setBuilderType(e.target.value as TaskType)}
-                    className="mt-1 w-full rounded-xl border border-border bg-muted/30 px-3 py-2 outline-none focus:border-primary"
+                    className="mt-1 min-h-[40px] w-full rounded-xl border border-border bg-muted/30 px-3 py-2 text-sm outline-none focus:border-primary sm:text-xs"
                   >
                     <option value="Referat">Referat</option>
                     <option value="Taqdimot">Taqdimot</option>
@@ -1280,18 +1288,18 @@ Vazifalari:
                   rows={2}
                   value={builderTopic}
                   onChange={(e) => setBuilderTopic(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-border bg-muted/30 px-3 py-2 outline-none focus:border-primary"
+                  className="mt-1 w-full rounded-xl border border-border bg-muted/30 px-3 py-2 text-sm outline-none focus:border-primary sm:text-xs"
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-2.5">
+              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                 <div>
                   <label className="font-semibold text-muted-foreground">Talaba F.I.Sh.</label>
                   <input
                     type="text"
                     value={studentName}
                     onChange={(e) => setStudentName(e.target.value)}
-                    className="mt-1 w-full rounded-xl border border-border bg-muted/30 px-3 py-2 outline-none focus:border-primary"
+                    className="mt-1 min-h-[40px] w-full rounded-xl border border-border bg-muted/30 px-3 py-2 text-sm outline-none focus:border-primary sm:text-xs"
                   />
                 </div>
                 <div>
@@ -1300,19 +1308,19 @@ Vazifalari:
                     type="text"
                     value={studentGroup}
                     onChange={(e) => setStudentGroup(e.target.value)}
-                    className="mt-1 w-full rounded-xl border border-border bg-muted/30 px-3 py-2 outline-none focus:border-primary"
+                    className="mt-1 min-h-[40px] w-full rounded-xl border border-border bg-muted/30 px-3 py-2 text-sm outline-none focus:border-primary sm:text-xs"
                   />
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-2.5">
+              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                 <div>
                   <label className="font-semibold text-muted-foreground">Tekshiruvchi ustoz</label>
                   <input
                     type="text"
                     value={teacherName}
                     onChange={(e) => setTeacherName(e.target.value)}
-                    className="mt-1 w-full rounded-xl border border-border bg-muted/30 px-3 py-2 outline-none focus:border-primary"
+                    className="mt-1 min-h-[40px] w-full rounded-xl border border-border bg-muted/30 px-3 py-2 text-sm outline-none focus:border-primary sm:text-xs"
                   />
                 </div>
                 <div>
@@ -1321,7 +1329,7 @@ Vazifalari:
                     type="text"
                     value={cityYear}
                     onChange={(e) => setCityYear(e.target.value)}
-                    className="mt-1 w-full rounded-xl border border-border bg-muted/30 px-3 py-2 outline-none focus:border-primary"
+                    className="mt-1 min-h-[40px] w-full rounded-xl border border-border bg-muted/30 px-3 py-2 text-sm outline-none focus:border-primary sm:text-xs"
                   />
                 </div>
               </div>
@@ -1374,7 +1382,7 @@ Vazifalari:
             </div>
 
             {/* A4 Sheet Preview */}
-            <div className="rounded-3xl border border-border bg-white p-8 text-slate-900 shadow-card md:p-12">
+            <div className="rounded-3xl border border-border bg-white p-5 text-slate-900 shadow-card sm:p-8 md:p-12">
               <div className="mx-auto flex min-h-[460px] max-w-xl flex-col justify-between text-center font-serif">
                 <div className="space-y-1 text-xs md:text-sm">
                   <p className="font-bold">

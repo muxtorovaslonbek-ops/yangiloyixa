@@ -120,21 +120,21 @@ export function AdminMurojaatSection({ onBack }: AdminMurojaatSectionProps) {
   ].filter(Boolean).length;
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6 px-4 pb-16 md:px-8">
+    <div className="mx-auto max-w-6xl space-y-6 px-3 pb-16 sm:px-6 md:px-8">
       {/* Top Action Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+        <div className="flex flex-wrap items-center gap-3">
           <button
             type="button"
             onClick={onBack}
-            className="flex min-h-[40px] items-center gap-2 rounded-xl border border-border bg-card px-4 py-2 text-xs font-bold text-foreground shadow-xs transition-colors hover:bg-muted whitespace-nowrap shrink-0 sm:text-sm"
+            className="flex min-h-[42px] shrink-0 items-center gap-2 whitespace-nowrap rounded-xl border border-border bg-card px-4 py-2 text-xs font-bold text-foreground shadow-xs transition-colors hover:bg-muted sm:text-sm"
           >
             <ArrowLeft className="h-4 w-4 text-primary" />
             <span>Bosh sahifaga qaytish</span>
           </button>
 
-          <div className="flex items-center gap-2 border-l border-border pl-3">
-            <MessageSquare className="h-5 w-5 text-primary shrink-0" />
+          <div className="flex items-center gap-2 sm:border-l sm:border-border sm:pl-3">
+            <MessageSquare className="h-5 w-5 shrink-0 text-primary" />
             <h1 className="text-lg font-extrabold tracking-tight text-foreground sm:text-xl">
               Admin ga murojaat
             </h1>
@@ -426,7 +426,7 @@ export function AdminMurojaatSection({ onBack }: AdminMurojaatSectionProps) {
                   <legend className="text-sm font-semibold text-foreground">
                     Murojaat turi <span className="text-destructive">*</span>
                   </legend>
-                  <div className="grid grid-cols-3 gap-2.5">
+                  <div className="grid grid-cols-1 gap-2.5 min-[360px]:grid-cols-3">
                     {APPEAL_TYPES.map((typeOption) => {
                       const isSelected = formData.appealType === typeOption;
                       return (

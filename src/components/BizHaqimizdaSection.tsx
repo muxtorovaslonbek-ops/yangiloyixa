@@ -21,7 +21,7 @@ export function BizHaqimizdaSection({ onBack }: BizHaqimizdaSectionProps) {
   }, []);
 
   return (
-    <div className="space-y-10 px-4 pb-16 md:px-8">
+    <div className="mx-auto max-w-[1440px] space-y-8 px-3 pb-16 sm:space-y-10 sm:px-6 md:px-8">
       {/* Full-Height Hero Section with Video Background */}
       <section className="relative min-h-[60vh] w-full overflow-hidden rounded-3xl bg-slate-950 shadow-card sm:min-h-[calc(100vh-112px)]">
         {/* Background Autoplay Loop Muted Video */}
@@ -57,7 +57,7 @@ export function BizHaqimizdaSection({ onBack }: BizHaqimizdaSectionProps) {
           <button
             type="button"
             onClick={onBack}
-            className="flex items-center gap-2 rounded-xl border border-white/25 bg-white/10 px-3.5 py-2 text-xs font-bold text-white backdrop-blur-md transition-colors hover:bg-white/20 sm:px-4 md:text-sm"
+            className="flex min-h-[42px] shrink-0 items-center gap-2 whitespace-nowrap rounded-xl border border-white/25 bg-white/10 px-3.5 py-2 text-xs font-bold text-white backdrop-blur-md transition-colors hover:bg-white/20 sm:px-4 md:text-sm"
           >
             <ArrowLeft className="h-4 w-4 text-cyan" />
             <span>Bosh sahifaga qaytish</span>

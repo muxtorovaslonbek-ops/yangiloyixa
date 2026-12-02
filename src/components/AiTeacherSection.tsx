@@ -117,6 +117,7 @@ export function AiTeacherSection({
   const [inputPrompt, setInputPrompt] = useState<string>(initialPrompt);
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [confirmClear, setConfirmClear] = useState<boolean>(false);
 
   // Initialize messages from localStorage or welcome message
   const [messages, setMessages] = useState<Message[]>(() => {
@@ -246,47 +247,71 @@ Kerakli bo'limni tanlang yoki savolingizni to'g'ridan-to'g'ri yozing!`,
   };
 
   const handleClearChat = () => {
-    if (confirm("Haqiqatan ham barcha xabarlar tarixini tozalamoqchimisiz?")) {
-      const initial = [
-        {
-          id: "welcome-1",
-          role: "assistant" as const,
-          content: "Chat tarixi tozalandi. Yangi savolingizni berishingiz mumkin!",
-          timestamp: "Hozir",
-        },
-      ];
-      setMessages(initial);
-      localStorage.removeItem("eduuni_ai_teacher_chat");
-    }
+    const initial = [
+      {
+        id: "welcome-1",
+        role: "assistant" as const,
+        content: "Chat tarixi tozalandi. Yangi savolingizni berishingiz mumkin!",
+        timestamp: "Hozir",
+      },
+    ];
+    setMessages(initial);
+    setConfirmClear(false);
+    localStorage.removeItem("eduuni_ai_teacher_chat");
   };
 
   const currentSuggestions = SUGGESTIONS[selectedCategory] ?? SUGGESTIONS["all"] ?? [];
 
   return (
-    <div className="space-y-6 px-4 pb-16 md:px-8">
+    <div className="mx-auto max-w-[1440px] space-y-5 px-3 pb-16 sm:space-y-6 sm:px-6 md:px-8">
       {/* Top Breadcrumb & Controls */}
-      <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
-        <div className="flex items-center gap-2 text-sm text-muted-foreground">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/80 pb-3.5 pt-2 sm:gap-4 sm:pb-4">
+        <div className="flex items-center gap-3">
           <button
+            type="button"
             onClick={onBack}
-            className="flex items-center gap-1.5 font-medium transition-colors hover:text-primary"
+            className="flex min-h-[42px] shrink-0 items-center gap-2 whitespace-nowrap rounded-xl border border-border bg-card px-3.5 py-2 text-xs font-semibold text-foreground transition-all hover:bg-muted sm:px-4 sm:text-sm"
           >
-            <ArrowLeft className="h-4 w-4" /> Bosh sahifa
+            <ArrowLeft className="h-4 w-4 text-primary" />
+            <span>Bosh sahifaga qaytish</span>
           </button>
-          <span>/</span>
-          <span className="font-semibold text-foreground">
-            AI Teacher (Sun'iy Intellekt Ustozi)
-          </span>
+          <div className="hidden items-center gap-2 text-xs text-muted-foreground sm:flex">
+            <span>EduUni</span>
+            <span>/</span>
+            <span className="font-semibold text-foreground">
+              AI Teacher (Sun'iy Intellekt Ustozi)
+            </span>
+          </div>
         </div>
 
         <div className="flex items-center gap-2">
-          <button
-            onClick={handleClearChat}
-            className="flex items-center gap-1.5 rounded-xl border border-border bg-card px-3 py-1.5 text-xs font-semibold text-muted-foreground transition-all hover:bg-muted hover:text-rose-500"
-            title="Chat tarixini tozalash"
-          >
-            <Trash2 className="h-3.5 w-3.5" /> Tozalash
-          </button>
+          {confirmClear ? (
+            <div className="flex items-center gap-1.5 rounded-xl border border-rose-500/30 bg-rose-500/5 p-1">
+              <button
+                type="button"
+                onClick={handleClearChat}
+                className="min-h-[34px] whitespace-nowrap rounded-lg bg-rose-600 px-3 py-1 text-xs font-bold text-white transition-colors hover:bg-rose-500"
+              >
+                Tasdiqlash
+              </button>
+              <button
+                type="button"
+                onClick={() => setConfirmClear(false)}
+                className="min-h-[34px] whitespace-nowrap rounded-lg px-2.5 py-1 text-xs font-semibold text-muted-foreground hover:bg-muted hover:text-foreground"
+              >
+                Bekor
+              </button>
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setConfirmClear(true)}
+              className="flex min-h-[40px] items-center gap-1.5 whitespace-nowrap rounded-xl border border-border bg-card px-3.5 py-1.5 text-xs font-semibold text-muted-foreground transition-all hover:bg-muted hover:text-rose-500"
+              title="Chat tarixini tozalash"
+            >
+              <Trash2 className="h-3.5 w-3.5" /> Tozalash
+            </button>
+          )}
         </div>
       </div>
 
@@ -322,8 +347,8 @@ Kerakli bo'limni tanlang yoki savolingizni to'g'ridan-to'g'ri yozing!`,
         </div>
       </section>
 
-      {/* Category Pills Navigation */}
-      <div className="flex items-center gap-2 overflow-x-auto pb-1 border-b border-border">
+      {/* Category Navigation */}
+      <div className="menu-scrollbar flex items-center gap-2 overflow-x-auto border-b border-border pb-2.5 sm:flex-wrap sm:overflow-visible">
         {CATEGORIES.map((cat) => {
           const isSelected = selectedCategory === cat.id;
           const Icon = cat.icon;
@@ -331,14 +356,15 @@ Kerakli bo'limni tanlang yoki savolingizni to'g'ridan-to'g'ri yozing!`,
           return (
             <button
               key={cat.id}
+              type="button"
               onClick={() => setSelectedCategory(cat.id)}
-              className={`flex shrink-0 items-center gap-2 rounded-2xl px-4 py-2.5 text-xs font-bold transition-all ${
+              className={`flex min-h-[42px] shrink-0 items-center gap-2 whitespace-nowrap rounded-xl px-3.5 py-2 text-xs font-bold transition-all sm:px-4 ${
                 isSelected
                   ? "bg-primary text-primary-foreground shadow-glow"
-                  : "border border-border bg-card text-muted-foreground hover:bg-muted"
+                  : "border border-border bg-card text-muted-foreground hover:bg-muted hover:text-foreground"
               }`}
             >
-              <Icon className="h-4 w-4" />
+              <Icon className="h-4 w-4 shrink-0" />
               <span>{cat.label}</span>
             </button>
           );
@@ -346,20 +372,21 @@ Kerakli bo'limni tanlang yoki savolingizni to'g'ridan-to'g'ri yozing!`,
       </div>
 
       {/* Quick Suggestions */}
-      <div className="rounded-2xl border border-border bg-card p-4 shadow-sm">
-        <div className="flex items-center gap-2 text-xs font-bold text-muted-foreground mb-2.5">
-          <Lightbulb className="h-4 w-4 text-amber-500" />
+      <div className="rounded-2xl border border-border bg-card p-3.5 shadow-sm sm:p-4">
+        <div className="mb-2.5 flex items-center gap-2 text-xs font-bold text-muted-foreground">
+          <Lightbulb className="h-4 w-4 shrink-0 text-amber-500" />
           <span>
             Tavsiya etilgan ilmiy savollar (
             {CATEGORIES.find((c) => c.id === selectedCategory)?.label}):
           </span>
         </div>
-        <div className="flex flex-wrap gap-2">
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
           {currentSuggestions.map((sug, idx) => (
             <button
               key={idx}
+              type="button"
               onClick={() => handleSendMessage(sug)}
-              className="rounded-xl border border-border bg-background px-3 py-1.5 text-xs text-left text-muted-foreground transition-all hover:border-primary hover:text-foreground hover:bg-primary/5"
+              className="min-h-[42px] rounded-xl border border-border bg-background px-3 py-2 text-left text-xs leading-snug text-muted-foreground transition-all hover:border-primary hover:bg-primary/5 hover:text-foreground"
             >
               "{sug}"
             </button>
@@ -368,9 +395,9 @@ Kerakli bo'limni tanlang yoki savolingizni to'g'ridan-to'g'ri yozing!`,
       </div>
 
       {/* Chat Messages Container */}
-      <div className="rounded-3xl border border-border bg-card shadow-card min-h-[480px] flex flex-col justify-between overflow-hidden">
+      <div className="flex min-h-[420px] flex-col justify-between overflow-hidden rounded-3xl border border-border bg-card shadow-card sm:min-h-[480px]">
         {/* Messages List */}
-        <div className="p-4 md:p-6 space-y-6 overflow-y-auto max-h-[600px]">
+        <div className="max-h-[56dvh] space-y-5 overflow-y-auto p-3.5 sm:max-h-[580px] sm:space-y-6 sm:p-5 md:p-6">
           {messages.map((msg) => {
             const isUser = msg.role === "user";
 
@@ -489,14 +516,14 @@ Kerakli bo'limni tanlang yoki savolingizni to'g'ridan-to'g'ri yozing!`,
                 onChange={(e) => setInputPrompt(e.target.value)}
                 placeholder="Savolingizni kiriting (masalan: DNK formulalari, Kurs ishi rejasi, Present Perfect qoidalari)..."
                 disabled={isLoading}
-                className="w-full rounded-2xl border border-border bg-card px-3.5 py-2.5 text-xs text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary disabled:opacity-50 sm:px-4 sm:py-3 md:text-sm"
+                className="min-h-[44px] w-full rounded-2xl border border-border bg-card px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary disabled:opacity-50 sm:px-4 sm:py-3"
               />
             </div>
 
             <button
               type="submit"
               disabled={isLoading || !inputPrompt.trim()}
-              className="flex shrink-0 items-center justify-center gap-2 rounded-2xl bg-primary px-4 py-2.5 text-xs font-bold text-primary-foreground shadow-glow transition-all hover:scale-105 hover:bg-primary/90 disabled:pointer-events-none disabled:opacity-40 sm:px-5 sm:py-3 md:text-sm"
+              className="flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center gap-2 rounded-2xl bg-primary px-3.5 py-2.5 text-xs font-bold text-primary-foreground shadow-glow transition-all hover:bg-primary/90 disabled:pointer-events-none disabled:opacity-40 sm:px-5 sm:py-3 md:text-sm"
             >
               <Send className="h-4 w-4" />
               <span className="hidden sm:inline">Yuborish</span>

@@ -212,14 +212,16 @@ export function KursIshiSection({ onBack }: KursIshiSectionProps) {
             O'zbekiston Oliy ta'lim tizimidagi rasmiy standart reja quyidagi strukturadan iborat:
           </p>
 
-          <div className="rounded-2xl border border-border bg-card p-5 space-y-3 font-mono text-xs">
-            <div className="flex items-center justify-between border-b border-border/80 pb-2 font-bold text-foreground font-sans">
+          <div className="rounded-2xl border border-border bg-card p-4 sm:p-5 space-y-3 font-mono text-xs">
+            <div className="flex items-center justify-between gap-3 border-b border-border/80 pb-2 font-bold text-foreground font-sans">
               <span>Bo'lim nomi</span>
-              <span>Tavsiya etilgan hajm</span>
+              <span className="shrink-0">Tavsiya etilgan hajm</span>
             </div>
-            <div className="flex items-center justify-between text-primary font-bold">
-              <span>KIRISH — mavzuning dolzarbligi, maqsad, vazifalar, ob'ekt va predmet</span>
-              <span>2-3 bet</span>
+            <div className="flex flex-wrap items-start justify-between gap-2 text-primary font-bold">
+              <span className="min-w-0 flex-1">
+                KIRISH — mavzuning dolzarbligi, maqsad, vazifalar, ob'ekt va predmet
+              </span>
+              <span className="shrink-0 tabular-nums">2-3 bet</span>
             </div>
             <div className="pl-2 border-l-2 border-primary/40 space-y-1">
               <div className="font-bold text-foreground">
@@ -234,7 +236,7 @@ export function KursIshiSection({ onBack }: KursIshiSectionProps) {
               <div className="text-muted-foreground pl-3">
                 1.3. Xorijiy va mahalliy tajriba tahlili
               </div>
-              <div className="text-right text-[11px] text-primary font-semibold">
+              <div className="text-right text-[11px] text-primary font-semibold tabular-nums">
                 Jami: 10-15 bet
               </div>
             </div>
@@ -251,17 +253,17 @@ export function KursIshiSection({ onBack }: KursIshiSectionProps) {
               <div className="text-muted-foreground pl-3">
                 2.3. Muammolarni bartaraf etish bo'yicha taklif va tavsiyalar
               </div>
-              <div className="text-right text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold">
+              <div className="text-right text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold tabular-nums">
                 Jami: 10-15 bet
               </div>
             </div>
-            <div className="flex items-center justify-between text-foreground font-bold">
-              <span>XULOSA — asosiy xulosalar va amaliy tavsiyalar</span>
-              <span>2-3 bet</span>
+            <div className="flex flex-wrap items-start justify-between gap-2 text-foreground font-bold">
+              <span className="min-w-0 flex-1">XULOSA — asosiy xulosalar va amaliy tavsiyalar</span>
+              <span className="shrink-0 tabular-nums">2-3 bet</span>
             </div>
-            <div className="flex items-center justify-between text-muted-foreground font-semibold">
-              <span>FOYDALANILGAN ADABIYOTLAR RO'YXATI</span>
-              <span>kamida 15-20 ta manba</span>
+            <div className="flex flex-wrap items-start justify-between gap-2 text-muted-foreground font-semibold">
+              <span className="min-w-0 flex-1">FOYDALANILGAN ADABIYOTLAR RO'YXATI</span>
+              <span className="shrink-0">kamida 15-20 ta manba</span>
             </div>
           </div>
 
@@ -620,25 +622,28 @@ ${introMethods}`;
   };
 
   return (
-    <div className="space-y-6 px-4 pb-16 md:px-8">
+    <div className="mx-auto max-w-[1440px] space-y-5 px-3 pb-16 sm:space-y-6 sm:px-6 md:px-8">
       {/* Top Breadcrumb */}
-      <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
-        <div className="flex items-center gap-2 text-sm text-muted-foreground">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/80 pb-3.5 pt-2 sm:gap-4 sm:pb-4">
+        <div className="flex items-center gap-3">
           <button
+            type="button"
             onClick={onBack}
-            className="flex items-center gap-1.5 font-medium transition-colors hover:text-primary"
+            className="flex min-h-[42px] shrink-0 items-center gap-2 whitespace-nowrap rounded-xl border border-border bg-card px-3.5 py-2 text-xs font-semibold text-foreground transition-all hover:bg-muted sm:px-4 sm:text-sm"
           >
-            <ArrowLeft className="h-4 w-4" /> Bosh sahifa
+            <ArrowLeft className="h-4 w-4 text-primary" />
+            <span>Bosh sahifaga qaytish</span>
           </button>
-          <span>/</span>
-          <span className="font-semibold text-foreground">Kurs ishi yo‘riqnomasi</span>
+          <div className="hidden items-center gap-2 text-xs text-muted-foreground sm:flex">
+            <span>EduUni</span>
+            <span>/</span>
+            <span className="font-semibold text-foreground">Kurs ishi yo‘riqnomasi</span>
+          </div>
         </div>
 
-        <div className="flex items-center gap-2 text-xs">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1 font-bold text-primary">
-            <FileText className="h-3.5 w-3.5" /> Rasmiy standart (30-50 bet)
-          </span>
-        </div>
+        <span className="inline-flex items-center gap-1.5 text-xs font-bold text-primary tabular-nums">
+          <FileText className="h-3.5 w-3.5 shrink-0" /> Rasmiy standart · 30–50 bet
+        </span>
       </div>
 
       {/* Hero Banner */}
@@ -681,13 +686,13 @@ ${introMethods}`;
       </section>
 
       {/* Main Tabs Navigation */}
-      <div className="flex items-center gap-2 overflow-x-auto border-b border-border pb-3">
+      <div className="menu-scrollbar flex items-center gap-2 overflow-x-auto border-b border-border pb-3 sm:flex-wrap sm:overflow-visible">
         <button
           onClick={() => setActiveTab("guide")}
-          className={`flex shrink-0 items-center gap-2 whitespace-nowrap rounded-2xl px-4 py-2.5 text-xs font-bold transition-all sm:px-5 ${
+          className={`flex min-h-[42px] shrink-0 items-center gap-2 whitespace-nowrap rounded-xl px-3.5 py-2 text-xs font-bold transition-all sm:px-4 sm:text-sm ${
             activeTab === "guide"
               ? "bg-primary text-primary-foreground shadow-glow"
-              : "border border-border bg-card text-muted-foreground hover:bg-muted"
+              : "border border-border bg-card text-muted-foreground hover:bg-muted hover:text-foreground"
           }`}
         >
           <BookOpen className="h-4 w-4 shrink-0" /> 6 ta Bosqichli Yo‘riqnoma
@@ -695,10 +700,10 @@ ${introMethods}`;
 
         <button
           onClick={() => setActiveTab("generator")}
-          className={`flex shrink-0 items-center gap-2 whitespace-nowrap rounded-2xl px-4 py-2.5 text-xs font-bold transition-all sm:px-5 ${
+          className={`flex min-h-[42px] shrink-0 items-center gap-2 whitespace-nowrap rounded-xl px-3.5 py-2 text-xs font-bold transition-all sm:px-4 sm:text-sm ${
             activeTab === "generator"
               ? "bg-primary text-primary-foreground shadow-glow"
-              : "border border-border bg-card text-muted-foreground hover:bg-muted"
+              : "border border-border bg-card text-muted-foreground hover:bg-muted hover:text-foreground"
           }`}
         >
           <Sparkles className="h-4 w-4 shrink-0 text-amber-400" /> Reja Konstruktori
@@ -706,10 +711,10 @@ ${introMethods}`;
 
         <button
           onClick={() => setActiveTab("intro_builder")}
-          className={`flex shrink-0 items-center gap-2 whitespace-nowrap rounded-2xl px-4 py-2.5 text-xs font-bold transition-all sm:px-5 ${
+          className={`flex min-h-[42px] shrink-0 items-center gap-2 whitespace-nowrap rounded-xl px-3.5 py-2 text-xs font-bold transition-all sm:px-4 sm:text-sm ${
             activeTab === "intro_builder"
               ? "bg-primary text-primary-foreground shadow-glow"
-              : "border border-border bg-card text-muted-foreground hover:bg-muted"
+              : "border border-border bg-card text-muted-foreground hover:bg-muted hover:text-foreground"
           }`}
         >
           <PenTool className="h-4 w-4 shrink-0" /> Kirish Qismi Konstruktori
@@ -717,10 +722,10 @@ ${introMethods}`;
 
         <button
           onClick={() => setActiveTab("formatting")}
-          className={`flex shrink-0 items-center gap-2 whitespace-nowrap rounded-2xl px-4 py-2.5 text-xs font-bold transition-all sm:px-5 ${
+          className={`flex min-h-[42px] shrink-0 items-center gap-2 whitespace-nowrap rounded-xl px-3.5 py-2 text-xs font-bold transition-all sm:px-4 sm:text-sm ${
             activeTab === "formatting"
               ? "bg-primary text-primary-foreground shadow-glow"
-              : "border border-border bg-card text-muted-foreground hover:bg-muted"
+              : "border border-border bg-card text-muted-foreground hover:bg-muted hover:text-foreground"
           }`}
         >
           <Printer className="h-4 w-4 shrink-0" /> Standart & Titul Varaq
@@ -728,10 +733,10 @@ ${introMethods}`;
 
         <button
           onClick={() => setActiveTab("checklist")}
-          className={`flex shrink-0 items-center gap-2 whitespace-nowrap rounded-2xl px-4 py-2.5 text-xs font-bold transition-all sm:px-5 ${
+          className={`flex min-h-[42px] shrink-0 items-center gap-2 whitespace-nowrap rounded-xl px-3.5 py-2 text-xs font-bold transition-all sm:px-4 sm:text-sm ${
             activeTab === "checklist"
               ? "bg-primary text-primary-foreground shadow-glow"
-              : "border border-border bg-card text-muted-foreground hover:bg-muted"
+              : "border border-border bg-card text-muted-foreground hover:bg-muted hover:text-foreground"
           }`}
         >
           <CheckSquare className="h-4 w-4 shrink-0" /> Tayyorgarlik Checklisti
@@ -808,11 +813,11 @@ ${introMethods}`;
             <div className="mt-6">{guideSteps[currentStep].content}</div>
 
             {/* Step navigation bottom */}
-            <div className="mt-8 flex items-center justify-between border-t border-border/80 pt-6">
+            <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-border/80 pt-6">
               <button
                 disabled={currentStep === 0}
                 onClick={() => setCurrentStep((prev) => prev - 1)}
-                className="flex items-center gap-2 rounded-2xl border border-border bg-card px-5 py-2.5 text-xs font-bold text-foreground transition-all hover:bg-muted disabled:opacity-40 disabled:pointer-events-none"
+                className="flex min-h-[44px] items-center gap-2 whitespace-nowrap rounded-xl border border-border bg-card px-4 py-2.5 text-xs font-bold text-foreground transition-all hover:bg-muted disabled:pointer-events-none disabled:opacity-40 sm:px-5"
               >
                 <ChevronLeft className="h-4 w-4" /> Oldingi bosqich
               </button>
@@ -820,14 +825,14 @@ ${introMethods}`;
               {currentStep < guideSteps.length - 1 ? (
                 <button
                   onClick={() => setCurrentStep((prev) => prev + 1)}
-                  className="flex items-center gap-2 rounded-2xl bg-primary px-6 py-2.5 text-xs font-bold text-primary-foreground shadow-glow transition-all hover:bg-primary/90 hover:scale-105"
+                  className="flex min-h-[44px] items-center gap-2 whitespace-nowrap rounded-xl bg-primary px-5 py-2.5 text-xs font-bold text-primary-foreground shadow-glow transition-all hover:bg-primary/90 sm:px-6"
                 >
                   Keyingi bosqich <ChevronRight className="h-4 w-4" />
                 </button>
               ) : (
                 <button
                   onClick={() => setActiveTab("generator")}
-                  className="flex items-center gap-2 rounded-2xl bg-emerald-600 px-6 py-2.5 text-xs font-bold text-white shadow-glow transition-all hover:bg-emerald-500 hover:scale-105"
+                  className="flex min-h-[44px] items-center gap-2 whitespace-nowrap rounded-xl bg-emerald-600 px-5 py-2.5 text-xs font-bold text-white shadow-glow transition-all hover:bg-emerald-500 sm:px-6"
                 >
                   <Sparkles className="h-4 w-4" /> Reja tuzishni boshlash
                 </button>
@@ -933,7 +938,7 @@ ${introMethods}`;
                 <div className="flex items-center gap-2">
                   <button
                     onClick={handleCopyPlan}
-                    className="flex items-center gap-1.5 rounded-xl border border-border bg-card px-3.5 py-1.5 text-xs font-bold transition-all hover:bg-muted"
+                    className="flex min-h-[40px] items-center gap-1.5 whitespace-nowrap rounded-xl border border-border bg-card px-3.5 py-1.5 text-xs font-bold transition-all hover:bg-muted"
                   >
                     {copiedPlan ? (
                       <>
@@ -948,7 +953,7 @@ ${introMethods}`;
 
                   <button
                     onClick={handleDownloadPlan}
-                    className="flex items-center gap-1.5 rounded-xl bg-primary px-3.5 py-1.5 text-xs font-bold text-primary-foreground shadow-glow transition-all hover:bg-primary/90"
+                    className="flex min-h-[40px] items-center gap-1.5 whitespace-nowrap rounded-xl bg-primary px-3.5 py-1.5 text-xs font-bold text-primary-foreground shadow-glow transition-all hover:bg-primary/90"
                   >
                     <Download className="h-3.5 w-3.5" /> Faylni yuklab olish
                   </button>
@@ -957,14 +962,16 @@ ${introMethods}`;
 
               {/* Styled Plan Viewer */}
               <div className="mt-5 space-y-4 font-mono text-xs leading-relaxed">
-                <div className="rounded-2xl border border-border bg-background/50 p-5 space-y-4">
-                  <div className="text-center font-bold text-sm font-sans uppercase tracking-wider text-primary">
+                <div className="space-y-4 rounded-2xl border border-border bg-background/50 p-4 sm:p-5">
+                  <div className="text-center font-sans text-sm font-bold uppercase tracking-wider text-primary">
                     MUNDARIJA / REJA
                   </div>
 
-                  <div className="flex items-center justify-between font-bold border-b border-border/60 pb-2">
+                  <div className="flex items-center justify-between gap-3 border-b border-border/60 pb-2 font-bold">
                     <span>KIRISH</span>
-                    <span className="text-muted-foreground font-normal">2-3 bet</span>
+                    <span className="shrink-0 font-normal text-muted-foreground tabular-nums">
+                      2-3 bet
+                    </span>
                   </div>
 
                   <div className="space-y-2">
@@ -974,24 +981,26 @@ ${introMethods}`;
                         ? genTopic
                         : genTopic + "NING NAZARIY-USLUBIY ASOSLARI"}
                     </div>
-                    <div className="pl-4 space-y-1.5 text-muted-foreground">
-                      <div className="flex justify-between">
-                        <span>
+                    <div className="space-y-1.5 pl-3 text-muted-foreground sm:pl-4">
+                      <div className="flex items-start justify-between gap-3">
+                        <span className="min-w-0 flex-1">
                           1.1. Mavzuga oid asosiy tushunchalar, iqtisodiy-ijtimoiy mohiyat va
                           ta'riflar
                         </span>
-                        <span className="text-[11px]">3-5 bet</span>
+                        <span className="shrink-0 text-[11px] tabular-nums">3-5 bet</span>
                       </div>
-                      <div className="flex justify-between">
-                        <span>1.2. Mavzuning nazariy asoslari va olimlarning qarashlari</span>
-                        <span className="text-[11px]">4-5 bet</span>
+                      <div className="flex items-start justify-between gap-3">
+                        <span className="min-w-0 flex-1">
+                          1.2. Mavzuning nazariy asoslari va olimlarning qarashlari
+                        </span>
+                        <span className="shrink-0 text-[11px] tabular-nums">4-5 bet</span>
                       </div>
-                      <div className="flex justify-between">
-                        <span>
+                      <div className="flex items-start justify-between gap-3">
+                        <span className="min-w-0 flex-1">
                           1.3. Ilg'or xorijiy tajriba va uni O'zbekiston sharoitida qo'llash
                           imkoniyatlari
                         </span>
-                        <span className="text-[11px]">3-5 bet</span>
+                        <span className="shrink-0 text-[11px] tabular-nums">3-5 bet</span>
                       </div>
                     </div>
                   </div>
@@ -1001,35 +1010,41 @@ ${introMethods}`;
                       II-BOB. {genObject.toUpperCase()}DA {genTopic.toUpperCase()}NI AMALIY TAHLIL
                       QILISH VA TAKOMILLASHTIRISH
                     </div>
-                    <div className="pl-4 space-y-1.5 text-muted-foreground">
-                      <div className="flex justify-between">
-                        <span>2.1. Hozirgi holatning statistik va qiyosiy tahlili</span>
-                        <span className="text-[11px]">4-5 bet</span>
+                    <div className="space-y-1.5 pl-3 text-muted-foreground sm:pl-4">
+                      <div className="flex items-start justify-between gap-3">
+                        <span className="min-w-0 flex-1">
+                          2.1. Hozirgi holatning statistik va qiyosiy tahlili
+                        </span>
+                        <span className="shrink-0 text-[11px] tabular-nums">4-5 bet</span>
                       </div>
-                      <div className="flex justify-between">
-                        <span>
+                      <div className="flex items-start justify-between gap-3">
+                        <span className="min-w-0 flex-1">
                           2.2. Sohadagi mavjud muammolar va ularning kelib chiqish sabablari
                         </span>
-                        <span className="text-[11px]">3-5 bet</span>
+                        <span className="shrink-0 text-[11px] tabular-nums">3-5 bet</span>
                       </div>
-                      <div className="flex justify-between">
-                        <span>
+                      <div className="flex items-start justify-between gap-3">
+                        <span className="min-w-0 flex-1">
                           2.3. Aniqlangan muammolarni bartaraf etish bo'yicha amaliy taklif va
                           tavsiyalar
                         </span>
-                        <span className="text-[11px]">3-5 bet</span>
+                        <span className="shrink-0 text-[11px] tabular-nums">3-5 bet</span>
                       </div>
                     </div>
                   </div>
 
-                  <div className="flex items-center justify-between font-bold border-t border-border/60 pt-2">
+                  <div className="flex items-center justify-between gap-3 border-t border-border/60 pt-2 font-bold">
                     <span>XULOSA VA TAVSIYALAR</span>
-                    <span className="text-muted-foreground font-normal">2-3 bet</span>
+                    <span className="shrink-0 font-normal text-muted-foreground tabular-nums">
+                      2-3 bet
+                    </span>
                   </div>
 
-                  <div className="flex items-center justify-between font-bold">
+                  <div className="flex flex-wrap items-center justify-between gap-2 font-bold">
                     <span>FOYDALANILGAN ADABIYOTLAR RO'YXATI</span>
-                    <span className="text-muted-foreground font-normal">kamida 15-20 ta</span>
+                    <span className="shrink-0 font-normal text-muted-foreground">
+                      kamida 15-20 ta
+                    </span>
                   </div>
                 </div>
               </div>
@@ -1227,21 +1242,21 @@ ${introMethods}`;
               </p>
 
               <div className="mt-4 space-y-3 text-xs">
-                <div className="flex items-center justify-between rounded-xl border border-border bg-background p-3">
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-background p-3">
                   <span className="font-bold text-foreground">Shrift (Font)</span>
-                  <span className="font-mono text-primary font-bold">Times New Roman, 14 pt</span>
+                  <span className="font-mono font-bold text-primary">Times New Roman, 14 pt</span>
                 </div>
-                <div className="flex items-center justify-between rounded-xl border border-border bg-background p-3">
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-background p-3">
                   <span className="font-bold text-foreground">Qatorlar orasi (Interval)</span>
-                  <span className="font-mono text-primary font-bold">1.5 qatorli interval</span>
+                  <span className="font-mono font-bold text-primary">1.5 qatorli interval</span>
                 </div>
-                <div className="flex items-center justify-between rounded-xl border border-border bg-background p-3">
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-background p-3">
                   <span className="font-bold text-foreground">Abzas (Xat boshi)</span>
-                  <span className="font-mono text-primary font-bold">1.25 sm</span>
+                  <span className="font-mono font-bold text-primary">1.25 sm</span>
                 </div>
-                <div className="rounded-xl border border-border bg-background p-3 space-y-1.5">
+                <div className="space-y-1.5 rounded-xl border border-border bg-background p-3">
                   <span className="font-bold text-foreground">Varaq hoshiyalari (Polya):</span>
-                  <div className="grid grid-cols-2 gap-2 text-muted-foreground pt-1">
+                  <div className="grid grid-cols-1 gap-2 pt-1 text-muted-foreground min-[400px]:grid-cols-2">
                     <div>
                       • Chapdan: <strong className="text-foreground">30 mm (3 sm)</strong>
                     </div>
@@ -1256,11 +1271,11 @@ ${introMethods}`;
                     </div>
                   </div>
                 </div>
-                <div className="flex items-center justify-between rounded-xl border border-border bg-background p-3">
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-background p-3">
                   <span className="font-bold text-foreground">Bet raqamlari</span>
                   <span className="text-muted-foreground">Pastki o'rtada (yoki o'ngda)</span>
                 </div>
-                <div className="flex items-center justify-between rounded-xl border border-border bg-background p-3">
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-background p-3">
                   <span className="font-bold text-foreground">Titul bet raqami</span>
                   <span className="text-muted-foreground">Hisobga olinadi, lekin qo'yilmaydi</span>
                 </div>
@@ -1268,10 +1283,10 @@ ${introMethods}`;
             </div>
 
             <div className="rounded-3xl border border-border bg-card p-6 shadow-card">
-              <h4 className="font-bold text-sm flex items-center gap-2">
+              <h4 className="flex items-center gap-2 text-sm font-bold">
                 <ShieldAlert className="h-4 w-4 text-amber-500" /> Antiplagiat talabi
               </h4>
-              <p className="mt-2 text-xs text-muted-foreground leading-relaxed">
+              <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
                 Kurs ishi internetdan ko'chirilgan (plagiat) bo'lmasligi kerak. Aksariyat
                 universitetlar o'zlashtirish darajasini tekshiruvchi dasturlardan foydalanadi.
                 O'ziga xoslik darajasi kamida <strong>70-75%</strong> bo'lishi talab etiladi.
@@ -1281,37 +1296,37 @@ ${introMethods}`;
 
           {/* Title Page Simulation */}
           <div className="space-y-4 lg:col-span-7">
-            <div className="rounded-3xl border border-border bg-card p-6 shadow-card">
-              <div className="flex items-center justify-between border-b border-border/80 pb-3">
-                <h3 className="font-bold text-base flex items-center gap-2">
+            <div className="rounded-3xl border border-border bg-card p-4 shadow-card sm:p-6">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/80 pb-3">
+                <h3 className="flex items-center gap-2 text-base font-bold">
                   <FileText className="h-4 w-4 text-primary" /> Titul Varaq Namunasi
                 </h3>
                 <span className="text-xs font-semibold text-muted-foreground">A4 formati</span>
               </div>
 
               {/* Title Page Mock */}
-              <div className="mt-4 rounded-2xl border-2 border-border/80 bg-background/80 p-8 font-serif text-center shadow-inner space-y-8 text-foreground">
-                <div className="space-y-1 text-xs uppercase font-bold tracking-wide">
+              <div className="mt-4 space-y-6 rounded-2xl border-2 border-border/80 bg-background/80 p-5 text-center font-serif text-foreground shadow-inner sm:space-y-8 sm:p-8">
+                <div className="space-y-1 text-xs font-bold uppercase tracking-wide">
                   <p>O'zbekiston Respublikasi Oliy Ta'lim, Fan va Innovatsiyalar Vazirligi</p>
-                  <p className="text-primary text-sm">O'zbekiston Milliy Universiteti</p>
-                  <p className="text-muted-foreground font-normal normal-case">
+                  <p className="text-sm text-primary">O'zbekiston Milliy Universiteti</p>
+                  <p className="font-normal normal-case text-muted-foreground">
                     Iqtisodiyot fakulteti / "Moliya va kredit" kafedrasi
                   </p>
                 </div>
 
-                <div className="py-8 space-y-3">
-                  <p className="text-xs uppercase tracking-widest text-muted-foreground font-sans">
+                <div className="space-y-3 py-6 sm:py-8">
+                  <p className="font-sans text-xs uppercase tracking-widest text-muted-foreground">
                     KURS ISHI
                   </p>
-                  <h4 className="text-base font-bold uppercase leading-snug px-6">
+                  <h4 className="px-2 text-sm font-bold uppercase leading-snug sm:px-6 sm:text-base">
                     "Tijorat banklarida kredit risklarini boshqarish mexanizmini takomillashtirish"
                   </h4>
-                  <p className="text-xs text-muted-foreground italic">
+                  <p className="text-xs italic text-muted-foreground">
                     Fan: "Bank ishi va moliya bozori"
                   </p>
                 </div>
 
-                <div className="flex justify-between items-end text-xs text-left pt-6 border-t border-border/40 font-sans">
+                <div className="flex flex-col justify-between gap-4 border-t border-border/40 pt-6 text-left font-sans text-xs sm:flex-row sm:items-end">
                   <div className="space-y-1">
                     <p className="text-muted-foreground">Bajaruvchi:</p>
                     <p className="font-bold">Muxtorov Aslonbek</p>
@@ -1319,14 +1334,16 @@ ${introMethods}`;
                       3-bosqich talabasi, 301-guruh
                     </p>
                   </div>
-                  <div className="space-y-1 text-right">
+                  <div className="space-y-1 sm:text-right">
                     <p className="text-muted-foreground">Ilmiy rahbar:</p>
                     <p className="font-bold">dots. prof. I.I. Ismoilov</p>
                     <p className="text-[11px] text-muted-foreground">I.f.n., dotsent</p>
                   </div>
                 </div>
 
-                <div className="pt-8 text-xs font-sans text-muted-foreground">TOSHKENT — 2026</div>
+                <div className="pt-4 font-sans text-xs text-muted-foreground sm:pt-8">
+                  TOSHKENT — 2026
+                </div>
               </div>
             </div>
           </div>

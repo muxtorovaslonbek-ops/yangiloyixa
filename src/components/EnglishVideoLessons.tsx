@@ -154,7 +154,7 @@ export function EnglishVideoLessons({
           <div className="flex-1 space-y-1 sm:w-40 sm:flex-none">
             <div className="flex items-center justify-between text-xs font-semibold">
               <span className="text-muted-foreground">O'zlashtirildi:</span>
-              <span className="font-bold text-primary">
+              <span className="font-bold text-primary tabular-nums">
                 {completedIds.size} / {ENGLISH_VIDEO_LESSONS.length}
               </span>
             </div>
@@ -165,7 +165,9 @@ export function EnglishVideoLessons({
               />
             </div>
           </div>
-          <span className="text-sm font-extrabold text-foreground">{progressPercent}%</span>
+          <span className="text-sm font-extrabold text-foreground tabular-nums">
+            {progressPercent}%
+          </span>
         </div>
       </div>
 
@@ -248,7 +250,7 @@ export function EnglishVideoLessons({
                   <button
                     type="button"
                     onClick={() => setIsPlaying(false)}
-                    className="flex items-center gap-1.5 rounded-xl border border-border bg-muted/60 px-3.5 py-2 text-xs font-semibold text-foreground transition-all hover:bg-muted"
+                    className="flex min-h-[40px] items-center gap-1.5 whitespace-nowrap rounded-xl border border-border bg-muted/60 px-3.5 py-2 text-xs font-semibold text-foreground transition-all hover:bg-muted"
                   >
                     <X className="h-4 w-4 text-muted-foreground" />
                     <span>Pleyerni yopish</span>
@@ -259,7 +261,7 @@ export function EnglishVideoLessons({
                   href={currentLesson.youtubeUrl}
                   target="_blank"
                   rel="noreferrer noopener"
-                  className="flex items-center gap-1.5 rounded-xl border border-border bg-muted/40 px-3.5 py-2 text-xs font-semibold text-foreground transition-all hover:bg-muted"
+                  className="flex min-h-[40px] items-center gap-1.5 whitespace-nowrap rounded-xl border border-border bg-muted/40 px-3.5 py-2 text-xs font-semibold text-foreground transition-all hover:bg-muted"
                 >
                   <span>YouTube'da ochish</span>
                   <ExternalLink className="h-3.5 w-3.5 text-muted-foreground" />
@@ -268,7 +270,7 @@ export function EnglishVideoLessons({
                 <button
                   type="button"
                   onClick={() => toggleCompleted(currentLesson.id)}
-                  className={`flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold transition-all ${
+                  className={`flex min-h-[40px] items-center gap-1.5 whitespace-nowrap rounded-xl px-4 py-2 text-xs font-bold transition-all ${
                     completedIds.has(currentLesson.id)
                       ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
                       : "bg-muted text-muted-foreground hover:bg-muted/80"
@@ -295,14 +297,14 @@ export function EnglishVideoLessons({
                 type="button"
                 onClick={handlePrev}
                 disabled={selectedId <= 1}
-                className="flex min-h-[40px] items-center gap-1.5 rounded-xl border border-border bg-card px-3 py-2 text-xs font-bold text-foreground transition-all hover:bg-muted disabled:opacity-40 sm:gap-2 sm:px-4 sm:py-2.5"
+                className="flex min-h-[42px] items-center gap-1.5 whitespace-nowrap rounded-xl border border-border bg-card px-3.5 py-2 text-xs font-bold text-foreground transition-all hover:bg-muted disabled:opacity-40 sm:gap-2 sm:px-4 sm:py-2.5"
               >
                 <ChevronLeft className="h-4 w-4 shrink-0" />
                 <span>Oldingi dars</span>
               </button>
 
               <div className="shrink-0 text-center">
-                <span className="text-xs font-bold text-primary">
+                <span className="text-xs font-bold text-primary tabular-nums">
                   {currentLesson.id} / {ENGLISH_VIDEO_LESSONS.length}
                 </span>
                 <p className="hidden text-[11px] text-muted-foreground sm:block">
@@ -314,7 +316,7 @@ export function EnglishVideoLessons({
                 type="button"
                 onClick={handleNext}
                 disabled={selectedId >= ENGLISH_VIDEO_LESSONS.length}
-                className="flex min-h-[40px] items-center gap-1.5 rounded-xl bg-primary px-3.5 py-2 text-xs font-bold text-primary-foreground shadow-sm transition-all hover:bg-primary/90 disabled:opacity-40 sm:gap-2 sm:px-5 sm:py-2.5"
+                className="flex min-h-[42px] items-center gap-1.5 whitespace-nowrap rounded-xl bg-primary px-3.5 py-2 text-xs font-bold text-primary-foreground shadow-sm transition-all hover:bg-primary/90 disabled:opacity-40 sm:gap-2 sm:px-5 sm:py-2.5"
               >
                 <span>Keyingi dars</span>
                 <ChevronRight className="h-4 w-4 shrink-0" />
@@ -360,7 +362,7 @@ export function EnglishVideoLessons({
         </div>
 
         {/* Category Filter Pills */}
-        <div className="flex items-center gap-2 overflow-x-auto pb-1.5 scrollbar-none sm:flex-wrap sm:overflow-visible sm:pb-0">
+        <div className="menu-scrollbar flex items-center gap-2 overflow-x-auto pb-1.5 sm:flex-wrap sm:overflow-visible sm:pb-0">
           {[
             { id: "all", label: "Barchasi (180)" },
             { id: "1-24", label: "001-024 (To Be & Asosiy zamonlar)" },
@@ -374,7 +376,7 @@ export function EnglishVideoLessons({
               key={cat.id}
               type="button"
               onClick={() => setCategoryFilter(cat.id)}
-              className={`shrink-0 whitespace-nowrap rounded-xl px-3.5 py-2 text-xs font-semibold transition-all sm:py-1.5 ${
+              className={`min-h-[38px] shrink-0 whitespace-nowrap rounded-xl px-3.5 py-1.5 text-xs font-semibold transition-all ${
                 categoryFilter === cat.id
                   ? "bg-primary font-bold text-primary-foreground shadow-sm"
                   : "border border-border bg-card text-muted-foreground hover:bg-muted hover:text-foreground"
@@ -476,7 +478,7 @@ export function EnglishVideoLessons({
                     <button
                       type="button"
                       onClick={() => handleSelectAndPlay(lesson.id)}
-                      className={`flex min-h-[38px] items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition-all sm:min-h-0 sm:py-1.5 ${
+                      className={`flex min-h-[40px] items-center gap-1.5 whitespace-nowrap rounded-xl px-3.5 py-2 text-xs font-bold transition-all sm:min-h-[36px] sm:py-1.5 ${
                         isSelected && isPlaying
                           ? "bg-primary text-primary-foreground shadow-sm"
                           : "bg-primary/10 text-primary hover:bg-primary hover:text-primary-foreground"
@@ -490,7 +492,7 @@ export function EnglishVideoLessons({
                       <button
                         type="button"
                         onClick={() => toggleCompleted(lesson.id)}
-                        className={`rounded-lg p-2 transition-colors sm:p-1.5 ${
+                        className={`grid h-9 w-9 place-items-center rounded-lg transition-colors ${
                           isDone
                             ? "text-emerald-500 hover:bg-emerald-500/10"
                             : "text-muted-foreground hover:bg-muted hover:text-foreground"
@@ -505,7 +507,7 @@ export function EnglishVideoLessons({
                         target="_blank"
                         rel="noreferrer noopener"
                         title="YouTube orqali ochish"
-                        className="rounded-lg p-2 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground sm:p-1.5"
+                        className="grid h-9 w-9 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
                       >
                         <ExternalLink className="h-4 w-4" />
                       </a>

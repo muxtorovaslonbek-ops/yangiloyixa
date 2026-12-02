@@ -464,10 +464,10 @@ function Index() {
       )}
 
       <main className="min-w-0 pb-24 lg:pb-0 lg:pl-64">
-        <header className="sticky top-0 z-20 flex flex-wrap items-center gap-2.5 bg-background/85 px-3 py-3 backdrop-blur-xl sm:gap-4 sm:px-4 sm:py-4 md:flex-nowrap md:px-8">
+        <header className="sticky top-0 z-20 flex flex-wrap items-center gap-2.5 bg-background/85 px-3 py-3 backdrop-blur-xl sm:gap-4 sm:px-6 sm:py-4 md:flex-nowrap md:px-8">
           <button
             type="button"
-            className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-border bg-card text-foreground shadow-xs transition-colors hover:bg-muted lg:hidden"
+            className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-border bg-card text-foreground shadow-xs transition-colors hover:bg-muted lg:hidden"
             onClick={() => setOpen(true)}
             aria-label="Menyuni ochish"
             aria-expanded={open}
@@ -517,8 +517,8 @@ function Index() {
                   <span className="text-[11px] text-muted-foreground">ESC — yopish</span>
                 </div>
 
-                {/* Category filter pills */}
-                <div className="flex gap-1.5 overflow-x-auto border-b border-border/60 p-2 text-xs scrollbar-none">
+                {/* Category filter tabs */}
+                <div className="menu-scrollbar flex gap-1.5 overflow-x-auto border-b border-border/60 p-2 text-xs">
                   {[
                     "Barchasi",
                     "Darsliklar",
@@ -534,7 +534,7 @@ function Index() {
                         e.preventDefault();
                         setSearchCategory(cat);
                       }}
-                      className={`rounded-full px-2.5 py-1 text-[11px] font-medium transition-all ${
+                      className={`min-h-[34px] shrink-0 whitespace-nowrap rounded-lg px-2.5 py-1 text-[11px] font-semibold transition-all ${
                         searchCategory === cat
                           ? "bg-primary text-primary-foreground font-bold shadow-sm"
                           : "bg-muted text-muted-foreground hover:bg-muted/80"
@@ -736,28 +736,28 @@ function Index() {
             }}
           />
         ) : (
-          <div className="space-y-6 px-4 pb-10 md:px-8">
+          <div className="mx-auto max-w-[1440px] space-y-5 px-3 pb-12 sm:space-y-6 sm:px-6 md:px-8">
             {searchQuery.trim().length > 0 && (
-              <section className="fade-up rounded-3xl border border-primary/20 bg-card p-6 shadow-card">
-                <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border pb-4">
-                  <div>
+              <section className="fade-up rounded-3xl border border-primary/20 bg-card p-4 shadow-card sm:p-6">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4 sm:gap-4">
+                  <div className="min-w-0">
                     <div className="flex items-center gap-2">
-                      <Search className="h-5 w-5 text-primary" />
-                      <h2 className="text-xl font-bold">
+                      <Search className="h-5 w-5 shrink-0 text-primary" />
+                      <h2 className="truncate text-lg font-bold sm:text-xl">
                         Qidiruv natijalari:{" "}
                         <span className="text-primary font-extrabold">"{searchQuery}"</span>
                       </h2>
                     </div>
-                    <p className="mt-1 text-xs text-muted-foreground">
+                    <p className="mt-1 text-xs text-muted-foreground tabular-nums">
                       Platformaning barcha bo'limlari bo'yicha {filteredSearchResults.length} ta mos
                       keluvchi ma'lumot topildi
                     </p>
                   </div>
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <button
                       type="button"
                       onClick={() => handleAskAiTeacher(searchQuery)}
-                      className="flex items-center gap-1.5 rounded-xl bg-primary/10 px-3.5 py-2 text-xs font-bold text-primary transition-all hover:bg-primary/20"
+                      className="flex min-h-[40px] items-center gap-1.5 whitespace-nowrap rounded-xl bg-primary/10 px-3.5 py-2 text-xs font-bold text-primary transition-all hover:bg-primary/20"
                     >
                       <Sparkles className="h-4 w-4" /> AI Ustozdan so'rash
                     </button>
@@ -767,15 +767,15 @@ function Index() {
                         setSearchQuery("");
                         setIsSearchOpen(false);
                       }}
-                      className="flex items-center gap-1.5 rounded-xl bg-muted px-3.5 py-2 text-xs font-medium text-muted-foreground transition-all hover:bg-muted/80 hover:text-foreground"
+                      className="flex min-h-[40px] items-center gap-1.5 whitespace-nowrap rounded-xl bg-muted px-3.5 py-2 text-xs font-medium text-muted-foreground transition-all hover:bg-muted/80 hover:text-foreground"
                     >
                       <X className="h-4 w-4" /> Tozalash
                     </button>
                   </div>
                 </div>
 
-                {/* Category filter pills */}
-                <div className="mt-4 flex flex-wrap gap-2">
+                {/* Category filter tabs */}
+                <div className="menu-scrollbar mt-4 flex items-center gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0">
                   {searchCategories.map((cat) => {
                     const count =
                       cat === "Barchasi"
@@ -786,14 +786,14 @@ function Index() {
                         key={cat}
                         type="button"
                         onClick={() => setSearchCategory(cat)}
-                        className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition-all ${
+                        className={`flex min-h-[38px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl px-3 py-1.5 text-xs font-medium transition-all ${
                           searchCategory === cat
                             ? "bg-primary text-primary-foreground font-bold shadow-sm"
                             : "bg-muted text-muted-foreground hover:bg-muted/80"
                         }`}
                       >
                         <span>{cat}</span>
-                        <span className="rounded-full bg-background/25 px-1.5 py-0.2 text-[10px]">
+                        <span className="rounded-md bg-background/25 px-1.5 py-0.5 text-[10px] tabular-nums">
                           {count}
                         </span>
                       </button>
@@ -808,7 +808,7 @@ function Index() {
                       <div
                         key={item.id}
                         onClick={() => handleSelectResult(item)}
-                        className="group flex flex-col justify-between rounded-2xl border border-border bg-background p-4.5 transition-all duration-300 hover:-translate-y-1 hover:border-primary/50 hover:shadow-glow cursor-pointer"
+                        className="group flex cursor-pointer flex-col justify-between rounded-2xl border border-border bg-background p-4 transition-all duration-300 hover:-translate-y-1 hover:border-primary/50 hover:shadow-glow"
                       >
                         <div>
                           <div className="flex items-center justify-between gap-2">
@@ -898,7 +898,7 @@ function Index() {
               </div>
             </section>
 
-            <section className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-7">
+            <section className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 xl:grid-cols-7">
               {features.map((f, i) => (
                 <div
                   key={f.t}
@@ -929,7 +929,11 @@ function Index() {
                     }
                   }}
                   style={{ animationDelay: `${150 + i * 80}ms` }}
-                  className="fade-up lift spot group relative cursor-pointer overflow-hidden rounded-2xl border border-border bg-card p-4 shadow-card before:absolute before:inset-x-0 before:top-0 before:h-1 before:origin-left before:scale-x-0 before:bg-primary-grad before:transition-transform before:duration-500 hover:before:scale-x-100"
+                  className={`fade-up lift spot group relative flex cursor-pointer flex-col justify-between overflow-hidden rounded-2xl border border-border bg-card p-3.5 shadow-card before:absolute before:inset-x-0 before:top-0 before:h-1 before:origin-left before:scale-x-0 before:bg-primary-grad before:transition-transform before:duration-500 hover:before:scale-x-100 sm:p-4 ${
+                    i === features.length - 1
+                      ? "col-span-2 sm:col-span-3 lg:col-span-2 xl:col-span-1"
+                      : ""
+                  }`}
                 >
                   <div
                     className={`grid h-12 w-12 place-items-center rounded-xl ${f.c} text-primary-foreground transition-transform duration-500 group-hover:-translate-y-1 group-hover:rotate-[360deg] icon-pop`}
@@ -971,7 +975,7 @@ function Index() {
                       setActive(1);
                       window.scrollTo({ top: 0, behavior: "smooth" });
                     }}
-                    className="group flex shrink-0 items-center gap-1 text-sm font-semibold text-primary"
+                    className="group flex min-h-[38px] shrink-0 items-center gap-1 whitespace-nowrap text-sm font-semibold text-primary"
                   >
                     Barchasi{" "}
                     <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
@@ -1015,7 +1019,7 @@ function Index() {
                             <Play className="h-3 w-3 fill-current" />
                           </span>
                         </div>
-                        <p className="mt-1 flex items-center gap-1 text-xs text-muted-foreground">
+                        <p className="mt-1 flex items-center gap-1 text-xs text-muted-foreground tabular-nums">
                           <Layers className="h-3 w-3" />
                           {c.n} dars
                         </p>

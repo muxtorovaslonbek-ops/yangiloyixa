@@ -550,13 +550,13 @@ export function EnglishSection({ onBack }: Props) {
   };
 
   return (
-    <div className="space-y-5 px-3 pb-16 sm:space-y-6 sm:px-4 md:px-8">
+    <div className="mx-auto max-w-[1440px] space-y-5 px-3 pb-16 sm:space-y-6 sm:px-6 md:px-8">
       {/* Top Header & Breadcrumb */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/80 pb-3.5 pt-2 sm:gap-4 sm:pb-4">
         <div className="flex items-center gap-3">
           <button
             onClick={onBack}
-            className="flex min-h-[40px] items-center gap-2 rounded-xl border border-border bg-card px-3.5 py-2 text-xs font-semibold text-foreground transition-all hover:bg-muted hover:shadow-sm sm:px-4 sm:text-sm"
+            className="flex min-h-[42px] shrink-0 items-center gap-2 whitespace-nowrap rounded-xl border border-border bg-card px-3.5 py-2 text-xs font-semibold text-foreground transition-all hover:bg-muted hover:shadow-sm sm:px-4 sm:text-sm"
           >
             <ArrowLeft className="h-4 w-4 text-primary" />
             <span>Bosh sahifaga qaytish</span>
@@ -568,11 +568,14 @@ export function EnglishSection({ onBack }: Props) {
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="flex items-center gap-1.5 rounded-full bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-semibold tabular-nums">
+          <span className="inline-flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400">
             <Flame className="h-4 w-4 shrink-0" /> 5 kunlik faollik
           </span>
-          <span className="flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
+          <span className="text-border" aria-hidden="true">
+            ·
+          </span>
+          <span className="inline-flex items-center gap-1.5 text-primary">
             <Sparkles className="h-4 w-4 shrink-0" /> {learnedCount} so'z o'rganildi
           </span>
         </div>
@@ -621,7 +624,7 @@ export function EnglishSection({ onBack }: Props) {
                     key={lvl.id}
                     type="button"
                     onClick={() => setSelectedLevel(lvl.id)}
-                    className={`relative rounded-xl px-3.5 py-1.5 text-xs font-extrabold transition-all ${
+                    className={`relative min-h-[38px] rounded-xl px-3.5 py-1.5 text-xs font-extrabold transition-all ${
                       isSelected
                         ? "bg-cyan text-navy shadow-glow scale-105"
                         : isEarned
@@ -702,7 +705,7 @@ export function EnglishSection({ onBack }: Props) {
       </div>
 
       {/* Main Tabs Navigation */}
-      <div className="flex items-center gap-2 overflow-x-auto border-b border-border pb-2.5 sm:flex-wrap">
+      <div className="menu-scrollbar flex items-center gap-2 overflow-x-auto border-b border-border pb-2.5 sm:flex-wrap sm:overflow-visible">
         {[
           { id: "videos", label: "Video darslar (180 ta)", icon: Tv },
           { id: "lessons", label: "Darslar & Grammatika", icon: BookOpen },
@@ -717,7 +720,7 @@ export function EnglishSection({ onBack }: Props) {
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id as typeof activeTab)}
-              className={`flex shrink-0 items-center gap-2 whitespace-nowrap rounded-xl px-3.5 py-2 text-xs font-semibold transition-all sm:px-4 sm:py-2.5 sm:text-sm ${
+              className={`flex min-h-[42px] shrink-0 items-center gap-2 whitespace-nowrap rounded-xl px-3.5 py-2 text-xs font-semibold transition-all sm:px-4 sm:py-2.5 sm:text-sm ${
                 isActive
                   ? "bg-primary text-primary-foreground shadow-glow"
                   : "border border-border bg-card text-muted-foreground hover:bg-muted hover:text-foreground"
@@ -742,11 +745,11 @@ export function EnglishSection({ onBack }: Props) {
       {activeTab === "lessons" && (
         <div className="grid gap-5 sm:gap-6 lg:grid-cols-[320px_1fr]">
           {/* Lessons list */}
-          <div className="space-y-3">
+          <div className="min-w-0 space-y-3">
             <h3 className="flex items-center gap-2 text-base font-bold text-foreground">
               <GraduationCap className="h-5 w-5 text-primary" /> Mavzular ro'yxati
             </h3>
-            <div className="space-y-2.5 sm:space-y-2">
+            <div className="menu-scrollbar flex gap-2.5 overflow-x-auto pb-1.5 lg:block lg:space-y-2 lg:overflow-visible lg:pb-0">
               {GRAMMAR_LESSONS.map((lesson) => {
                 const isSelected = activeLessonId === lesson.id;
                 return (
@@ -757,7 +760,7 @@ export function EnglishSection({ onBack }: Props) {
                       setLessonAnswer(null);
                       setLessonFeedback(null);
                     }}
-                    className={`flex w-full flex-col items-start rounded-2xl border p-4 text-left shadow-sm transition-all active:scale-[0.99] ${
+                    className={`flex w-[225px] shrink-0 flex-col items-start rounded-2xl border p-4 text-left shadow-sm transition-all active:scale-[0.99] lg:w-full ${
                       isSelected
                         ? "border-primary bg-primary/5 ring-1 ring-primary/20"
                         : "border-border bg-card hover:border-primary/40 hover:bg-muted/50"
@@ -771,8 +774,10 @@ export function EnglishSection({ onBack }: Props) {
                         className={`h-4 w-4 text-muted-foreground transition-transform ${isSelected ? "translate-x-1 text-primary" : ""}`}
                       />
                     </div>
-                    <h4 className="mt-2 text-sm font-bold text-foreground">{lesson.title}</h4>
-                    <p className="mt-0.5 line-clamp-2 text-xs text-muted-foreground sm:line-clamp-1">
+                    <h4 className="mt-2 line-clamp-1 text-sm font-bold text-foreground">
+                      {lesson.title}
+                    </h4>
+                    <p className="mt-0.5 line-clamp-2 text-xs text-muted-foreground lg:line-clamp-1">
                       {lesson.topicUz}
                     </p>
                   </button>
@@ -1089,17 +1094,17 @@ export function EnglishSection({ onBack }: Props) {
                 rows={3}
               />
 
-              <div className="flex items-center justify-between">
+              <div className="flex flex-wrap items-center justify-between gap-3">
                 <button
                   onClick={() => speak(currentListening.targetSentence)}
-                  className="flex items-center gap-2 text-xs font-semibold text-primary hover:underline"
+                  className="flex min-h-[40px] items-center gap-2 text-xs font-semibold text-primary hover:underline"
                 >
                   <Volume2 className="h-4 w-4" /> Qayta eshitish
                 </button>
                 <button
                   onClick={() => setDictationChecked(true)}
                   disabled={!userDictation.trim()}
-                  className="rounded-xl bg-primary px-6 py-2.5 text-sm font-bold text-primary-foreground shadow-sm transition-all hover:bg-primary/90 disabled:opacity-50"
+                  className="min-h-[44px] rounded-xl bg-primary px-6 py-2.5 text-sm font-bold text-primary-foreground shadow-sm transition-all hover:bg-primary/90 disabled:opacity-50"
                 >
                   Tekshirish
                 </button>
@@ -1134,9 +1139,9 @@ export function EnglishSection({ onBack }: Props) {
           </div>
 
           {/* Listening Playlist */}
-          <div className="space-y-3">
+          <div className="min-w-0 space-y-3">
             <h4 className="text-sm font-bold text-foreground">Boshqa mashqlar</h4>
-            <div className="space-y-2.5 sm:space-y-2">
+            <div className="menu-scrollbar flex gap-2.5 overflow-x-auto pb-1.5 lg:block lg:space-y-2 lg:overflow-visible lg:pb-0">
               {LISTENING_EXERCISES.map((item, idx) => (
                 <button
                   key={item.id}
@@ -1145,7 +1150,7 @@ export function EnglishSection({ onBack }: Props) {
                     setUserDictation("");
                     setDictationChecked(false);
                   }}
-                  className={`flex w-full flex-col items-start rounded-2xl border p-4 text-left shadow-sm transition-all active:scale-[0.99] ${
+                  className={`flex w-[225px] shrink-0 flex-col items-start rounded-2xl border p-4 text-left shadow-sm transition-all active:scale-[0.99] lg:w-full ${
                     activeListeningIndex === idx
                       ? "border-primary bg-primary/5 ring-1 ring-primary/20"
                       : "border-border bg-card hover:bg-muted/50"
@@ -1154,8 +1159,12 @@ export function EnglishSection({ onBack }: Props) {
                   <span className="rounded-md bg-primary/10 px-2 py-0.5 text-xs font-bold text-primary">
                     {item.level}
                   </span>
-                  <p className="mt-1.5 text-sm font-bold text-foreground">{item.title}</p>
-                  <p className="mt-0.5 text-xs text-muted-foreground">{item.contextUz}</p>
+                  <p className="mt-1.5 line-clamp-1 text-sm font-bold text-foreground">
+                    {item.title}
+                  </p>
+                  <p className="mt-0.5 line-clamp-2 text-xs text-muted-foreground">
+                    {item.contextUz}
+                  </p>
                 </button>
               ))}
             </div>
@@ -1291,21 +1300,21 @@ export function EnglishSection({ onBack }: Props) {
       {activeTab === "speaking" && (
         <div className="grid gap-5 sm:gap-6 lg:grid-cols-[300px_1fr]">
           {/* Dialogue switcher */}
-          <div className="space-y-3">
+          <div className="min-w-0 space-y-3">
             <h4 className="text-sm font-bold text-foreground">Universitet vaziyatlari</h4>
-            <div className="space-y-2.5 sm:space-y-2">
+            <div className="menu-scrollbar flex gap-2.5 overflow-x-auto pb-1.5 lg:block lg:space-y-2 lg:overflow-visible lg:pb-0">
               {DIALOGUES.map((dlg) => (
                 <button
                   key={dlg.id}
                   onClick={() => setActiveDialogueId(dlg.id)}
-                  className={`flex w-full flex-col items-start rounded-2xl border p-4 text-left shadow-sm transition-all active:scale-[0.99] ${
+                  className={`flex w-[240px] shrink-0 flex-col items-start rounded-2xl border p-4 text-left shadow-sm transition-all active:scale-[0.99] lg:w-full ${
                     activeDialogueId === dlg.id
                       ? "border-primary bg-primary/5 ring-1 ring-primary/20"
                       : "border-border bg-card hover:bg-muted/50"
                   }`}
                 >
-                  <p className="text-sm font-bold text-foreground">{dlg.title}</p>
-                  <p className="mt-1 text-xs text-muted-foreground">{dlg.desc}</p>
+                  <p className="line-clamp-2 text-sm font-bold text-foreground">{dlg.title}</p>
+                  <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">{dlg.desc}</p>
                 </button>
               ))}
             </div>
