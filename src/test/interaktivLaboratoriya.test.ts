@@ -97,19 +97,21 @@ describe("Interaktiv Laboratoriya — 10 ta Bioinformatika 3D Simulyatori (10 bo
     const script = buildLabStepNarrationScript(lab2!.steps[1]);
     expect(script).toContain("Ikkinchi bosqich:");
     expect(script).toContain("Ko‘rsatma:");
-    expect(script).toContain("DAST va SEG");
+    expect(script).toContain("dast va seg");
 
     const normalized = normalizeUzbekBioTextForSpeech(
-      "O'zbekcha 5′→3′ Query, Subject, Two-Hit Seed, FASTA, k-mer, Fe²⁺, O₂, ΔG (5.4 Å), Ångstremda",
+      "O'zbekcha 5′→3′ DNK, mRNK, Query, Subject, Two-Hit Seed, FASTA, k-mer, Fe²⁺, O₂, ΔG (5.4 Å), Ångstremda",
     );
     expect(normalized).toContain("O‘zbekcha");
     expect(normalized).toContain("besh shtrixdan uch shtrixga");
+    expect(normalized).toContain("di en ey");
+    expect(normalized).toContain("em ar en ey");
     expect(normalized).toContain("so‘rov");
     expect(normalized).toContain("baza");
     expect(normalized).toContain("ikki moslikli aniq urug‘");
-    expect(normalized).not.toMatch(/\b(Query|Subject|Two-Hit|Seed)\b/);
-    expect(normalized).toContain("FASTA");
-    expect(normalized).toContain("k-mer");
+    expect(normalized).not.toMatch(/\b(Query|Subject|Two-Hit|Seed|DNK|mRNK)\b/);
+    expect(normalized).toContain("fasta");
+    expect(normalized).toContain("key mer");
     expect(normalized).toContain("temir ikki plyus");
     expect(normalized).toContain("5.4 angstrem");
     expect(normalized).toContain("angstremda");
