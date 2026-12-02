@@ -85,4 +85,48 @@ describe("Interaktiv Laboratoriya — 10 ta Bioinformatika 3D Simulyatori (10 bo
     expect(Number(docked[2].value)).toBeLessThan(2.0);
     expect(Number(docked[0].value)).toBeLessThan(Number(rotated[0].value));
   });
+
+  it("ovozli tushuntirish matni to‘liq sof o‘zbekcha shakllanadi va barcha 100 ta statik MP3 fayl mavjud", async () => {
+    const fs = await import("node:fs");
+    const path = await import("node:path");
+    const { buildLabStepNarrationScript, getStaticStepAudioPath, normalizeUzbekBioTextForSpeech } =
+      await import("@/lib/labNarration");
+
+    const lab2 = BIOINFORMATIKA_LAB_SIMULATIONS.find((l) => l.labId === "bioinf-lab-2");
+    expect(lab2).toBeDefined();
+    const script = buildLabStepNarrationScript(lab2!.steps[1]);
+    expect(script).toContain("Ikkinchi bosqich:");
+    expect(script).toContain("Ko‘rsatma:");
+    expect(script).toContain("DAST va SEG");
+
+    const normalized = normalizeUzbekBioTextForSpeech(
+      "O'zbekcha 5′→3′ Query, Subject, Two-Hit Seed, FASTA, k-mer, Fe²⁺, O₂, ΔG (5.4 Å), Ångstremda",
+    );
+    expect(normalized).toContain("O‘zbekcha");
+    expect(normalized).toContain("besh shtrixdan uch shtrixga");
+    expect(normalized).toContain("so‘rov");
+    expect(normalized).toContain("baza");
+    expect(normalized).toContain("ikki moslikli aniq urug‘");
+    expect(normalized).not.toMatch(/\b(Query|Subject|Two-Hit|Seed)\b/);
+    expect(normalized).toContain("FASTA");
+    expect(normalized).toContain("k-mer");
+    expect(normalized).toContain("temir ikki plyus");
+    expect(normalized).toContain("5.4 angstrem");
+    expect(normalized).toContain("angstremda");
+
+    // Verify all 100 pre-recorded static Uzbek MP3 files exist (zero runtime API key usage)
+    let audioCount = 0;
+    for (const lab of BIOINFORMATIKA_LAB_SIMULATIONS) {
+      for (const step of lab.steps) {
+        const publicRel = getStaticStepAudioPath(lab.labId, step.id);
+        expect(publicRel).toBe(`/audio/lab-steps/${lab.labId}/${step.id}.mp3`);
+        const fullPath = path.join(process.cwd(), "public", publicRel.replace(/^\//, ""));
+        expect(fs.existsSync(fullPath)).toBe(true);
+        const stat = fs.statSync(fullPath);
+        expect(stat.size).toBeGreaterThan(3000);
+        audioCount++;
+      }
+    }
+    expect(audioCount).toBe(100);
+  });
 });

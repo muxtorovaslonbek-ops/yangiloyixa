@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowLeft,
   ArrowRight,
@@ -10,6 +10,7 @@ import {
   Compass,
   Eye,
   FileText,
+  Loader2,
   Microscope,
   Pause,
   Play,
@@ -18,6 +19,8 @@ import {
   Sparkles,
   StepBack,
   StepForward,
+  Volume2,
+  VolumeX,
 } from "lucide-react";
 import { InteraktivLabLogo } from "@/components/InteraktivLabLogo";
 import { PdfSlideViewer } from "@/components/PdfSlideViewer";
@@ -26,6 +29,7 @@ import {
   getDefaultParamsForLab,
   RESOLVED_BIOINFORMATIKA_LAB_SIMULATIONS,
 } from "@/data/bioinformatikaLabSimulations";
+import { fetchStepAudioUrl, getCachedStepAudioUrl, prefetchStepAudio } from "@/lib/labNarration";
 
 interface InteraktivLaboratoriyaSectionProps {
   onBack: () => void;
@@ -38,6 +42,10 @@ export function InteraktivLaboratoriyaSection({ onBack }: InteraktivLaboratoriya
   const [viewMode, setViewMode] = useState<WorkspaceView>("simulator");
   const [stepIndex, setStepIndex] = useState(0);
   const [isAutoPlaying, setIsAutoPlaying] = useState(false);
+  const [isVoiceEnabled, setIsVoiceEnabled] = useState(true);
+  const [voiceState, setVoiceState] = useState<"idle" | "loading" | "speaking" | "error">("idle");
+  const [voiceError, setVoiceError] = useState<string | null>(null);
+  const [narrationTick, setNarrationTick] = useState(0);
   const [completedLabs, setCompletedLabs] = useState<Record<string, boolean>>({});
 
   const activeEntry = RESOLVED_BIOINFORMATIKA_LAB_SIMULATIONS[activeLabIndex];
@@ -49,13 +57,52 @@ export function InteraktivLaboratoriyaSection({ onBack }: InteraktivLaboratoriya
   );
   const timelineContainerRef = useRef<HTMLDivElement | null>(null);
   const activeStepBtnRef = useRef<HTMLButtonElement | null>(null);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const abortControllerRef = useRef<AbortController | null>(null);
+  const autoAdvanceTimerRef = useRef<number | null>(null);
+  const playbackTokenRef = useRef(0);
+  const isAutoPlayingRef = useRef(isAutoPlaying);
+  isAutoPlayingRef.current = isAutoPlaying;
+
+  const stopVoiceNarration = useCallback(() => {
+    playbackTokenRef.current += 1;
+
+    if (abortControllerRef.current) {
+      abortControllerRef.current.abort();
+      abortControllerRef.current = null;
+    }
+
+    if (autoAdvanceTimerRef.current !== null) {
+      window.clearTimeout(autoAdvanceTimerRef.current);
+      autoAdvanceTimerRef.current = null;
+    }
+
+    if (audioRef.current) {
+      audioRef.current.onended = null;
+      audioRef.current.onerror = null;
+      audioRef.current.pause();
+      audioRef.current.currentTime = 0;
+      audioRef.current = null;
+    }
+
+    setVoiceState("idle");
+    setVoiceError(null);
+  }, []);
 
   useEffect(() => {
+    return () => {
+      stopVoiceNarration();
+    };
+  }, [stopVoiceNarration]);
+
+  useEffect(() => {
+    stopVoiceNarration();
     setSelectedMode(config.defaultMode);
     setParams(getDefaultParamsForLab(config));
     setStepIndex(0);
     setIsAutoPlaying(false);
-  }, [config]);
+    setNarrationTick(0);
+  }, [config, stopVoiceNarration]);
 
   useEffect(() => {
     const container = timelineContainerRef.current;
@@ -71,9 +118,15 @@ export function InteraktivLaboratoriyaSection({ onBack }: InteraktivLaboratoriya
     }
   }, [stepIndex, config.labId, config.steps.length]);
 
+  // Muted fallback for Auto mode: when voice is muted, advance smoothly every 3.2s.
+  // When voice is ON, Auto mode waits for audio.onended + 1s pause (handled below).
   useEffect(() => {
-    if (!isAutoPlaying) return;
-    const timer = window.setInterval(() => {
+    if (!isAutoPlaying || isVoiceEnabled) return;
+    if (stepIndex >= config.steps.length - 1) {
+      setIsAutoPlaying(false);
+      return;
+    }
+    const timer = window.setTimeout(() => {
       setStepIndex((prev) => {
         if (prev >= config.steps.length - 1) {
           setIsAutoPlaying(false);
@@ -81,9 +134,98 @@ export function InteraktivLaboratoriyaSection({ onBack }: InteraktivLaboratoriya
         }
         return prev + 1;
       });
-    }, 2800);
-    return () => window.clearInterval(timer);
-  }, [isAutoPlaying, config.steps.length]);
+    }, 3200);
+    return () => window.clearTimeout(timer);
+  }, [isAutoPlaying, isVoiceEnabled, stepIndex, config.steps.length]);
+
+  // Gemini TTS Uzbek voice narration + audio-synchronized Auto-play (onended -> 1s pause -> next step)
+  useEffect(() => {
+    if (narrationTick === 0 || !isVoiceEnabled) return;
+
+    const step = config.steps[stepIndex];
+    if (!step) return;
+
+    stopVoiceNarration();
+    const token = playbackTokenRef.current;
+    const controller = new AbortController();
+    abortControllerRef.current = controller;
+
+    const cacheKey = `${config.labId}:${step.id}`;
+    const hasCached = Boolean(getCachedStepAudioUrl(cacheKey));
+
+    if (!hasCached) {
+      setVoiceState("loading");
+    }
+    setVoiceError(null);
+
+    let cancelled = false;
+
+    void (async () => {
+      try {
+        const audioUrl = await fetchStepAudioUrl(config.labId, step.id, controller.signal);
+        if (cancelled || token !== playbackTokenRef.current) return;
+
+        const audio = new Audio(audioUrl);
+        audioRef.current = audio;
+
+        audio.onended = () => {
+          if (cancelled || token !== playbackTokenRef.current) return;
+          audioRef.current = null;
+          setVoiceState("idle");
+
+          if (isAutoPlayingRef.current) {
+            if (stepIndex < config.steps.length - 1) {
+              autoAdvanceTimerRef.current = window.setTimeout(() => {
+                autoAdvanceTimerRef.current = null;
+                if (token !== playbackTokenRef.current || !isAutoPlayingRef.current) return;
+                setStepIndex((prev) => Math.min(config.steps.length - 1, prev + 1));
+                setNarrationTick((t) => t + 1);
+              }, 1000);
+            } else {
+              setIsAutoPlaying(false);
+            }
+          }
+        };
+
+        audio.onerror = () => {
+          if (cancelled || token !== playbackTokenRef.current) return;
+          audioRef.current = null;
+          setVoiceState("error");
+          setVoiceError("Ovozli faylni ijro etishda xatolik yuz berdi.");
+          setIsAutoPlaying(false);
+        };
+
+        setVoiceState("speaking");
+        await audio.play();
+
+        // Warm-cache the next step quietly while current step is speaking
+        const upcomingStep = config.steps[stepIndex + 1];
+        if (upcomingStep) {
+          prefetchStepAudio(config.labId, upcomingStep.id);
+        }
+      } catch (err: unknown) {
+        if (cancelled || token !== playbackTokenRef.current) return;
+        if (err instanceof DOMException && err.name === "AbortError") return;
+
+        if (err instanceof DOMException && err.name === "NotAllowedError") {
+          setVoiceState("idle");
+          setVoiceError("Ovozni boshlash uchun bosqichni yoki «Ovoz» tugmasini bosing.");
+          setIsAutoPlaying(false);
+          return;
+        }
+
+        const msg =
+          err instanceof Error ? err.message : "Ovozli tushuntirishni yuklashda xatolik yuz berdi.";
+        setVoiceState("error");
+        setVoiceError(msg);
+        setIsAutoPlaying(false);
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [narrationTick, isVoiceEnabled, config.labId, config.steps, stepIndex, stopVoiceNarration]);
 
   const currentStep = config.steps[stepIndex] ?? config.steps[0];
   const nextStep = stepIndex < config.steps.length - 1 ? config.steps[stepIndex + 1] : null;
@@ -101,30 +243,58 @@ export function InteraktivLaboratoriyaSection({ onBack }: InteraktivLaboratoriya
 
   const completedCount = Object.keys(completedLabs).length;
 
+  const handleSelectStep = (idx: number) => {
+    stopVoiceNarration();
+    setIsAutoPlaying(false);
+    setStepIndex(idx);
+    setNarrationTick((t) => t + 1);
+  };
+
   const handlePrevStep = () => {
+    if (stepIndex === 0) return;
+    stopVoiceNarration();
     setIsAutoPlaying(false);
     setStepIndex((prev) => (prev > 0 ? prev - 1 : 0));
+    setNarrationTick((t) => t + 1);
   };
 
   const handleNextStep = () => {
+    stopVoiceNarration();
     setIsAutoPlaying(false);
     setStepIndex((prev) => (prev < config.steps.length - 1 ? prev + 1 : 0));
+    setNarrationTick((t) => t + 1);
   };
 
   const handleToggleAutoPlay = () => {
     if (isAutoPlaying) {
+      stopVoiceNarration();
       setIsAutoPlaying(false);
       return;
     }
+    stopVoiceNarration();
     if (stepIndex >= config.steps.length - 1) {
       setStepIndex(0);
     }
     setIsAutoPlaying(true);
+    setNarrationTick((t) => t + 1);
+  };
+
+  const handleToggleVoice = () => {
+    if (isVoiceEnabled) {
+      stopVoiceNarration();
+      setIsVoiceEnabled(false);
+    } else {
+      setVoiceError(null);
+      setIsVoiceEnabled(true);
+      setNarrationTick((t) => t + 1);
+    }
   };
 
   const handleResetReaction = () => {
+    stopVoiceNarration();
     setIsAutoPlaying(false);
     setStepIndex(0);
+    setNarrationTick(0);
     setSelectedMode(config.defaultMode);
     setParams(getDefaultParamsForLab(config));
   };
@@ -538,10 +708,7 @@ export function InteraktivLaboratoriyaSection({ onBack }: InteraktivLaboratoriya
                       <button
                         key={`rail-${s.id}`}
                         type="button"
-                        onClick={() => {
-                          setIsAutoPlaying(false);
-                          setStepIndex(idx);
-                        }}
+                        onClick={() => handleSelectStep(idx)}
                         title={`${s.index}-bosqich: ${s.title}`}
                         aria-label={`${s.index}-bosqichga o‘tish: ${s.title}`}
                         className={`relative z-10 flex h-6 w-6 items-center justify-center rounded-full border-2 font-mono text-[10px] font-extrabold transition-all duration-200 sm:h-7 sm:w-7 sm:text-[11px] ${
@@ -618,6 +785,33 @@ export function InteraktivLaboratoriyaSection({ onBack }: InteraktivLaboratoriya
 
                 <button
                   type="button"
+                  onClick={handleToggleVoice}
+                  aria-pressed={isVoiceEnabled}
+                  title={
+                    isVoiceEnabled
+                      ? "Ovozli tushuntirishni o‘chirish (Mute)"
+                      : "Ovozli tushuntirishni yoqish"
+                  }
+                  className={`flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl border px-3 text-xs font-bold transition-colors ${
+                    isVoiceEnabled
+                      ? voiceState === "speaking"
+                        ? "border-emerald-500/60 bg-emerald-500/12 text-emerald-700 dark:text-emerald-300"
+                        : "border-sky-500/50 bg-sky-500/10 text-sky-700 dark:text-sky-300"
+                      : "border-border bg-background text-muted-foreground hover:bg-muted hover:text-foreground"
+                  }`}
+                >
+                  {isVoiceEnabled && voiceState === "loading" ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : isVoiceEnabled ? (
+                    <Volume2 className="h-4 w-4" />
+                  ) : (
+                    <VolumeX className="h-4 w-4" />
+                  )}
+                  <span>{isVoiceEnabled ? "Ovoz" : "Ovozsiz"}</span>
+                </button>
+
+                <button
+                  type="button"
                   onClick={handleResetReaction}
                   title="Barcha parametrlarni tiklash"
                   className="flex min-h-[42px] min-w-[42px] items-center justify-center rounded-xl border border-border bg-background text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
@@ -625,6 +819,37 @@ export function InteraktivLaboratoriyaSection({ onBack }: InteraktivLaboratoriya
                   <RotateCcw className="h-4 w-4" />
                 </button>
               </div>
+
+              {(voiceState === "loading" || voiceState === "speaking" || voiceError) && (
+                <div
+                  role="status"
+                  aria-live="polite"
+                  className={`flex items-center gap-2 rounded-xl border px-3 py-2 text-[11px] font-medium ${
+                    voiceError
+                      ? "border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-amber-300"
+                      : voiceState === "speaking"
+                        ? "border-emerald-500/35 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
+                        : "border-sky-500/35 bg-sky-500/10 text-sky-700 dark:text-sky-300"
+                  }`}
+                >
+                  {voiceError ? (
+                    <VolumeX className="h-3.5 w-3.5 shrink-0" />
+                  ) : voiceState === "loading" ? (
+                    <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin" />
+                  ) : (
+                    <Volume2 className="h-3.5 w-3.5 shrink-0" />
+                  )}
+                  <span className="min-w-0 flex-1">
+                    {voiceError
+                      ? voiceError
+                      : voiceState === "loading"
+                        ? `${currentStep.index}-bosqich uchun o‘zbekcha ovozli tushuntirish tayyorlanmoqda...`
+                        : `${currentStep.index}-bosqich o‘zbek tilida o‘qilmoqda${
+                            isAutoPlaying ? " (tugagach 1 s dan so‘ng keyingi bosqich)" : ""
+                          }`}
+                  </span>
+                </div>
+              )}
 
               {/* Interactive 10-Step Bounded Scrollable Timeline */}
               <div
@@ -639,10 +864,7 @@ export function InteraktivLaboratoriyaSection({ onBack }: InteraktivLaboratoriya
                       key={s.id}
                       ref={isCurrent ? activeStepBtnRef : null}
                       type="button"
-                      onClick={() => {
-                        setIsAutoPlaying(false);
-                        setStepIndex(idx);
-                      }}
+                      onClick={() => handleSelectStep(idx)}
                       className={`relative w-full rounded-xl border p-3 text-left transition-all duration-200 ${
                         isCurrent
                           ? "border-primary bg-primary/10 shadow-xs"
