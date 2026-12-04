@@ -178,6 +178,7 @@ export function InteraktivLaboratoriyaSection({ onBack }: InteraktivLaboratoriya
         if (cancelled || token !== playbackTokenRef.current) return;
 
         const audio = new Audio(audioUrl);
+        audio.preload = "auto";
         audioRef.current = audio;
 
         audio.onended = () => {
@@ -217,7 +218,10 @@ export function InteraktivLaboratoriyaSection({ onBack }: InteraktivLaboratoriya
         }
       } catch (err: unknown) {
         if (cancelled || token !== playbackTokenRef.current) return;
-        if (err instanceof DOMException && err.name === "AbortError") return;
+        if (err instanceof DOMException && err.name === "AbortError") {
+          setVoiceState("idle");
+          return;
+        }
 
         if (err instanceof DOMException && err.name === "NotAllowedError") {
           setVoiceState("idle");
@@ -236,6 +240,7 @@ export function InteraktivLaboratoriyaSection({ onBack }: InteraktivLaboratoriya
 
     return () => {
       cancelled = true;
+      controller.abort();
     };
   }, [narrationTick, isVoiceEnabled, config.labId, config.steps, stepIndex, stopVoiceNarration]);
 

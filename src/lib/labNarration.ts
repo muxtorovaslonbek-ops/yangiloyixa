@@ -381,17 +381,44 @@ export async function fetchStepAudioUrl(
   if (!pending) {
     const staticUrl = getStaticStepAudioPath(labId, stepId);
     pending = (async () => {
-      const response = await fetch(staticUrl);
-      if (!response.ok) {
-        throw new Error("Ovozli faylni yuklab bo‘lmadi. Sahifani qayta yuklab ko‘ring.");
+      const timeoutController = new AbortController();
+      const timeoutId =
+        typeof window !== "undefined"
+          ? window.setTimeout(() => timeoutController.abort(), 15_000)
+          : undefined;
+
+      try {
+        const response = await fetch(staticUrl, { signal: timeoutController.signal });
+        if (!response.ok) {
+          throw new Error("Ovozli faylni yuklab bo‘lmadi. Sahifani qayta yuklab ko‘ring.");
+        }
+        const contentType = response.headers.get("content-type")?.toLowerCase() ?? "";
+        if (
+          contentType.includes("text/") ||
+          contentType.includes("html") ||
+          contentType.includes("json")
+        ) {
+          throw new Error("Ovozli fayl topilmadi yoki noto‘g‘ri formatda qaytdi.");
+        }
+
+        const blob = await response.blob();
+        if (blob.type.toLowerCase().includes("html") || blob.size < 500) {
+          throw new Error("Ovozli fayl shikastlangan yoki topilmadi.");
+        }
+
+        const objectUrl = URL.createObjectURL(blob);
+        clientAudioUrlCache.set(cacheKey, objectUrl);
+        return objectUrl;
+      } catch (err) {
+        if (err instanceof DOMException && err.name === "AbortError") {
+          throw new Error("Ovozli faylni yuklash vaqti tugadi. Qayta urinib ko‘ring.");
+        }
+        throw err;
+      } finally {
+        if (timeoutId !== undefined && typeof window !== "undefined") {
+          window.clearTimeout(timeoutId);
+        }
       }
-      const blob = await response.blob();
-      if (blob.size < 500) {
-        throw new Error("Ovozli fayl shikastlangan yoki topilmadi.");
-      }
-      const objectUrl = URL.createObjectURL(blob);
-      clientAudioUrlCache.set(cacheKey, objectUrl);
-      return objectUrl;
     })().finally(() => {
       inFlightAudioRequests.delete(cacheKey);
     });

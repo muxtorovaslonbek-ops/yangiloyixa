@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useState, useMemo, useRef } from "react";
+import { useEffect, useLayoutEffect, useState, useMemo, useRef } from "react";
 import type React from "react";
 import {
   Home,
@@ -72,6 +72,13 @@ import {
   type StudyProgressSummary,
 } from "@/utils/studyProgress";
 import { DAILY_MOTIVATION_QUOTES, getDailyMotivationQuote } from "@/utils/dailyMotivation";
+import {
+  buildUrlWithNavState,
+  readPersistedNavState,
+  writePersistedNavState,
+} from "@/utils/sectionNavigation";
+
+const useIsomorphicLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -226,6 +233,81 @@ function Index() {
     total: DAILY_MOTIVATION_QUOTES.length,
     text: DAILY_MOTIVATION_QUOTES[0] ?? "",
   }));
+  const hasRestoredNavRef = useRef(false);
+  const isFirstNavSyncRef = useRef(true);
+  const skipNextHistoryPushRef = useRef(false);
+
+  const openFullscreenSubject: SubjectKey | null = botanikaFullscreen
+    ? "botanika"
+    : genetikaFullscreen
+      ? "genetika"
+      : mikrobiologiyaFullscreen
+        ? "mikrobiologiya"
+        : biokimyoFullscreen
+          ? "biokimyo"
+          : gidrobiologiyaFullscreen
+            ? "gidrobiologiya"
+            : biotexnologiyaFullscreen
+              ? "biotexnologiya"
+              : bioinformatikaFullscreen
+                ? "bioinformatika"
+                : null;
+
+  const applyFullscreenSubject = (subject: SubjectKey | null) => {
+    setBotanikaFullscreen(subject === "botanika");
+    setGenetikaFullscreen(subject === "genetika");
+    setMikrobiologiyaFullscreen(subject === "mikrobiologiya");
+    setBiokimyoFullscreen(subject === "biokimyo");
+    setGidrobiologiyaFullscreen(subject === "gidrobiologiya");
+    setBiotexnologiyaFullscreen(subject === "biotexnologiya");
+    setBioinformatikaFullscreen(subject === "bioinformatika");
+  };
+
+  useIsomorphicLayoutEffect(() => {
+    if (typeof window === "undefined") return;
+
+    const restored = readPersistedNavState(window.location.search, window.sessionStorage);
+    setActive(restored.active);
+    if (restored.openSubject) {
+      setSelectedDarslikSubject(restored.openSubject);
+    }
+    applyFullscreenSubject(restored.openSubject);
+    hasRestoredNavRef.current = true;
+
+    const handlePopState = () => {
+      const nextState = readPersistedNavState(window.location.search, null);
+      skipNextHistoryPushRef.current = true;
+      setActive(nextState.active);
+      if (nextState.openSubject) {
+        setSelectedDarslikSubject(nextState.openSubject);
+      }
+      applyFullscreenSubject(nextState.openSubject);
+    };
+
+    window.addEventListener("popstate", handlePopState);
+    return () => window.removeEventListener("popstate", handlePopState);
+  }, []);
+
+  useEffect(() => {
+    if (typeof window === "undefined" || !hasRestoredNavRef.current) return;
+
+    const navState = { active, openSubject: openFullscreenSubject };
+    writePersistedNavState(navState, window.sessionStorage);
+
+    const targetUrl = buildUrlWithNavState(window.location.href, navState);
+    const currentUrl = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+
+    if (targetUrl !== currentUrl) {
+      if (isFirstNavSyncRef.current || skipNextHistoryPushRef.current) {
+        window.history.replaceState(null, "", targetUrl);
+      } else {
+        window.history.pushState(null, "", targetUrl);
+      }
+    }
+
+    isFirstNavSyncRef.current = false;
+    skipNextHistoryPushRef.current = false;
+  }, [active, openFullscreenSubject]);
 
   useEffect(() => {
     const syncMotivation = () => {
