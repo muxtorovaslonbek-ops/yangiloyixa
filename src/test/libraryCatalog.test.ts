@@ -31,7 +31,6 @@ describe("libraryCatalog", () => {
 
     expect(LIBRARY_CATEGORIES).toEqual([
       "Barchasi",
-      "Biologiya",
       "Botanika",
       "Genetika",
       "Mikrobiologiya",
@@ -39,7 +38,9 @@ describe("libraryCatalog", () => {
       "Gidrobiologiya",
       "Biotexnologiya",
       "Bioinformatika",
+      "Biologiya",
     ]);
+    expect(LIBRARY_SUBJECT_GROUPS.at(-1)?.category).toBe("Biologiya");
 
     for (const group of LIBRARY_SUBJECT_GROUPS) {
       expect(group.items).toHaveLength(expectedCounts[group.category]);

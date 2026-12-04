@@ -106,12 +106,6 @@ const BIOLOGY_LIBRARY_ITEM: LibraryItem = {
 
 export const LIBRARY_SUBJECT_GROUPS: LibrarySubjectGroup[] = [
   {
-    category: "Biologiya",
-    subjectTitle: "Biologiya (Milliy sertifikat)",
-    subtitle: "DTM standarti bo‘yicha 30 ta rasmiy test varianti PDF to‘plami",
-    items: [BIOLOGY_LIBRARY_ITEM],
-  },
-  {
     category: "Botanika",
     subjectTitle: "Botanika darsligi",
     subtitle: "O‘simliklar anatomiyasi, morfologiyasi va sistematikasi · Ma’ruza PDF",
@@ -168,6 +162,12 @@ export const LIBRARY_SUBJECT_GROUPS: LibrarySubjectGroup[] = [
       "Bioinformatika darsligi",
       BIOINFORMATIKA_LECTURE_TOPICS,
     ),
+  },
+  {
+    category: "Biologiya",
+    subjectTitle: "Biologiya (Milliy sertifikat)",
+    subtitle: "DTM standarti bo‘yicha 30 ta rasmiy test varianti PDF to‘plami",
+    items: [BIOLOGY_LIBRARY_ITEM],
   },
 ];
 
